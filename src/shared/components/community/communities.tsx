@@ -1,4 +1,4 @@
-import { editCommunity, setIsoData, showLocal, WithHead } from "@utils/app";
+import { editCommunity, setIsoData, WithHead } from "@utils/app";
 import {
   getQueryParams,
   getQueryString,
@@ -32,7 +32,6 @@ import {
 } from "@services/HttpService";
 import { htmlTags } from "@components/common/html-tags";
 import { Spinner } from "@components/common/icon";
-import { CommunitiesSortDropdown } from "@components/common/sort-dropdown";
 import { SubscribeButton } from "@components/common/subscribe-button";
 import { Icon } from "@components/common/icon";
 import { communityLink, CommunityLink } from "./community-link";
@@ -45,7 +44,7 @@ import { isBrowser } from "@utils/browser";
 import { PaginatorCursor } from "@components/common/paginator-cursor";
 import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { CreateCommunityButton } from "@components/common/content-actions/create-item-buttons";
-import { ListingTypeDropdown } from "@components/common/listing-type-dropdown";
+import { GetCommunitiesFilterBar } from "@components/common/get-communities-filter-bar";
 
 type CommunitiesData = RouteDataResponse<{
   listCommunitiesResponse: PagedResponse<CommunityView>;
@@ -227,7 +226,8 @@ export class Communities extends Component<
   render() {
     const { listingType, sort, head } = this.props;
     const myUserInfo = this.isoData.myUserInfo;
-    const localSite = this.isoData.siteRes.site_view.local_site;
+    const siteRes = this.isoData.siteRes;
+    const localSite = siteRes.site_view.local_site;
 
     htmlTags({
       head,
@@ -242,27 +242,16 @@ export class Communities extends Component<
             {I18NextService.i18n.t("list_of_communities")}
           </h1>
           <div className="row row-cols-auto align-items-center g-3 mb-2">
-            <div className="col">
-              <ListingTypeDropdown
-                currentOption={listingType}
-                showLocal={showLocal(this.isoData)}
-                showSubscribed
-                showSuggested={
-                  !!this.isoData.siteRes.site_view.local_site
-                    .suggested_multi_community_id
-                }
-                myUserInfo={myUserInfo}
-                showLabel
-                onSelect={val => handleListingTypeChange(this, val)}
-              />
-            </div>
-            <div className="col">
-              <CommunitiesSortDropdown
-                currentOption={sort}
-                onSelect={val => handleSortChange(this, val)}
-                showLabel
-              />
-            </div>
+            <GetCommunitiesFilterBar
+              listingType={listingType}
+              sort={sort}
+              siteRes={siteRes}
+              myUserInfo={myUserInfo}
+              onSortChange={sort => handleSortChange(this, sort)}
+              onListingTypeChange={listingType =>
+                handleListingTypeChange(this, listingType)
+              }
+            />
             <div className="col">
               <CreateCommunityButton
                 localSite={localSite}
