@@ -4,8 +4,8 @@ import {
   getQueryString,
   resourcesSettled,
 } from "@utils/helpers";
-import type { QueryParams } from "@utils/types";
-import { RouteDataResponse } from "@utils/types";
+import type { ItemIdAndRes, QueryParams } from "@utils/types";
+import { itemLoading, RouteDataResponse } from "@utils/types";
 import { Component, FormEvent, InfernoNode } from "inferno";
 import {
   CommunityResponse,
@@ -17,6 +17,7 @@ import {
   CommunityView,
   ListingType,
   PaginationCursor,
+  CommunityId,
 } from "lemmy-js-client";
 import { InitialFetchRequest } from "@utils/types";
 import { FirstLoadService } from "@services/FirstLoadService";
@@ -53,6 +54,7 @@ interface CommunitiesState {
   listCommunitiesResponse: RequestState<PagedResponse<CommunityView>>;
   searchText: string;
   isIsomorphic: boolean;
+  followRequest?: ItemIdAndRes<CommunityId, CommunityResponse>;
 }
 
 interface CommunitiesProps {
@@ -146,6 +148,9 @@ export class Communities extends Component<
           </h5>
         );
       case "success": {
+        const loadingId = this.state.followRequest
+          ? itemLoading(this.state.followRequest)
+          : undefined;
         return (
           <ul className="list-group list-group-flush">
             {this.state.listCommunitiesResponse.data.items.map(cv => (
@@ -153,6 +158,7 @@ export class Communities extends Component<
                 key={cv.community.id}
                 communityView={cv}
                 myUserInfo={this.isoData.myUserInfo}
+                loading={loadingId === cv.community.id}
                 onFollow={(communityId, follow) =>
                   handleFollow(this, communityId, follow)
                 }
@@ -387,12 +393,14 @@ async function handleVisitRandomCommunity(i: Communities) {
 
 async function handleFollow(
   i: Communities,
-  communityId: number,
+  communityId: CommunityId,
   follow: boolean,
-): Promise<void> {
+) {
+  i.setState({ followRequest: { id: communityId, res: LOADING_REQUEST } });
   const res = await HttpService.client.followCommunity({
     community_id: communityId,
     follow,
   });
+  i.setState({ followRequest: undefined });
   i.findAndUpdateCommunity(res);
 }
