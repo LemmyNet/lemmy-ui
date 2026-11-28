@@ -1,9 +1,4 @@
-import {
-  editMultiCommunity,
-  setIsoData,
-  showLocal,
-  WithHead,
-} from "@utils/app";
+import { editMultiCommunity, setIsoData, WithHead } from "@utils/app";
 import {
   getQueryParams,
   getQueryString,
@@ -37,7 +32,6 @@ import {
 } from "@services/HttpService";
 import { htmlTags } from "@components/common/html-tags";
 import { Icon, Spinner } from "@components/common/icon";
-import { MultiCommunitiesSortDropdown } from "@components/common/sort-dropdown";
 import { SubscribeButton } from "@components/common/subscribe-button";
 import { multiCommunityLimit } from "@utils/config";
 import { getHttpBaseInternal } from "@utils/env";
@@ -48,8 +42,8 @@ import { isBrowser } from "@utils/browser";
 import { PaginatorCursor } from "@components/common/paginator-cursor";
 import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { MultiCommunityLink } from "./multi-community-link";
-import { MultiCommunityListingTypeDropdown } from "@components/common/multi-community-listing-type-dropdown";
 import { CreateMultiCommunityButton } from "@components/common/content-actions/create-item-buttons";
+import { GetMultiCommunitiesFilterBar } from "@components/common/get-multi-communities-filter-bar";
 
 type MultiCommunitiesData = RouteDataResponse<{
   listMultiCommunitiesRes: PagedResponse<MultiCommunityView>;
@@ -210,7 +204,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
   render() {
     const { listingType, sort } = this.props;
     const myUserInfo = this.isoData.myUserInfo;
-
+    const siteRes = this.isoData.siteRes;
     htmlTags({
       head: this.props.head,
       title: this.documentTitle,
@@ -224,21 +218,15 @@ export class MultiCommunities extends Component<RouteProps, State> {
             {I18NextService.i18n.t("multi_communities")}
           </h1>
           <div className="row row-cols-auto align-items-center g-3 mb-2">
-            <div className="col">
-              <MultiCommunityListingTypeDropdown
-                currentOption={listingType}
-                showLocal={showLocal(this.isoData)}
-                showSubscribed
-                onSelect={val => handleListingTypeChange(this, val)}
-              />
-            </div>
-            <div className="col">
-              <MultiCommunitiesSortDropdown
-                currentOption={sort}
-                onSelect={val => handleSortChange(this, val)}
-                showLabel
-              />
-            </div>
+            <GetMultiCommunitiesFilterBar
+              listingType={listingType}
+              sort={sort}
+              siteRes={siteRes}
+              onSortChange={sort => handleSortChange(this, sort)}
+              onListingTypeChange={listingType =>
+                handleListingTypeChange(this, listingType)
+              }
+            />
             <div className="col me-auto">
               <CreateMultiCommunityButton
                 myUserInfo={myUserInfo}
