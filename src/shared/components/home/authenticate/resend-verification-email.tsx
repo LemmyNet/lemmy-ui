@@ -28,31 +28,6 @@ export class ResendVerificationEmail extends Component<
 
   state: State = { email: "", resendRes: EMPTY_REQUEST };
 
-  async handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const email = this.state.email.trim();
-    if (this.state.resendRes.state === "loading" || !validEmail(email)) {
-      return;
-    }
-
-    this.setState({ resendRes: LOADING_REQUEST });
-    try {
-      const resendRes = await HttpService.client.resendVerificationEmail({
-        email,
-      });
-      this.setState({
-        resendRes:
-          resendRes.state === "empty"
-            ? { state: "failed", err: new Error("empty_response") }
-            : resendRes,
-      });
-    } catch {
-      this.setState({
-        resendRes: { state: "failed", err: new Error("network_error") },
-      });
-    }
-  }
-
   render() {
     const { email, resendRes } = this.state;
     const loading = resendRes.state === "loading";
@@ -84,7 +59,7 @@ export class ResendVerificationEmail extends Component<
             </p>
           )}
           <form
-            onSubmit={event => this.handleSubmit(event)}
+            onSubmit={event => handleSubmit(this, event)}
             aria-busy={loading ? "true" : "false"}
           >
             <div className="mb-3">
@@ -100,12 +75,7 @@ export class ResendVerificationEmail extends Component<
                 maxLength={254}
                 disabled={loading}
                 value={email}
-                onInput={event =>
-                  this.setState({
-                    email: event.target.value,
-                    resendRes: EMPTY_REQUEST,
-                  })
-                }
+                onInput={event => handleEmailChange(this, event)}
               />
             </div>
             <div className="d-flex flex-wrap gap-2">
@@ -125,4 +95,24 @@ export class ResendVerificationEmail extends Component<
       </div>
     );
   }
+}
+
+function handleEmailChange(
+  i: ResendVerificationEmail,
+  event: FormEvent<HTMLInputElement>,
+) {
+  i.setState({ email: event.target.value });
+}
+
+async function handleSubmit(
+  i: ResendVerificationEmail,
+  event: FormEvent<HTMLFormElement>,
+) {
+  event.preventDefault();
+  i.setState({ resendRes: LOADING_REQUEST });
+  i.setState({
+    resendRes: await HttpService.client.resendVerificationEmail({
+      email: i.state.email.trim(),
+    }),
+  });
 }

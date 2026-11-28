@@ -1,17 +1,23 @@
 import { capitalizeFirstLetter } from "@utils/helpers";
 import classNames from "classnames";
 import { Component, FormEvent, FormEventHandler } from "inferno";
-import { EditSite } from "lemmy-js-client";
-import {
-  RateLimitFormValues,
-  RateLimitType,
-  SiteRateLimits,
-  rateLimitTypes,
-  toRateLimitEditSite,
-} from "@utils/rate-limits";
+import { EditSite, LocalSiteRateLimit } from "lemmy-js-client";
 import { I18NextService } from "../../services";
 import { Icon, Spinner } from "../common/icon";
 import Tabs from "../common/tabs";
+
+const rateLimitTypes = [
+  "message",
+  "post",
+  "register",
+  "image",
+  "comment",
+  "search",
+  "import_user_settings",
+  "resend_verification_email",
+] as const;
+
+export type RateLimitType = (typeof rateLimitTypes)[number];
 
 interface RateLimitsProps {
   handleRateLimit: FormEventHandler<HTMLInputElement>;
@@ -22,13 +28,13 @@ interface RateLimitsProps {
 }
 
 interface RateLimitFormProps {
-  rateLimits: SiteRateLimits;
+  rateLimits: LocalSiteRateLimit;
   loading: boolean;
   onSaveSite: (form: EditSite) => void;
 }
 
 interface RateLimitFormState {
-  form: RateLimitFormValues;
+  form: Partial<Omit<LocalSiteRateLimit, "updated_at" | "published_at">>;
 }
 
 function RateLimits({
@@ -104,7 +110,15 @@ function submitRateLimitForm(
   event: FormEvent<HTMLFormElement>,
 ) {
   event.preventDefault();
-  i.props.onSaveSite(toRateLimitEditSite(i.state.form));
+  const form: EditSite = Object.entries(i.state.form).reduce(
+    (acc, [key, val]) => {
+      acc[`rate_limit_${key}`] = val;
+      return acc;
+    },
+    {},
+  );
+
+  i.props.onSaveSite(form);
 }
 
 export default class RateLimitsForm extends Component<
