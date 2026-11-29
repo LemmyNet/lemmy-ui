@@ -65,28 +65,32 @@ type LocalSiteBadgesProps = {
   localSite: LocalSite;
   className?: string;
   lessBadges?: boolean;
+  subtle?: boolean;
 };
 
 export function LocalSiteBadges({
   localSite,
   lessBadges,
   className,
+  subtle,
 }: LocalSiteBadgesProps) {
+  const badgeClass = getBadgeClass(subtle);
   return (
     <div className={classNames("badges d-flex flex-wrap gap-1", className)}>
       <LocalSiteCommunityCommonBadges
         subject={localSite}
         lessBadges={lessBadges}
+        subtle={subtle}
       />
       {!lessBadges && (
         <>
-          <span className="badge text-bg-light">
+          <span className={badgeClass}>
             {I18NextService.i18n.t("number_of_users", {
               count: Number(localSite.local_users),
               formattedCount: numToSI(localSite.local_users),
             })}
           </span>
-          <span className="badge text-bg-light">
+          <span className={badgeClass}>
             {I18NextService.i18n.t("number_of_communities", {
               count: Number(localSite.local_communities),
               formattedCount: numToSI(localSite.local_communities),

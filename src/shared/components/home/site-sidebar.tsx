@@ -40,6 +40,9 @@ interface SiteSidebarState {
   collapsed: boolean;
 }
 
+const compactButtonClass =
+  "btn btn-light border-light-subtle btn-sm py-1 px-2 d-block w-100 text-nowrap lh-sm text-xs";
+
 @tippyMixin
 export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   state: SiteSidebarState = {
@@ -50,10 +53,12 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
     return (
       <div className="site-sidebar accordion">
         <section id="sidebarInfo" className="card mb-3">
-          <header className="card-header" id="sidebarInfoHeader">
+          <header className="card-header p-0" id="sidebarInfoHeader">
             {this.siteName()}
-            {!this.state.collapsed && (
-              <BannerIconHeader banner={this.props.site.banner} />
+            {!this.state.collapsed && this.props.site.banner && (
+              <div className="px-3 pb-2">
+                <BannerIconHeader banner={this.props.site.banner} />
+              </div>
             )}
           </header>
 
@@ -68,37 +73,28 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   }
 
   siteName() {
+    if (this.props.isMobile) {
+      return (
+        <div className="px-3 py-2">
+          <h6 className="mb-0 text-break">{this.props.site.name}</h6>
+        </div>
+      );
+    }
+
     return (
-      <div className={classNames({ "mb-2": !this.state.collapsed })}>
-        <h5 className="mb-0 d-inline">{this.props.site.name}</h5>
-        {!this.props.isMobile && (
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => this.handleCollapseSidebar(this)}
-            aria-label={
-              this.state.collapsed
-                ? I18NextService.i18n.t("expand")
-                : I18NextService.i18n.t("collapse")
-            }
-            data-tippy-content={
-              this.state.collapsed
-                ? I18NextService.i18n.t("expand")
-                : I18NextService.i18n.t("collapse")
-            }
-            data-bs-toggle="collapse"
-            data-bs-target="#sidebarInfoBody"
-            aria-expanded="true"
-            aria-controls="sidebarInfoBody"
-          >
-            {this.state.collapsed ? (
-              <Icon icon="plus-square" classes="icon-inline" />
-            ) : (
-              <Icon icon="minus-square" classes="icon-inline" />
-            )}
-          </button>
-        )}
-      </div>
+      <button
+        type="button"
+        className="btn w-100 d-flex align-items-center justify-content-between text-start px-3 py-2 border-0 text-body"
+        onClick={() => this.handleCollapseSidebar(this)}
+        aria-expanded={!this.state.collapsed}
+        aria-controls="sidebarInfoBody"
+      >
+        <h6 className="mb-0 min-w-0 text-break">{this.props.site.name}</h6>
+        <Icon
+          icon={this.state.collapsed ? "chevrons-down" : "chevrons-up"}
+          classes="icon-inline text-muted flex-shrink-0 ms-2"
+        />
+      </button>
     );
   }
 
@@ -106,8 +102,10 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
     const { site, activePlugins, myUserInfo } = this.props;
 
     return (
-      <div className="d-flex flex-column gap-2">
-        {site.summary && <h6>{site.summary}</h6>}
+      <div className="d-flex flex-column gap-3">
+        {site.summary && (
+          <p className="small text-secondary mb-0 lh-sm">{site.summary}</p>
+        )}
         {site.sidebar && (
           <div
             className="md-div"
@@ -121,32 +119,54 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
           languageIds={this.props.siteLanguages}
         />
         {!this.props.hideButtons && (
-          <>
-            <CreatePostButton myUserInfo={myUserInfo} />
+          <div className="d-flex flex-column gap-2">
+            <CreatePostButton
+              myUserInfo={myUserInfo}
+              className={compactButtonClass}
+            />
             <CreateCommunityButton
               localSite={this.props.localSite}
               myUserInfo={myUserInfo}
               blockButton
+              className={compactButtonClass}
             />
-            <CreateMultiCommunityButton myUserInfo={myUserInfo} blockButton />
-            <Link
-              className="btn btn-light border-light-subtle d-block w-100"
-              to="/modlog"
-            >
-              {I18NextService.i18n.t("modlog")}
-            </Link>
-            {amAdmin(myUserInfo) && (
-              <Link
-                className="btn btn-light border-light-subtle d-block w-100"
-                to="/admin"
-              >
-                {I18NextService.i18n.t("settings")}
+            <CreateMultiCommunityButton
+              myUserInfo={myUserInfo}
+              blockButton
+              className={compactButtonClass}
+            />
+            {amAdmin(myUserInfo) ? (
+              <div className="dropdown">
+                <button
+                  className={classNames(compactButtonClass, "dropdown-toggle")}
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  {I18NextService.i18n.t("more")}
+                </button>
+                <ul className="dropdown-menu dropdown-menu-end w-100 text-xs py-1">
+                  <li>
+                    <Link className="dropdown-item py-1" to="/modlog">
+                      {I18NextService.i18n.t("modlog")}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link className="dropdown-item py-1" to="/admin">
+                      {I18NextService.i18n.t("settings")}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            ) : (
+              <Link className={compactButtonClass} to="/modlog">
+                {I18NextService.i18n.t("modlog")}
               </Link>
             )}
-          </>
+          </div>
         )}
         {this.props.localSite && (
-          <LocalSiteBadges localSite={this.props.localSite} />
+          <LocalSiteBadges localSite={this.props.localSite} subtle />
         )}
         {this.props.admins && this.admins(this.props.admins)}
         {activePlugins && this.plugins(activePlugins)}
@@ -155,38 +175,48 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   }
 
   admins(admins: PersonView[]) {
+    if (!admins.length) {
+      return null;
+    }
+
     return (
-      <ul className="mt-1 list-inline small mb-0">
-        <li className="list-inline-item">{I18NextService.i18n.t("admins")}:</li>
-        {admins.map(av => (
-          <li key={av.person.id} className="list-inline-item">
-            <PersonListing
-              person={av.person}
-              banned={av.banned}
-              myUserInfo={this.props.myUserInfo}
-              muted={false}
-            />
-          </li>
-        ))}
-      </ul>
+      <div className="small">
+        <div className="text-body-emphasis fw-semibold mb-1 text-capitalize">
+          {I18NextService.i18n.t("admins")}
+        </div>
+        <div className="d-flex flex-wrap column-gap-2 row-gap-1 align-items-center">
+          {admins.map(av => (
+            <span key={av.person.id}>
+              <PersonListing
+                person={av.person}
+                banned={av.banned}
+                myUserInfo={this.props.myUserInfo}
+                muted={false}
+              />
+            </span>
+          ))}
+        </div>
+      </div>
     );
   }
 
   plugins(plugins: PluginMetadata[]) {
     return (
       plugins.length > 0 && (
-        <ul className="mt-1 list-inline small mb-0">
-          <li className="list-inline-item">
-            {I18NextService.i18n.t("active_plugins")}:
-          </li>
-          {plugins.map(p => (
-            <li className="list-inline-item">
-              <a href={p.url} data-tippy-content={p.description}>
-                {p.name}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="small">
+          <div className="text-body-emphasis fw-semibold mb-1 text-capitalize">
+            {I18NextService.i18n.t("active_plugins")}
+          </div>
+          <ul className="list-inline mb-0">
+            {plugins.map(p => (
+              <li key={p.name} className="list-inline-item">
+                <a href={p.url} data-tippy-content={p.description}>
+                  {p.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )
     );
   }

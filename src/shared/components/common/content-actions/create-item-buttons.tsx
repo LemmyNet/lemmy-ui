@@ -64,16 +64,19 @@ type CreateCommunityButtonProps = {
   localSite?: LocalSite;
   myUserInfo: MyUserInfo | undefined;
   blockButton: boolean;
+  className?: string;
 };
 export function CreateCommunityButton({
   localSite,
   myUserInfo,
   blockButton,
+  className,
 }: CreateCommunityButtonProps) {
-  const classes = classNames({
+  const defaultClasses = blockButton
+    ? "btn btn-light border-light-subtle d-block w-100"
+    : "btn btn-sm btn-light border-light-subtle";
+  const classes = classNames(className ?? defaultClasses, {
     "no-click": !(localSite && canCreateCommunity(localSite, myUserInfo)),
-    "btn btn-light border-light-subtle d-block w-100": blockButton,
-    "btn btn-sm btn-light border-light-subtle": !blockButton,
   });
 
   return (
@@ -86,15 +89,18 @@ export function CreateCommunityButton({
 type CreateMultiCommunityButtonProps = {
   myUserInfo: MyUserInfo | undefined;
   blockButton: boolean;
+  className?: string;
 };
 export function CreateMultiCommunityButton({
   myUserInfo,
   blockButton,
+  className,
 }: CreateMultiCommunityButtonProps) {
-  const classes = classNames({
+  const defaultClasses = blockButton
+    ? "btn btn-light border-light-subtle d-block w-100"
+    : "btn btn-sm btn-light border-light-subtle";
+  const classes = classNames(className ?? defaultClasses, {
     "no-click": userNotLoggedInOrBanned(myUserInfo),
-    "btn btn-light border-light-subtle d-block w-100": blockButton,
-    "btn btn-sm btn-light border-light-subtle": !blockButton,
   });
 
   return (
