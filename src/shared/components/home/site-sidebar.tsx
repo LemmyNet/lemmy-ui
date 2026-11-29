@@ -33,6 +33,7 @@ interface SiteSidebarProps {
   allLanguages?: Language[];
   siteLanguages?: number[];
   activePlugins?: PluginMetadata[];
+  hideButtons?: boolean;
 }
 
 interface SiteSidebarState {
@@ -119,26 +120,30 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
           allLanguages={this.props.allLanguages}
           languageIds={this.props.siteLanguages}
         />
-        <CreatePostButton myUserInfo={myUserInfo} />
-        <CreateCommunityButton
-          localSite={this.props.localSite}
-          myUserInfo={myUserInfo}
-          blockButton
-        />
-        <CreateMultiCommunityButton myUserInfo={myUserInfo} blockButton />
-        <Link
-          className="btn btn-light border-light-subtle d-block w-100"
-          to="/modlog"
-        >
-          {I18NextService.i18n.t("modlog")}
-        </Link>
-        {amAdmin(myUserInfo) && (
-          <Link
-            className="btn btn-light border-light-subtle d-block w-100"
-            to="/admin"
-          >
-            {I18NextService.i18n.t("settings")}
-          </Link>
+        {!this.props.hideButtons && (
+          <>
+            <CreatePostButton myUserInfo={myUserInfo} />
+            <CreateCommunityButton
+              localSite={this.props.localSite}
+              myUserInfo={myUserInfo}
+              blockButton
+            />
+            <CreateMultiCommunityButton myUserInfo={myUserInfo} blockButton />
+            <Link
+              className="btn btn-light border-light-subtle d-block w-100"
+              to="/modlog"
+            >
+              {I18NextService.i18n.t("modlog")}
+            </Link>
+            {amAdmin(myUserInfo) && (
+              <Link
+                className="btn btn-light border-light-subtle d-block w-100"
+                to="/admin"
+              >
+                {I18NextService.i18n.t("settings")}
+              </Link>
+            )}
+          </>
         )}
         {this.props.localSite && (
           <LocalSiteBadges localSite={this.props.localSite} />

@@ -7,9 +7,9 @@ interface LanguageListProps {
   languageIds?: number[];
 }
 
-interface LanguageListState {
+type LanguageListState = {
   expanded: boolean;
-}
+};
 
 const badgeClass =
   "badge bg-body-secondary text-body-secondary fw-normal rounded-pill text-xs px-2 py-1 lh-1";
@@ -57,7 +57,7 @@ export class LanguageList extends Component<
 
     return (
       <div className="small">
-        <div className="text-muted fw-semibold mb-1 text-capitalize">
+        <div className="text-body-emphasis fw-semibold mb-1 text-capitalize">
           {I18NextService.i18n.t("languages")}
         </div>
         <div className="d-flex flex-wrap gap-1 align-items-center">

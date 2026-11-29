@@ -229,7 +229,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               </section>
             )}
             <section id="sidebarInfo" className="card mb-3">
-              <div className="card-body d-flex flex-column gap-2">
+              <div className="card-body d-flex flex-column gap-3">
                 {posting_restricted_to_mods && (
                   <div
                     className="alert alert-warning text-sm-start text-xs-center"
@@ -246,16 +246,16 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                   </div>
                 )}
                 {this.sidebarMarkdown()}
-                <div className="d-flex flex-column gap-1">
-                  <div className="fw-semibold">
-                    <span className="align-middle">
-                      {I18NextService.i18n.t("community_visibility")}:&nbsp;
+                <div className="small">
+                  <div className="d-flex gap-1 align-items-center lh-sm">
+                    <span className="text-body-emphasis fw-semibold text-capitalize">
+                      {I18NextService.i18n.t("community_visibility")}:
                     </span>
-                    <span className="fs-5 fw-medium align-middle">
+                    <span className="fw-medium text-body">
                       {I18NextService.i18n.t(visibilityLabel)}
                     </span>
                   </div>
-                  <p className="mb-0">
+                  <p className="text-body-secondary mb-0 lh-sm">
                     {I18NextService.i18n.t(visibilityDescription)}
                   </p>
                 </div>
@@ -265,8 +265,8 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                 />
                 <CommunityBadges
                   community={communityView.community}
-                  className="mt-4"
                   subtle
+                  className="mt-1"
                 />
                 {this.mods()}
               </div>
@@ -330,18 +330,22 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
     }
 
     return (
-      <div className="d-flex flex-wrap gap-1 small">
-        <span>{I18NextService.i18n.t("mods")}: </span>
-        {this.props.moderators.map(mod => (
-          <span key={mod.moderator.id}>
-            <PersonListing
-              person={mod.moderator}
-              banned={false}
-              myUserInfo={this.props.myUserInfo}
-              muted={false}
-            />
-          </span>
-        ))}
+      <div className="small">
+        <div className="text-body-emphasis fw-semibold text-capitalize">
+          {I18NextService.i18n.t("mods")}
+        </div>
+        <div className="d-flex flex-wrap row-gap-1 column-gap-2 align-items-center">
+          {this.props.moderators.map(mod => (
+            <span key={mod.moderator.id}>
+              <PersonListing
+                person={mod.moderator}
+                banned={false}
+                myUserInfo={this.props.myUserInfo}
+                muted={false}
+              />
+            </span>
+          ))}
+        </div>
       </div>
     );
   }
