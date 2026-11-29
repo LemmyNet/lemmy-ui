@@ -554,6 +554,9 @@ async function handleUploadImages(i: MarkdownTextArea, files: File[]) {
         }),
       );
 
+      // `handleInsertImage` must be called here instead of right after upload
+      // so that the insert order is correct (`Promise.all` preserves order)
+      // Since image uploads in a batch don't always finish in the same order
       uploadSingleImageResults.forEach(result => {
         if (typeof result === "undefined") {
           return;
