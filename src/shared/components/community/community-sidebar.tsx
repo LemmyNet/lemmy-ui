@@ -194,22 +194,27 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                     </div>
                   )}
 
-                  <ModActionFormModal
-                    onSubmit={reason => handleRemove(this, reason)}
-                    modActionType="remove-community"
-                    isRemoved={communityView.community.removed}
-                    onCancel={() => handleHideRemoveDialog(this)}
-                    show={this.state.showRemoveDialog}
-                    loading={false}
-                  />
-                  <ModActionFormModal
-                    onSubmit={reason => handlePurge(this, reason)}
-                    modActionType="purge-community"
-                    community={communityView.community}
-                    onCancel={() => handleHidePurgeDialog(this)}
-                    show={this.state.showPurgeDialog}
-                    loading={false}
-                  />
+                  {amAdmin(myUserInfo) && (
+                    <>
+                      <ModActionFormModal
+                        onSubmit={reason => handleRemove(this, reason)}
+                        modActionType="remove-community"
+                        isRemoved={communityView.community.removed}
+                        onCancel={() => handleHideRemoveDialog(this)}
+                        show={this.state.showRemoveDialog}
+                        loading={false}
+                      />
+                      <ModActionFormModal
+                        onSubmit={reason => handlePurge(this, reason)}
+                        modActionType="purge-community"
+                        community={communityView.community}
+                        onCancel={() => handleHidePurgeDialog(this)}
+                        show={this.state.showPurgeDialog}
+                        loading={false}
+                      />
+                    </>
+                  )}
+
                   <CommunityReportModal
                     onSubmit={reason => handleSubmitReport(this, reason)}
                     onCancel={() => handleHideReportModal(this)}

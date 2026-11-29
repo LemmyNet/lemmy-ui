@@ -28,7 +28,6 @@ interface SiteSidebarProps {
   site: Site;
   localSite?: LocalSite;
   admins?: PersonView[];
-  isMobile?: boolean;
   myUserInfo: MyUserInfo | undefined;
   allLanguages?: Language[];
   siteLanguages?: number[];
@@ -73,14 +72,6 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   }
 
   siteName() {
-    if (this.props.isMobile) {
-      return (
-        <div className="px-3 py-2">
-          <h6 className="mb-0 text-break">{this.props.site.name}</h6>
-        </div>
-      );
-    }
-
     return (
       <button
         type="button"
@@ -135,34 +126,7 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
               blockButton
               className={compactButtonClass}
             />
-            {amAdmin(myUserInfo) ? (
-              <div className="dropdown">
-                <button
-                  className={classNames(compactButtonClass, "dropdown-toggle")}
-                  type="button"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                >
-                  {I18NextService.i18n.t("more")}
-                </button>
-                <ul className="dropdown-menu dropdown-menu-end w-100 text-xs py-1">
-                  <li>
-                    <Link className="dropdown-item py-1" to="/modlog">
-                      {I18NextService.i18n.t("modlog")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link className="dropdown-item py-1" to="/admin">
-                      {I18NextService.i18n.t("settings")}
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            ) : (
-              <Link className={compactButtonClass} to="/modlog">
-                {I18NextService.i18n.t("modlog")}
-              </Link>
-            )}
+            {this.secondaryActions}
           </div>
         )}
         {this.props.localSite && (
@@ -170,6 +134,43 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
         )}
         {this.props.admins && this.admins(this.props.admins)}
         {activePlugins && this.plugins(activePlugins)}
+      </div>
+    );
+  }
+
+  get secondaryActions() {
+    const { myUserInfo } = this.props;
+
+    if (!amAdmin(myUserInfo)) {
+      return (
+        <Link className={compactButtonClass} to="/modlog">
+          {I18NextService.i18n.t("modlog")}
+        </Link>
+      );
+    }
+
+    return (
+      <div className="dropdown">
+        <button
+          className={classNames(compactButtonClass, "dropdown-toggle")}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          {I18NextService.i18n.t("more")}
+        </button>
+        <ul className="dropdown-menu dropdown-menu-end w-100 text-xs py-1">
+          <li>
+            <Link className="dropdown-item py-1" to="/modlog">
+              {I18NextService.i18n.t("modlog")}
+            </Link>
+          </li>
+          <li>
+            <Link className="dropdown-item py-1" to="/admin">
+              {I18NextService.i18n.t("settings")}
+            </Link>
+          </li>
+        </ul>
       </div>
     );
   }
