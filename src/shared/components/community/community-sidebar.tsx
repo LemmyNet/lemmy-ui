@@ -148,23 +148,15 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                       )}
                     </>
                   )}
-                  {canViewCommunity_ ? (
-                    <div className="d-flex align-items-center gap-1">
-                      <div className="flex-grow-1">
-                        <CommunityNotificationsDropdown
-                          currentOption={this.state.notifications}
-                          onSelect={val => handleNotificationChange(this, val)}
-                          className="btn btn-light border-light-subtle btn-sm d-block w-100 text-nowrap py-1 px-2 lh-sm text-xs"
-                          menuClassName="text-xs py-1"
-                        />
-                      </div>
-                      {this.moreActionsDropdown()}
-                    </div>
-                  ) : (
-                    <div className="d-flex justify-content-end">
-                      {this.moreActionsDropdown()}
-                    </div>
+                  {canViewCommunity_ && (
+                    <CommunityNotificationsDropdown
+                      currentOption={this.state.notifications}
+                      onSelect={val => handleNotificationChange(this, val)}
+                      className="btn btn-light border-light-subtle btn-sm d-block w-100 text-nowrap py-1 px-2 lh-sm text-xs"
+                      menuClassName="text-xs py-1"
+                    />
                   )}
+                  {this.moreActionsDropdown()}
                   {canViewCommunity_ && (
                     <form onSubmit={e => handleSearchSubmit(this, e)}>
                       <div className="position-relative">
@@ -356,13 +348,12 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
     return (
       <div className="dropdown">
         <button
-          className="btn btn-light border-light-subtle btn-sm py-1 px-2 text-xs d-flex align-items-center justify-content-center"
+          className="btn btn-light border-light-subtle btn-sm py-1 px-2 d-block w-100 text-nowrap lh-sm text-xs dropdown-toggle"
           type="button"
           data-bs-toggle="dropdown"
           aria-expanded="false"
-          aria-label={I18NextService.i18n.t("more")}
         >
-          <Icon icon="more-vertical" />
+          {I18NextService.i18n.t("more")}
         </button>
         <ul className="dropdown-menu dropdown-menu-end text-xs py-1">
           <li>
