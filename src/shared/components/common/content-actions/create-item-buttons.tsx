@@ -31,13 +31,15 @@ export function CrossPostButton(props: CrossPostParams): InfernoNode {
 type CreatePostButtonProps = {
   communityView?: CommunityView;
   myUserInfo: MyUserInfo | undefined;
+  className?: string;
 };
 export function CreatePostButton({
   communityView,
   myUserInfo,
+  className,
 }: CreatePostButtonProps) {
   const classes = classNames(
-    "btn btn-light border-light-subtle d-block w-100",
+    className ?? "btn btn-light border-light-subtle d-block w-100",
     {
       "no-click":
         communityView?.community.deleted ||

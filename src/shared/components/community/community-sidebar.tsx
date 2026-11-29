@@ -105,7 +105,9 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               <section id="sidebarMain" className="card mb-3">
                 <div className="card-body d-flex flex-column gap-2">
                   {this.communityTitle()}
-                  {summary && <h6>{summary}</h6>}
+                  {summary && (
+                    <p className="small text-secondary mb-0 lh-sm">{summary}</p>
+                  )}
                   {received_ban_at && (
                     <div
                       className="alert alert-danger text-sm-start text-xs-center"
@@ -135,99 +137,57 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                         onUnFollow={() => handleFollow(this, false)}
                         loading={this.props.followLoading}
                         showRemoteFetch={!this.props.myUserInfo}
+                        className="btn-sm py-1 lh-sm text-xs"
                       />
                       {this.canPost() && canViewCommunity_ && (
                         <CreatePostButton
                           communityView={communityView}
                           myUserInfo={myUserInfo}
+                          className="btn btn-light border-light-subtle btn-sm py-1 px-2 d-block w-100 text-nowrap lh-sm text-xs"
                         />
                       )}
                     </>
                   )}
-                  <Link
-                    className="btn btn-light border-light-subtle d-block w-100"
-                    to={`/modlog?communityId=${community.id}`}
-                  >
-                    {I18NextService.i18n.t("modlog")}
-                  </Link>
-                  {this.amModOrAdminAndLocal() && (
-                    <CommunitySettingsLink community={community} />
+                  {canViewCommunity_ ? (
+                    <div className="d-flex align-items-center gap-1">
+                      <div className="flex-grow-1">
+                        <CommunityNotificationsDropdown
+                          currentOption={this.state.notifications}
+                          onSelect={val => handleNotificationChange(this, val)}
+                          className="btn btn-light border-light-subtle btn-sm d-block w-100 text-nowrap py-1 px-2 lh-sm text-xs"
+                          menuClassName="text-xs py-1"
+                        />
+                      </div>
+                      {this.moreActionsDropdown()}
+                    </div>
+                  ) : (
+                    <div className="d-flex justify-content-end">
+                      {this.moreActionsDropdown()}
+                    </div>
                   )}
-                  {amAdmin(myUserInfo) && (
-                    <>
-                      <button
-                        className="btn btn-light border-light-subtle d-block w-100"
-                        onClick={() => handleShowRemoveDialog(this)}
-                      >
-                        {I18NextService.i18n.t(
-                          !communityView.community.removed
-                            ? "remove"
-                            : "restore",
-                        )}
-                      </button>
-                      <ModActionFormModal
-                        onSubmit={reason => handleRemove(this, reason)}
-                        modActionType="remove-community"
-                        isRemoved={communityView.community.removed}
-                        onCancel={() => handleHideRemoveDialog(this)}
-                        show={this.state.showRemoveDialog}
-                        loading={false}
-                      />
-                      <button
-                        className="btn btn-light border-light-subtle d-block w-100"
-                        onClick={() => handleShowPurgeDialog(this)}
-                        aria-label={I18NextService.i18n.t("purge_community")}
-                      >
-                        {I18NextService.i18n.t("purge_community")}
-                      </button>
-                      <ModActionFormModal
-                        onSubmit={reason => handlePurge(this, reason)}
-                        modActionType="purge-community"
-                        community={communityView.community}
-                        onCancel={() => handleHidePurgeDialog(this)}
-                        show={this.state.showPurgeDialog}
-                        loading={false}
-                      />
-                    </>
-                  )}
-                  <>
-                    {this.props.myUserInfo && this.blockCommunity()}
-                    {canViewCommunity_ && (
-                      <>
-                        <div className="d-block">
-                          <CommunityNotificationsDropdown
-                            currentOption={this.state.notifications}
-                            onSelect={val =>
-                              handleNotificationChange(this, val)
-                            }
-                            className="btn btn-light border-light-subtle d-block w-100 text-wrap"
-                          />
-                        </div>
-                        <form
-                          className="d-flex"
-                          onSubmit={e => handleSearchSubmit(this, e)}
+                  {canViewCommunity_ && (
+                    <form onSubmit={e => handleSearchSubmit(this, e)}>
+                      <div className="position-relative">
+                        <input
+                          name="q"
+                          type="search"
+                          className="form-control form-control-sm rounded-pill pe-5 text-xs"
+                          placeholder={`${I18NextService.i18n.t("search")}...`}
+                          aria-label={I18NextService.i18n.t("search")}
+                          onInput={e => handleSearchChange(this, e)}
+                          required
+                          minLength={1}
+                        />
+                        <button
+                          type="submit"
+                          className="btn btn-sm text-secondary position-absolute top-50 end-0 translate-middle-y me-1 border-0 d-flex align-items-center"
+                          aria-label={I18NextService.i18n.t("search")}
                         >
-                          <input
-                            name="q"
-                            type="search"
-                            className="form-control flex-initial"
-                            placeholder={`${I18NextService.i18n.t("search")}...`}
-                            aria-label={I18NextService.i18n.t("search")}
-                            onInput={e => handleSearchChange(this, e)}
-                            required
-                            minLength={1}
-                          />
-                          <button
-                            type="submit"
-                            className="btn btn-outline-secondary ms-1"
-                            aria-label={I18NextService.i18n.t("search")}
-                          >
-                            <Icon icon="search" />
-                          </button>
-                        </form>
-                      </>
-                    )}
-                  </>
+                          <Icon icon="search" />
+                        </button>
+                      </div>
+                    </form>
+                  )}
                   {!this.props.myUserInfo && (
                     <div className="alert alert-info mb-0" role="alert">
                       <T
@@ -241,12 +201,23 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                       </T>
                     </div>
                   )}
-                  <button
-                    className="btn btn-light border-light-subtle d-block w-100"
-                    onClick={() => handleShowReportModal(this)}
-                  >
-                    {I18NextService.i18n.t("report_community")}
-                  </button>
+
+                  <ModActionFormModal
+                    onSubmit={reason => handleRemove(this, reason)}
+                    modActionType="remove-community"
+                    isRemoved={communityView.community.removed}
+                    onCancel={() => handleHideRemoveDialog(this)}
+                    show={this.state.showRemoveDialog}
+                    loading={false}
+                  />
+                  <ModActionFormModal
+                    onSubmit={reason => handlePurge(this, reason)}
+                    modActionType="purge-community"
+                    community={communityView.community}
+                    onCancel={() => handleHidePurgeDialog(this)}
+                    show={this.state.showPurgeDialog}
+                    loading={false}
+                  />
                   <CommunityReportModal
                     onSubmit={reason => handleSubmitReport(this, reason)}
                     onCancel={() => handleHideReportModal(this)}
@@ -292,7 +263,11 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                   allLanguages={this.props.allLanguages}
                   languageIds={this.props.siteLanguages}
                 />
-                <CommunityBadges community={communityView.community} />
+                <CommunityBadges
+                  community={communityView.community}
+                  className="mt-4"
+                  subtle
+                />
                 {this.mods()}
               </div>
             </section>
@@ -306,8 +281,8 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
     const community = this.props.communityView.community;
 
     return (
-      <div>
-        <h2 className="h5 mb-0">
+      <div className="d-flex flex-column gap-1">
+        <h2 className="fs-6 fw-bold mb-0 lh-sm">
           {this.props.showIcon && !community.removed && (
             <BannerIconHeader icon={community.icon} banner={community.banner} />
           )}
@@ -335,14 +310,16 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
             </small>
           )}
         </h2>
-        <CommunityLink
-          community={community}
-          realLink
-          useApubName
-          muted
-          hideAvatar
-          myUserInfo={this.props.myUserInfo}
-        />
+        <div className="small text-muted lh-1">
+          <CommunityLink
+            community={community}
+            realLink
+            useApubName
+            muted
+            hideAvatar
+            myUserInfo={this.props.myUserInfo}
+          />
+        </div>
       </div>
     );
   }
@@ -368,22 +345,97 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
       </div>
     );
   }
+  moreActionsDropdown() {
+    const { communityView, myUserInfo } = this.props;
+    const { community } = communityView;
 
-  blockCommunity() {
+    return (
+      <div className="dropdown">
+        <button
+          className="btn btn-light border-light-subtle btn-sm py-1 px-2 text-xs d-flex align-items-center justify-content-center"
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-label={I18NextService.i18n.t("more")}
+        >
+          <Icon icon="more-vertical" />
+        </button>
+        <ul className="dropdown-menu dropdown-menu-end text-xs py-1">
+          <li>
+            <Link
+              className="dropdown-item py-1"
+              to={`/modlog?communityId=${community.id}`}
+            >
+              {I18NextService.i18n.t("modlog")}
+            </Link>
+          </li>
+          {this.amModOrAdminAndLocal() && (
+            <li>
+              <CommunitySettingsLink
+                community={community}
+                className="dropdown-item py-1"
+              />
+            </li>
+          )}
+          {amAdmin(myUserInfo) && (
+            <>
+              <li>
+                <button
+                  type="button"
+                  className="dropdown-item py-1"
+                  onClick={() => handleShowRemoveDialog(this)}
+                >
+                  {I18NextService.i18n.t(
+                    !communityView.community.removed ? "remove" : "restore",
+                  )}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="dropdown-item py-1"
+                  onClick={() => handleShowPurgeDialog(this)}
+                >
+                  {I18NextService.i18n.t("purge_community")}
+                </button>
+              </li>
+            </>
+          )}
+          {this.props.myUserInfo && this.blockCommunityMenuItem()}
+          <li>
+            <button
+              type="button"
+              className="dropdown-item py-1"
+              onClick={() => handleShowReportModal(this)}
+            >
+              {I18NextService.i18n.t("report_community")}
+            </button>
+          </li>
+        </ul>
+      </div>
+    );
+  }
+
+  blockCommunityMenuItem() {
     const { community_actions: { follow_state: subscribed, blocked_at } = {} } =
       this.props.communityView;
 
+    if (subscribed) {
+      return null;
+    }
+
     return (
-      !subscribed && (
+      <li>
         <button
-          className="btn btn-danger d-block w-100"
+          type="button"
+          className="dropdown-item text-danger py-1"
           onClick={() => handleBlock(this)}
         >
           {I18NextService.i18n.t(
             blocked_at ? "unblock_community" : "block_community",
           )}
         </button>
-      )
+      </li>
     );
   }
 

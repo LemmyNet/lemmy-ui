@@ -7,22 +7,26 @@ type CommunityBadgesProps = {
   community: Community;
   className?: string;
   lessBadges?: boolean;
+  subtle?: boolean;
 };
 
 export function CommunityBadges({
   community,
   lessBadges,
   className,
+  subtle,
 }: CommunityBadgesProps) {
   return (
     <div className={classNames("badges d-flex flex-wrap gap-1", className)}>
       <LocalSiteCommunityCommonBadges
         subject={community}
         lessBadges={lessBadges}
+        subtle={subtle}
       />
       <MultiCommunityCommunityCommonBadges
         subject={community}
         lessBadges={lessBadges}
+        subtle={subtle}
       />
     </div>
   );
@@ -97,39 +101,42 @@ export function LocalSiteBadges({
 type LocalSiteCommunityCommonBadgesProps = {
   subject: LocalSite | Community;
   lessBadges?: boolean;
+  subtle?: boolean;
 };
 function LocalSiteCommunityCommonBadges({
   subject,
   lessBadges,
+  subtle,
 }: LocalSiteCommunityCommonBadgesProps) {
   const posts = "posts" in subject ? subject.posts : subject.local_posts;
   const comments =
     "comments" in subject ? subject.comments : subject.local_comments;
+  const badgeClass = getBadgeClass(subtle);
   return (
     !lessBadges && (
       <>
-        <span className="badge text-bg-light">
+        <span className={badgeClass}>
           {I18NextService.i18n.t("number_of_users", {
             count: Number(subject.users_active_day),
             formattedCount: numToSI(subject.users_active_day),
           })}{" "}
           / {I18NextService.i18n.t("day")}
         </span>
-        <span className="badge text-bg-light">
+        <span className={badgeClass}>
           {I18NextService.i18n.t("number_of_users", {
             count: Number(subject.users_active_week),
             formattedCount: numToSI(subject.users_active_week),
           })}{" "}
           / {I18NextService.i18n.t("week")}
         </span>
-        <span className="badge text-bg-light">
+        <span className={badgeClass}>
           {I18NextService.i18n.t("number_of_users", {
             count: Number(subject.users_active_month),
             formattedCount: numToSI(subject.users_active_month),
           })}{" "}
           / {I18NextService.i18n.t("month")}
         </span>
-        <span className="badge text-bg-light">
+        <span className={badgeClass}>
           {I18NextService.i18n.t("number_of_users", {
             count: Number(subject.users_active_half_year),
             formattedCount: numToSI(subject.users_active_half_year),
@@ -140,13 +147,13 @@ function LocalSiteCommunityCommonBadges({
             formattedCount: 6,
           })}
         </span>
-        <span className="badge text-bg-light">
+        <span className={badgeClass}>
           {I18NextService.i18n.t("number_of_posts", {
             count: Number(posts),
             formattedCount: numToSI(posts),
           })}
         </span>
-        <span className="badge text-bg-light">
+        <span className={badgeClass}>
           {I18NextService.i18n.t("number_of_comments", {
             count: Number(comments),
             formattedCount: numToSI(comments),
@@ -160,21 +167,24 @@ function LocalSiteCommunityCommonBadges({
 type MultiCommunityCommunityCommonBadgesProps = {
   subject: MultiCommunity | Community;
   lessBadges?: boolean;
+  subtle?: boolean;
 };
 function MultiCommunityCommunityCommonBadges({
   subject,
   lessBadges,
+  subtle,
 }: MultiCommunityCommunityCommonBadgesProps) {
+  const badgeClass = getBadgeClass(subtle);
   return (
     !lessBadges && (
       <>
-        <span className="badge text-bg-light">
+        <span className={badgeClass}>
           {I18NextService.i18n.t("number_of_local_subscribers", {
             count: Number(subject.subscribers_local),
             formattedCount: numToSI(subject.subscribers_local),
           })}
         </span>
-        <span className="badge text-bg-light">
+        <span className={badgeClass}>
           {I18NextService.i18n.t("number_of_subscribers", {
             count: Number(subject.subscribers),
             formattedCount: numToSI(subject.subscribers),
@@ -183,4 +193,10 @@ function MultiCommunityCommunityCommonBadges({
       </>
     )
   );
+}
+
+function getBadgeClass(subtle?: boolean): string {
+  return subtle
+    ? "badge bg-body-secondary text-body-secondary border border-secondary-subtle fw-normal"
+    : "badge text-bg-light";
 }
