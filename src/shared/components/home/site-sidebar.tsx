@@ -105,10 +105,6 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
             )}
           />
         )}
-        <LanguageList
-          allLanguages={this.props.allLanguages}
-          languageIds={this.props.siteLanguages}
-        />
         {!this.props.hideButtons && (
           <div className="d-flex flex-column gap-2">
             <CreatePostButton
@@ -129,6 +125,12 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
             {this.secondaryActions}
           </div>
         )}
+
+        <LanguageList
+          allLanguages={this.props.allLanguages}
+          languageIds={this.props.siteLanguages}
+        />
+
         {this.props.localSite && (
           <LocalSiteBadges localSite={this.props.localSite} subtle />
         )}
