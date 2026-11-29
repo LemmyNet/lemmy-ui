@@ -58,7 +58,7 @@ export class LanguageList extends Component<
     return (
       <div className="small">
         <div className="text-body-emphasis fw-semibold mb-1 text-capitalize">
-          {I18NextService.i18n.t("languages")}
+          {I18NextService.i18n.t("language_plural")}
         </div>
         <div className="d-flex flex-wrap gap-1 align-items-center">
           {visibleLanguages.map(language => (
