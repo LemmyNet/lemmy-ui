@@ -839,7 +839,16 @@ export class Community extends Component<CommunityRouteProps, State> {
 
     const myUserInfo = this.isoData.myUserInfo;
     const hideTimeSelect = sort === "new" || sort === "old";
-    const tags = res && res.community_view.tags;
+    const tags =
+      res &&
+      res.community_view.tags.sort((a, b) => {
+        if (a.deleted === b.deleted) {
+          return a.name.localeCompare(b.name);
+        }
+
+        // Deleted tags last
+        return a.deleted && !b.deleted ? 1 : -1;
+      });
 
     return (
       <>
