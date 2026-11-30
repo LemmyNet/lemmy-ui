@@ -469,11 +469,22 @@ export class CommunitySettings extends Component<RouteProps, State> {
       this.state.communityRes.state === "success" &&
       this.state.communityRes.data;
 
+    const sortedTags = res
+      ? res.community_view.tags.sort((a, b) => {
+          if (a.deleted === b.deleted) {
+            return a.name.localeCompare(b.name);
+          }
+
+          // Deleted tags last
+          return a.deleted && !b.deleted ? 1 : -1;
+        })
+      : [];
+
     return (
       res && (
         <>
           <h1 className="h4 mb-4">{I18NextService.i18n.t("tags")}</h1>
-          {res.community_view.tags.map(t => (
+          {sortedTags.map(t => (
             <CommunityTagForm
               key={`community-tag-form-${t.id}`}
               tag={t}
