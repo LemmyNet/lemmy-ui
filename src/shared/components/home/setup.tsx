@@ -16,6 +16,12 @@ import { RouteComponentProps, RouterContext } from "inferno-router";
 import { isBrowser } from "@utils/browser";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { htmlTags } from "@components/common/html-tags";
+import {
+  actorNameMaxLength,
+  actorNameMinLength,
+  displayNameMinLength,
+  validActorRegexPattern,
+} from "@utils/config";
 
 interface State {
   form: {
@@ -107,8 +113,9 @@ export class Setup extends Component<
               value={this.state.form.username}
               onInput={e => handleRegisterUsernameChange(this, e)}
               required
-              minLength={3}
-              pattern="[a-zA-Z0-9_]+"
+              minLength={actorNameMinLength}
+              maxLength={actorNameMaxLength}
+              pattern={validActorRegexPattern}
             />
           </div>
         </div>
@@ -125,7 +132,7 @@ export class Setup extends Component<
               placeholder={I18NextService.i18n.t("optional")}
               value={this.state.form.email}
               onInput={e => handleRegisterEmailChange(this, e)}
-              minLength={3}
+              minLength={displayNameMinLength}
             />
           </div>
         </div>

@@ -47,7 +47,13 @@ import {
   UserSettingsBackup,
   LowBandwidthMode,
 } from "lemmy-js-client";
-import { matrixUrl, fetchLimit, relTags } from "@utils/config";
+import {
+  matrixUrl,
+  fetchLimit,
+  relTags,
+  displayNameMinLength,
+  displayNameMaxLength,
+} from "@utils/config";
 import { FirstLoadService, UserService } from "../../services";
 import {
   EMPTY_REQUEST,
@@ -885,8 +891,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               value={this.state.saveUserSettingsForm.display_name}
               onInput={e => handleDisplayNameChange(this, e)}
               pattern="^(?!@)(.+)$"
-              minLength={3}
-              maxLength={50}
+              minLength={displayNameMinLength}
+              maxLength={displayNameMaxLength}
             />
           </div>
         </div>
@@ -923,7 +929,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               placeholder={I18NextService.i18n.t("optional")}
               value={this.state.saveUserSettingsForm.email}
               onInput={e => handleEmailChange(this, e)}
-              minLength={3}
+              minLength={displayNameMinLength}
             />
           </div>
         </div>

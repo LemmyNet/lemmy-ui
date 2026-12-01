@@ -8,6 +8,7 @@ import { htmlTags } from "../../common/html-tags";
 import { Spinner } from "../../common/icon";
 import { simpleScrollMixin } from "../../mixins/scroll-mixin";
 import { RouteComponentProps, RouterContext } from "inferno-router";
+import { displayNameMinLength } from "@utils/config";
 
 interface State {
   form: {
@@ -80,7 +81,7 @@ export class LoginReset extends Component<RouteProps, State> {
               onInput={event => this.handleEmailInputChange(this, event)}
               autoComplete="email"
               required
-              minLength={3}
+              minLength={displayNameMinLength}
             />
           </div>
         </div>

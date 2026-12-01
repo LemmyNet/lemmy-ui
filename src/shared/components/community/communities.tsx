@@ -36,7 +36,7 @@ import { CommunitiesSortDropdown } from "@components/common/sort-dropdown";
 import { SubscribeButton } from "@components/common/subscribe-button";
 import { Icon } from "@components/common/icon";
 import { communityLink, CommunityLink } from "./community-link";
-import { communityLimit } from "@utils/config";
+import { communityLimit, displayNameMinLength } from "@utils/config";
 import { getHttpBaseInternal } from "@utils/env";
 import { IRoutePropsWithFetch } from "@utils/routes";
 import { RouteComponentProps, RouterContext } from "inferno-router";
@@ -307,7 +307,7 @@ export class Communities extends Component<
           placeholder={`${I18NextService.i18n.t("search")}...`}
           onInput={e => handleSearchChange(this, e)}
           required
-          minLength={3}
+          minLength={displayNameMinLength}
         />
         <label className="visually-hidden" htmlFor="communities-search">
           {I18NextService.i18n.t("search")}
