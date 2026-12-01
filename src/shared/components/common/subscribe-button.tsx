@@ -17,8 +17,8 @@ interface SubscribeButtonProps {
   loading?: boolean;
   isLink?: boolean;
   compact?: boolean;
-  className?: string;
   modalId?: string;
+  className?: string;
   showRemoteFetch: boolean;
 }
 
@@ -40,8 +40,8 @@ export function SubscribeButton({
   loading = false,
   isLink = false,
   compact = false,
-  className,
   modalId = "remoteFetchModal",
+  className,
   showRemoteFetch,
 }: SubscribeButtonProps) {
   const buttonClass = getButtonClass(isLink, compact, followState);
