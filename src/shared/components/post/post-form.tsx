@@ -300,259 +300,270 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         />
         {/* Show an un-editable title for mod edits */}
         {this.editorType === "mod_or_admin" && this.props.post_view && (
-          <div className="mb-3">
+          <div className="mb-2">
             <PostName post={this.props.post_view.post} showBody={"preview"} />
           </div>
         )}
         {this.editorType === "creator" && (
           <>
-            <div className="mb-3 row">
-              <label className="col-sm-2 col-form-label" htmlFor="post-title">
+            <div className="mb-2">
+              <label
+                className="form-label small fw-medium mb-1"
+                htmlFor="post-title"
+              >
                 {I18NextService.i18n.t("title")}
               </label>
-              <div className="col-sm-10">
-                <textarea
-                  value={this.state.form.name}
-                  id="post-title"
-                  onInput={e => handlePostNameChange(this, e)}
-                  className={`form-control ${
-                    !validTitle(this.state.form.name) && "is-invalid"
-                  }`}
-                  required
-                  rows={1}
-                  minLength={3}
-                  maxLength={MAX_POST_TITLE_LENGTH}
-                  ref={this.postTitleRef}
-                />
-                {!validTitle(this.state.form.name) && (
-                  <div className="invalid-feedback">
-                    {I18NextService.i18n.t("invalid_post_title")}
-                  </div>
-                )}
-                {this.renderSuggestedPosts()}
-              </div>
+              <textarea
+                value={this.state.form.name}
+                id="post-title"
+                onInput={e => handlePostNameChange(this, e)}
+                className={`form-control ${
+                  !validTitle(this.state.form.name) ? "is-invalid" : ""
+                }`}
+                required
+                rows={1}
+                minLength={3}
+                maxLength={MAX_POST_TITLE_LENGTH}
+                ref={this.postTitleRef}
+              />
+              {!validTitle(this.state.form.name) && (
+                <div className="invalid-feedback">
+                  {I18NextService.i18n.t("invalid_post_title")}
+                </div>
+              )}
+              {this.renderSuggestedPosts()}
             </div>
-            <div className="mb-3 row">
-              <label className="col-sm-2 col-form-label" htmlFor="post-url">
+            <div className="mb-2">
+              <label
+                className="form-label small fw-medium mb-1"
+                htmlFor="post-url"
+              >
                 {I18NextService.i18n.t("url")}
               </label>
-              <div className="col-sm-10">
+              <input
+                type="url"
+                placeholder={I18NextService.i18n.t("optional")}
+                id="post-url"
+                className="form-control"
+                value={url}
+                onInput={e => handlePostUrlChange(this, e)}
+                onPaste={e => handleImageUploadPaste(this, e)}
+              />
+              {this.renderSuggestedTitleCopy()}
+              {/* Show a warning for media posts with missing alt text */}
+              {url && isMedia(url) && !this.state.form.alt_text && (
+                <div
+                  className="alert alert-warning mt-1 mb-0 py-1 px-2 small"
+                  role="alert"
+                >
+                  {I18NextService.i18n.t("missing_alt_text")}
+                </div>
+              )}
+              {url && validURL(url) && (
+                <div className="mt-1 d-flex flex-wrap gap-2">
+                  <a
+                    href={`${webArchiveUrl}/save/${encodeURIComponent(url)}`}
+                    className="text-muted text-xs fw-bold"
+                    rel={relTags}
+                  >
+                    archive.org {I18NextService.i18n.t("archive_link")}
+                  </a>
+                  <a
+                    href={`${ghostArchiveUrl}/search${getQueryString({ term: url })}`}
+                    className="text-muted text-xs fw-bold"
+                    rel={relTags}
+                  >
+                    ghostarchive.org {I18NextService.i18n.t("archive_link")}
+                  </a>
+                  <a
+                    href={`${archiveTodayUrl}/${getQueryString({ run: "1", url })}`}
+                    className="text-muted text-xs fw-bold"
+                    rel={relTags}
+                  >
+                    archive.today {I18NextService.i18n.t("archive_link")}
+                  </a>
+                </div>
+              )}
+            </div>
+            {!this.props.localSite.image_upload_disabled && (
+              <div className="mb-2">
+                <label
+                  htmlFor="file-upload"
+                  className="form-label small fw-medium mb-1"
+                >
+                  {capitalizeFirstLetter(I18NextService.i18n.t("image"))}
+                  <Icon icon="image" classes="icon-inline ms-1" />
+                </label>
                 <input
-                  type="url"
-                  placeholder={I18NextService.i18n.t("optional")}
-                  id="post-url"
-                  className="form-control mb-3"
-                  value={url}
-                  onInput={e => handlePostUrlChange(this, e)}
-                  onPaste={e => handleImageUploadPaste(this, e)}
+                  id="file-upload"
+                  type="file"
+                  accept="image/*,video/*"
+                  name="file"
+                  className="form-control"
+                  disabled={userNotLoggedInOrBanned(this.props.myUserInfo)}
+                  onChange={e => handleImageUpload(this, e)}
                 />
-                {this.renderSuggestedTitleCopy()}
-                {/* Show a warning for media posts with missing alt text */}
-                {url && isMedia(url) && !this.state.form.alt_text && (
-                  <div className="alert alert-warning" role="alert">
-                    {I18NextService.i18n.t("missing_alt_text")}
-                  </div>
+                {this.state.imageLoading && <Spinner />}
+                {url && isImage(url) && (
+                  <img src={url} className="img-fluid mt-2" alt="" />
                 )}
-                {url && validURL(url) && (
-                  <div>
-                    <a
-                      href={`${webArchiveUrl}/save/${encodeURIComponent(url)}`}
-                      className="me-2 d-inline-block float-right text-muted small fw-bold"
-                      rel={relTags}
-                    >
-                      archive.org {I18NextService.i18n.t("archive_link")}
-                    </a>
-                    <a
-                      href={`${ghostArchiveUrl}/search${getQueryString({ term: url })}`}
-                      className="me-2 d-inline-block float-right text-muted small fw-bold"
-                      rel={relTags}
-                    >
-                      ghostarchive.org {I18NextService.i18n.t("archive_link")}
-                    </a>
-                    <a
-                      href={`${archiveTodayUrl}/${getQueryString({ run: "1", url })}`}
-                      className="me-2 d-inline-block float-right text-muted small fw-bold"
-                      rel={relTags}
-                    >
-                      archive.today {I18NextService.i18n.t("archive_link")}
-                    </a>
-                  </div>
+                {this.state.uploadedImage && (
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm mt-2"
+                    onClick={() => handleImageDelete(this)}
+                  >
+                    <Icon icon="x" classes="icon-inline me-1" />
+                    {capitalizeFirstLetter(I18NextService.i18n.t("delete"))}
+                  </button>
                 )}
               </div>
-            </div>
-            <div className="mb-3 row">
-              {!this.props.localSite.image_upload_disabled && (
-                <>
-                  <label
-                    htmlFor="file-upload"
-                    className={"col-sm-2 col-form-label"}
-                  >
-                    {capitalizeFirstLetter(I18NextService.i18n.t("image"))}
-                    <Icon icon="image" classes="icon-inline ms-1" />
-                  </label>
-                  <div className="col-sm-10">
-                    <input
-                      id="file-upload"
-                      type="file"
-                      accept="image/*,video/*"
-                      name="file"
-                      className="small col-sm-10 form-control"
-                      disabled={userNotLoggedInOrBanned(this.props.myUserInfo)}
-                      onChange={e => handleImageUpload(this, e)}
-                    />
-                    {this.state.imageLoading && <Spinner />}
-                    {url && isImage(url) && (
-                      <img src={url} className="img-fluid mt-2" alt="" />
-                    )}
-                    {this.state.uploadedImage && (
-                      <button
-                        className="btn btn-danger btn-sm mt-2"
-                        onClick={() => handleImageDelete(this)}
-                      >
-                        <Icon icon="x" classes="icon-inline me-1" />
-                        {capitalizeFirstLetter(I18NextService.i18n.t("delete"))}
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {this.props.crossPosts && this.props.crossPosts.length > 0 && (
-                <>
-                  <div className="my-1 text-muted small fw-bold">
-                    {I18NextService.i18n.t("cross_posts")}
-                  </div>
-                  <PostListings
-                    showCommunity
-                    multiCommunity={false}
-                    viewOnly
-                    showMarkRead="hide"
-                    posts={this.props.crossPosts}
-                    showCrossPosts="show_separately"
-                    enableNsfw={this.props.enableNsfw}
-                    showAdultConsentModal={this.props.showAdultConsentModal}
-                    allLanguages={this.props.allLanguages}
-                    siteLanguages={this.props.siteLanguages}
-                    myUserInfo={this.props.myUserInfo}
-                    localSite={this.props.localSite}
-                    admins={this.props.admins}
-                    postListingMode="list"
-                    voteLoading={undefined}
-                    muteCommunityName={false}
-                    mutePersonName
-                    hideAvatar
-                    // All of these are unused, since its view only
-                    onPostEdit={() => {}}
-                    onPostModEdit={() => {}}
-                    onPostVote={() => {}}
-                    onPostReport={() => {}}
-                    onBlockPerson={() => {}}
-                    onBlockCommunity={() => {}}
-                    onLockPost={() => {}}
-                    onWarnPost={() => {}}
-                    onDeletePost={() => {}}
-                    onRemovePost={() => {}}
-                    onSavePost={() => {}}
-                    onFeaturePost={() => {}}
-                    onPurgePerson={() => {}}
-                    onPurgePost={() => {}}
-                    onBanPersonFromCommunity={() => {}}
-                    onBanPerson={() => {}}
-                    onAddModToCommunity={() => {}}
-                    onAddAdmin={() => {}}
-                    onTransferCommunity={() => {}}
-                    onMarkPostAsRead={() => {}}
-                    onHidePost={() => {}}
-                    onPersonNote={() => {}}
-                    onScrollIntoCommentsClick={() => {}}
-                  />
-                </>
-              )}
-            </div>
+            )}
+            {this.props.crossPosts && this.props.crossPosts.length > 0 && (
+              <div className="mb-2">
+                <div className="mt-1 mb-1 text-muted text-xs fw-bold">
+                  {I18NextService.i18n.t("cross_posts")}
+                </div>
+                <PostListings
+                  showCommunity
+                  multiCommunity={false}
+                  viewOnly
+                  showMarkRead="hide"
+                  posts={this.props.crossPosts}
+                  showCrossPosts="show_separately"
+                  enableNsfw={this.props.enableNsfw}
+                  showAdultConsentModal={this.props.showAdultConsentModal}
+                  allLanguages={this.props.allLanguages}
+                  siteLanguages={this.props.siteLanguages}
+                  myUserInfo={this.props.myUserInfo}
+                  localSite={this.props.localSite}
+                  admins={this.props.admins}
+                  postListingMode="list"
+                  voteLoading={undefined}
+                  muteCommunityName={false}
+                  mutePersonName
+                  hideAvatar
+                  // All of these are unused, since its view only
+                  onPostEdit={() => {}}
+                  onPostModEdit={() => {}}
+                  onPostVote={() => {}}
+                  onPostReport={() => {}}
+                  onBlockPerson={() => {}}
+                  onBlockCommunity={() => {}}
+                  onLockPost={() => {}}
+                  onWarnPost={() => {}}
+                  onDeletePost={() => {}}
+                  onRemovePost={() => {}}
+                  onSavePost={() => {}}
+                  onFeaturePost={() => {}}
+                  onPurgePerson={() => {}}
+                  onPurgePost={() => {}}
+                  onBanPersonFromCommunity={() => {}}
+                  onBanPerson={() => {}}
+                  onAddModToCommunity={() => {}}
+                  onAddAdmin={() => {}}
+                  onTransferCommunity={() => {}}
+                  onMarkPostAsRead={() => {}}
+                  onHidePost={() => {}}
+                  onPersonNote={() => {}}
+                  onScrollIntoCommentsClick={() => {}}
+                />
+              </div>
+            )}
             {url && isMedia(url) && (
-              <div className="mb-3 row">
+              <div className="mb-2">
                 <label
-                  className="col-sm-2 col-form-label"
+                  className="form-label small fw-medium mb-1"
                   htmlFor="post-alt-text"
                 >
                   {I18NextService.i18n.t("column_alttext")}
                 </label>
-                <div className="col-sm-10">
-                  <input
-                    autoComplete="false"
-                    name="alt_text"
-                    placeholder={I18NextService.i18n.t("optional")}
-                    type="text"
-                    className="form-control mb-3"
-                    id="post-alt-text"
-                    value={this.state.form.alt_text}
-                    onInput={e => handleAltTextChange(this, e)}
-                  />
-                </div>
+                <input
+                  autoComplete="false"
+                  name="alt_text"
+                  placeholder={I18NextService.i18n.t("optional")}
+                  type="text"
+                  className="form-control"
+                  id="post-alt-text"
+                  value={this.state.form.alt_text}
+                  onInput={e => handleAltTextChange(this, e)}
+                />
               </div>
             )}
             {!isImage(url || "") && (
-              <div className="mb-3 row">
+              <div className="mb-2">
                 <label
-                  className="col-sm-2 col-form-label"
+                  className="form-label small fw-medium mb-1"
                   htmlFor="post-custom-thumbnail"
                 >
                   {I18NextService.i18n.t("custom_thumbnail_url")}
                 </label>
-                <div className="col-sm-10">
-                  <input
-                    type="url"
-                    id="post-custom-thumbnail"
-                    placeholder={I18NextService.i18n.t("optional")}
-                    className="form-control mb-3"
-                    value={this.state.form.custom_thumbnail}
-                    onInput={e => handleCustomThumbnailChange(this, e)}
-                  />
-                </div>
-              </div>
-            )}
-            <div className="mb-3 row">
-              <label className="col-sm-2 col-form-label">
-                {I18NextService.i18n.t("body")}
-              </label>
-              <div className="col-sm-10">
-                <MarkdownTextArea
-                  typeAndId={{
-                    type_: "post",
-                    id: this.props.post_view?.post.id,
-                  }}
-                  initialContent={this.state.form.body}
+                <input
+                  type="url"
+                  id="post-custom-thumbnail"
                   placeholder={I18NextService.i18n.t("optional")}
-                  onContentChange={val => handlePostBodyChange(this, val)}
-                  onContentBlur={val => handlePostBodyBlur(this, val)}
-                  allLanguages={this.props.allLanguages}
-                  siteLanguages={this.props.siteLanguages}
-                  hideNavigationWarnings
-                  maxLength={postMarkdownFieldCharacterLimit}
-                  myUserInfo={this.props.myUserInfo}
-                  imageUploadDisabled={imageUploadDisabled}
+                  className="form-control"
+                  value={this.state.form.custom_thumbnail}
+                  onInput={e => handleCustomThumbnailChange(this, e)}
                 />
               </div>
+            )}
+            <div className="mb-2">
+              <label
+                className="form-label small fw-medium mb-1"
+                htmlFor="post-body"
+              >
+                {I18NextService.i18n.t("body")}
+              </label>
+              <MarkdownTextArea
+                id="post-body"
+                typeAndId={{
+                  type_: "post",
+                  id: this.props.post_view?.post.id,
+                }}
+                initialContent={this.state.form.body}
+                placeholder={I18NextService.i18n.t("optional")}
+                onContentChange={val => handlePostBodyChange(this, val)}
+                onContentBlur={val => handlePostBodyBlur(this, val)}
+                allLanguages={this.props.allLanguages}
+                siteLanguages={this.props.siteLanguages}
+                hideNavigationWarnings
+                maxLength={postMarkdownFieldCharacterLimit}
+                myUserInfo={this.props.myUserInfo}
+                imageUploadDisabled={imageUploadDisabled}
+              />
             </div>
-            <LanguageSelect
-              allLanguages={this.props.allLanguages}
-              siteLanguages={this.props.siteLanguages}
-              selectedLanguageIds={selectedLangs}
-              multiple={false}
-              onChange={val => handleLanguageChange(this, val)}
-              myUserInfo={this.props.myUserInfo}
-            />
-            {!this.props.post_view && (
-              <div className="mb-3 row align-items-center">
+            <div className="row g-2 mb-2">
+              <div className="col-12 col-md">
                 <label
-                  className="col-sm-2 col-form-label"
-                  htmlFor="post-community"
+                  className="form-label small fw-medium mb-1"
+                  htmlFor="post-language"
                 >
-                  {I18NextService.i18n.t("community")}
+                  {I18NextService.i18n.t("language")}
                 </label>
-                <div className="col-sm-10">
+                <LanguageSelect
+                  id="post-language"
+                  className="mb-0"
+                  allLanguages={this.props.allLanguages}
+                  siteLanguages={this.props.siteLanguages}
+                  selectedLanguageIds={selectedLangs}
+                  multiple={false}
+                  onChange={val => handleLanguageChange(this, val)}
+                  myUserInfo={this.props.myUserInfo}
+                />
+              </div>
+              {!this.props.post_view && (
+                <div className="col-12 col-md">
+                  <label
+                    className="form-label small fw-medium mb-1"
+                    htmlFor="post-community"
+                  >
+                    {I18NextService.i18n.t("community")}
+                  </label>
                   <FilterChipSelect
+                    id="post-community"
                     label={"select_a_community"}
+                    className="mb-0"
                     multiple={false}
                     allOptions={this.state.communitySearchOptions}
                     selectedOptions={
@@ -566,12 +577,12 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                     }
                   />
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </>
         )}
         {this.props.enableNsfw && !this.props.isNsfwCommunity && (
-          <div className="form-check mb-3">
+          <div className="form-check mb-2">
             <input
               className="form-check-input"
               id="post-nsfw"
@@ -579,7 +590,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               checked={this.state.form.nsfw}
               onChange={e => handlePostNsfwChange(this, e)}
             />
-            <label className="form-check-label" htmlFor="post-nsfw">
+            <label className="form-check-label small" htmlFor="post-nsfw">
               {I18NextService.i18n.t("nsfw")}
             </label>
           </div>
@@ -587,49 +598,50 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         {this.editorType === "creator" &&
           (!this.props.post_view ||
             this.state.form.scheduled_publish_time_at) && (
-            <div className="mb-3 row">
+            <div className="mb-2">
               <label
-                className="col-sm-2 col-form-label"
+                className="form-label small fw-medium mb-1"
                 htmlFor="post-schedule"
               >
                 {I18NextService.i18n.t("scheduled_publish_time")}
               </label>
-              <div className="col-sm-10">
-                <input
-                  type="datetime-local"
-                  value={this.state.form.scheduled_publish_time_at}
-                  min={unixTimeToLocalDateStr(Date.now())}
-                  id="post-schedule"
-                  className="form-control mb-3"
-                  onInput={e => handlePostScheduleChange(this, e)}
-                />
-              </div>
+              <input
+                type="datetime-local"
+                value={this.state.form.scheduled_publish_time_at}
+                min={unixTimeToLocalDateStr(Date.now())}
+                id="post-schedule"
+                className="form-control"
+                onInput={e => handlePostScheduleChange(this, e)}
+              />
             </div>
           )}
         {this.props.selectedCommunityTags &&
           this.props.selectedCommunityTags.length > 0 && (
-            <div className="mb-3 row">
-              <label className="col-sm-2 col-form-label" htmlFor="post-tags">
+            <div className="mb-2">
+              <label
+                className="form-label small fw-medium mb-1"
+                htmlFor="post-tags"
+              >
                 {I18NextService.i18n.t("tags")}
               </label>
-              <div className="col-sm-10">
-                <FilterChipSelect
-                  label={"tags"}
-                  multiple
-                  allOptions={this.props.selectedCommunityTags
-                    .filter(t => !t.deleted)
-                    .map(tag => {
-                      return {
-                        value: tag.id.toString(),
-                        label: communityTagName(tag),
-                      };
-                    })}
-                  selectedOptions={(this.state.form.tags ?? []).map(t =>
-                    t.toString(),
-                  )}
-                  onSelect={choices => handleTagsChange(this, choices)}
-                />
-              </div>
+              <FilterChipSelect
+                id="post-tags"
+                label={"tags"}
+                className="mb-0"
+                multiple
+                allOptions={this.props.selectedCommunityTags
+                  .filter(t => !t.deleted)
+                  .map(tag => {
+                    return {
+                      value: tag.id.toString(),
+                      label: communityTagName(tag),
+                    };
+                  })}
+                selectedOptions={(this.state.form.tags ?? []).map(t =>
+                  t.toString(),
+                )}
+                onSelect={choices => handleTagsChange(this, choices)}
+              />
             </div>
           )}
         <input
@@ -642,31 +654,29 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           value={this.state.form.honeypot}
           onInput={e => handleHoneyPotChange(this, e)}
         />
-        <div className="mb-3 row">
-          <div className="col-sm-10">
-            <button
-              disabled={!this.state.form.community_id || this.props.loading}
-              type="submit"
-              className="btn btn-light border-light-subtle me-2"
-            >
-              {this.props.loading ? (
-                <Spinner />
-              ) : this.props.post_view ? (
-                capitalizeFirstLetter(I18NextService.i18n.t("save"))
-              ) : (
-                capitalizeFirstLetter(I18NextService.i18n.t("create"))
-              )}
-            </button>
-            {this.props.post_view && (
-              <button
-                type="button"
-                className="btn btn-light border-light-subtle"
-                onClick={() => handleCancel(this)}
-              >
-                {I18NextService.i18n.t("cancel")}
-              </button>
+        <div className="d-flex gap-2 mt-2 mt-md-3">
+          <button
+            disabled={!this.state.form.community_id || this.props.loading}
+            type="submit"
+            className="btn btn-sm btn-light border-light-subtle px-3"
+          >
+            {this.props.loading ? (
+              <Spinner />
+            ) : this.props.post_view ? (
+              capitalizeFirstLetter(I18NextService.i18n.t("save"))
+            ) : (
+              capitalizeFirstLetter(I18NextService.i18n.t("create"))
             )}
-          </div>
+          </button>
+          {this.props.post_view && (
+            <button
+              type="button"
+              className="btn btn-sm btn-light border-light-subtle px-3"
+              onClick={() => handleCancel(this)}
+            >
+              {I18NextService.i18n.t("cancel")}
+            </button>
+          )}
         </div>
       </form>
     );
@@ -685,7 +695,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           suggestedTitle && (
             <button
               type="button"
-              className="mt-1 small border-0 bg-transparent p-0 d-block text-muted fw-bold pointer"
+              className="mt-1 text-xs border-0 bg-transparent p-0 d-block text-muted fw-bold pointer text-start"
               onClick={() => handleCopySuggestedTitle(this, suggestedTitle)}
             >
               {I18NextService.i18n.t("copy_suggested_title", { title: "" })}{" "}
@@ -708,7 +718,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           suggestedPosts &&
           suggestedPosts.length > 0 && (
             <>
-              <div className="my-1 text-muted small fw-bold">
+              <div className="mt-1 mb-1 text-muted text-xs fw-bold">
                 {I18NextService.i18n.t("related_posts")}
               </div>
               <PostListings

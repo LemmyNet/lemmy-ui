@@ -7,6 +7,7 @@ import { I18NextService } from "@services/I18NextService";
 import { createRef, RefObject } from "inferno";
 
 type Props = {
+  id?: string;
   allOptions: Choice[];
   selectedOptions: string[];
   multiple: boolean;
@@ -34,6 +35,9 @@ export class FilterChipSelect extends Component<Props, State> {
     const Choices = (await import("choices.js")).default;
     const element = this.selectRef.current;
     if (element) {
+      const extraOuterClasses = this.props.className?.trim()
+        ? this.props.className.trim().split(/\s+/)
+        : [];
       const choices = new Choices(element, {
         choices: buildChoices(
           this.props.allOptions,
@@ -53,6 +57,7 @@ export class FilterChipSelect extends Component<Props, State> {
             "choices",
             // "w-auto",
             // "d-inline-block",
+            ...extraOuterClasses,
           ],
           containerInner: [
             // "choices__inner",
@@ -130,7 +135,7 @@ export class FilterChipSelect extends Component<Props, State> {
   render() {
     return (
       <select
-        id={this.state.id}
+        id={this.props.id ?? this.state.id}
         ref={this.selectRef}
         multiple={this.props.multiple}
         disabled={this.props.disabled}
