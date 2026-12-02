@@ -26,7 +26,7 @@ import { Icon } from "./icon";
 import { I18NextService } from "@services/I18NextService";
 import { CommunityTagDropdown } from "./community-tag-dropdown";
 
-type GetPostsFilterBarProps = {
+type ListPostsFilterBarProps = {
   listingType: ListingType;
   listingMode: PostListingMode;
   sort: PostSortType;
@@ -54,7 +54,7 @@ type GetPostsFilterBarProps = {
   onHidePostsWithMediaChange: (hidePostsWithMedia: boolean) => void;
   onCommunityTagIdChange: (id: string) => void;
 };
-export function GetPostsFilterBar({
+export function ListPostsFilterBar({
   siteRes,
   myUserInfo,
   listingType,
@@ -80,7 +80,7 @@ export function GetPostsFilterBar({
   onHideReadChange,
   onHidePostsWithMediaChange,
   onCommunityTagIdChange,
-}: GetPostsFilterBarProps) {
+}: ListPostsFilterBarProps) {
   const hideTimeSelect = sort === "new" || sort === "old";
   const tags = communityView?.tags;
 

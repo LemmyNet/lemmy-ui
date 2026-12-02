@@ -43,7 +43,7 @@ import { PaginatorCursor } from "@components/common/paginator-cursor";
 import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { MultiCommunityLink } from "./multi-community-link";
 import { CreateMultiCommunityButton } from "@components/common/content-actions/create-item-buttons";
-import { GetMultiCommunitiesFilterBar } from "@components/common/get-multi-communities-filter-bar";
+import { ListMultiCommunitiesFilterBar } from "@components/common/list-multi-communities-filter-bar";
 
 type MultiCommunitiesData = RouteDataResponse<{
   listMultiCommunitiesRes: PagedResponse<MultiCommunityView>;
@@ -218,7 +218,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
             {I18NextService.i18n.t("multi_communities")}
           </h1>
           <div className="row row-cols-auto align-items-center g-3 mb-2">
-            <GetMultiCommunitiesFilterBar
+            <ListMultiCommunitiesFilterBar
               listingType={listingType}
               sort={sort}
               siteRes={siteRes}

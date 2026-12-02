@@ -1216,7 +1216,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   }
 
   sortingAndFilteringCard() {
-    const myUserInfo = this.isoData.myUserInfo;
+    const { siteRes, myUserInfo } = this.isoData;
 
     return (
       <>
@@ -1232,11 +1232,10 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               currentOption={
                 this.state.saveUserSettingsForm.default_listing_type ?? "local"
               }
-              showLocal={showLocal(this.isoData)}
+              showLocal={showLocal(siteRes)}
               showSubscribed
               showSuggested={
-                !!this.isoData.siteRes.site_view.local_site
-                  .suggested_multi_community_id
+                !!siteRes.site_view.local_site.suggested_multi_community_id
               }
               myUserInfo={myUserInfo}
               showLabel={false}
@@ -1493,11 +1492,11 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   }
 
   totpSection() {
+    const myUserInfo = this.isoData.myUserInfo;
     const totpEnabled =
-      !!this.isoData.myUserInfo?.local_user_view.local_user.totp_2fa_enabled;
+      !!myUserInfo?.local_user_view.local_user.totp_2fa_enabled;
     const { generateTotpRes } = this.state;
     const totpActionStr = totpEnabled ? "disable_totp" : "enable_totp";
-    const myUserInfo = this.isoData.myUserInfo;
 
     return (
       <>

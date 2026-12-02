@@ -129,8 +129,8 @@ import {
 } from "@components/common/time-interval-filter";
 import { communityName } from "./community-link";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
-import { GetPostsFilterBar } from "@components/common/get-posts-filter-bar";
-import { GetCommentsFilterBar } from "@components/common/get-comments-filter-bar";
+import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
+import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
 
 type CommunityData = RouteDataResponse<{
   communityRes: GetCommunityResponse;
@@ -826,7 +826,7 @@ export class Community extends Component<CommunityRouteProps, State> {
           />
         </div>
         {postOrCommentType === "post" && (
-          <GetPostsFilterBar
+          <ListPostsFilterBar
             listingType={"all"}
             listingMode={postListingMode}
             sort={sort}
@@ -861,7 +861,7 @@ export class Community extends Component<CommunityRouteProps, State> {
           />
         )}
         {postOrCommentType === "comment" && (
-          <GetCommentsFilterBar
+          <ListCommentsFilterBar
             listingType={"all"}
             sort={mixedToCommentSortType(sort)}
             time={time}

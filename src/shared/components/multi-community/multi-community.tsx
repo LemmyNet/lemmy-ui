@@ -189,7 +189,10 @@ export class MultiCommunity extends Component<RouteProps, State> {
     showSidebarMobile: false,
     isIsomorphic: false,
     markPageAsReadLoading: false,
-    postListingMode: defaultPostListingMode(this.isoData),
+    postListingMode: defaultPostListingMode(
+      this.isoData.siteRes,
+      this.isoData.myUserInfo,
+    ),
     selectButtonsHidden: true,
   };
   private readonly mainContentRef: RefObject<HTMLDivElement>;

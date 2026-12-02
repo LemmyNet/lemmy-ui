@@ -7,20 +7,20 @@ import { showLocal } from "@utils/app";
 import { MultiCommunitiesSortDropdown } from "./sort-dropdown";
 import { MultiCommunityListingTypeDropdown } from "./multi-community-listing-type-dropdown";
 
-type GetMultiCommunitiesFilterBarProps = {
+type ListMultiCommunitiesFilterBarProps = {
   listingType: MultiCommunityListingType;
   sort: MultiCommunitySortType;
   siteRes: GetSiteResponse;
   onListingTypeChange: (listingType: MultiCommunityListingType) => void;
   onSortChange: (sort: MultiCommunitySortType) => void;
 };
-export function GetMultiCommunitiesFilterBar({
+export function ListMultiCommunitiesFilterBar({
   listingType,
   sort,
   siteRes,
   onListingTypeChange,
   onSortChange,
-}: GetMultiCommunitiesFilterBarProps) {
+}: ListMultiCommunitiesFilterBarProps) {
   return (
     <>
       <div className="col">

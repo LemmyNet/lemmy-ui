@@ -124,8 +124,8 @@ import {
   secondsToLargestInterval,
 } from "@components/common/time-interval-filter";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
-import { GetPostsFilterBar } from "@components/common/get-posts-filter-bar";
-import { GetCommentsFilterBar } from "@components/common/get-comments-filter-bar";
+import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
+import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
 
 interface HomeState {
   postsRes: RequestState<PagedResponse<PostView>>;
@@ -876,7 +876,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           />
         </div>
         {postOrCommentType === "post" && (
-          <GetPostsFilterBar
+          <ListPostsFilterBar
             listingType={listingType ?? defaultListingType}
             listingMode={postListingMode}
             sort={sort}
@@ -913,7 +913,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           />
         )}
         {postOrCommentType === "comment" && (
-          <GetCommentsFilterBar
+          <ListCommentsFilterBar
             listingType={listingType ?? defaultListingType}
             sort={mixedToCommentSortType(sort)}
             time={time}

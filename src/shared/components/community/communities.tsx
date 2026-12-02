@@ -44,7 +44,7 @@ import { isBrowser } from "@utils/browser";
 import { PaginatorCursor } from "@components/common/paginator-cursor";
 import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { CreateCommunityButton } from "@components/common/content-actions/create-item-buttons";
-import { GetCommunitiesFilterBar } from "@components/common/get-communities-filter-bar";
+import { ListCommunitiesFilterBar } from "@components/common/list-communities-filter-bar";
 
 type CommunitiesData = RouteDataResponse<{
   listCommunitiesResponse: PagedResponse<CommunityView>;
@@ -242,7 +242,7 @@ export class Communities extends Component<
             {I18NextService.i18n.t("list_of_communities")}
           </h1>
           <div className="row row-cols-auto align-items-center g-3 mb-2">
-            <GetCommunitiesFilterBar
+            <ListCommunitiesFilterBar
               listingType={listingType}
               sort={sort}
               siteRes={siteRes}

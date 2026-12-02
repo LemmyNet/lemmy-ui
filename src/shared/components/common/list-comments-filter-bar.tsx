@@ -9,7 +9,7 @@ import { ListingTypeDropdown } from "./listing-type-dropdown";
 import { showLocal } from "@utils/app";
 import { CommentSortDropdown } from "./sort-dropdown";
 
-type GetCommentsFilterBarProps = {
+type ListCommentsFilterBarProps = {
   listingType: ListingType;
   sort: CommentSortType;
   time: Interval;
@@ -19,7 +19,7 @@ type GetCommentsFilterBarProps = {
   onSortChange: (sort: CommentSortType) => void;
   onTimeIntervalChange: (interval: Interval) => void;
 };
-export function GetCommentsFilterBar({
+export function ListCommentsFilterBar({
   listingType,
   sort,
   time,
@@ -28,7 +28,7 @@ export function GetCommentsFilterBar({
   onListingTypeChange,
   onSortChange,
   onTimeIntervalChange,
-}: GetCommentsFilterBarProps) {
+}: ListCommentsFilterBarProps) {
   const hideTimeSelect = sort === "new" || sort === "old";
 
   return (

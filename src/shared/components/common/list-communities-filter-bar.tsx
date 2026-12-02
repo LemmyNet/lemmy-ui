@@ -8,7 +8,7 @@ import { ListingTypeDropdown } from "./listing-type-dropdown";
 import { showLocal } from "@utils/app";
 import { CommunitiesSortDropdown } from "./sort-dropdown";
 
-type GetCommunitiesFilterBarProps = {
+type ListCommunitiesFilterBarProps = {
   listingType: ListingType;
   sort: CommunitySortType;
   siteRes: GetSiteResponse;
@@ -16,14 +16,14 @@ type GetCommunitiesFilterBarProps = {
   onListingTypeChange: (listingType: ListingType) => void;
   onSortChange: (sort: CommunitySortType) => void;
 };
-export function GetCommunitiesFilterBar({
+export function ListCommunitiesFilterBar({
   listingType,
   sort,
   siteRes,
   myUserInfo,
   onListingTypeChange,
   onSortChange,
-}: GetCommunitiesFilterBarProps) {
+}: ListCommunitiesFilterBarProps) {
   return (
     <>
       <div className="col">
