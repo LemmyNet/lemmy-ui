@@ -24,6 +24,7 @@ import { simpleScrollMixin } from "../../mixins/scroll-mixin";
 import { NoOptionI18nKeys } from "i18next";
 import { OAuthLogin } from "../oauth/oauth-login";
 import { Action } from "history";
+import { displayNameMinLength } from "@utils/config";
 
 interface LoginProps {
   prev?: string;
@@ -125,7 +126,7 @@ export class Login extends Component<LoginRouteProps, State> {
                 onInput={e => handleLoginUsernameChange(this, e)}
                 autoComplete="email"
                 required
-                minLength={3}
+                minLength={displayNameMinLength}
               />
               {this.state.showResendVerificationEmailBtn &&
                 validEmail(this.state.form.username_or_email) && (

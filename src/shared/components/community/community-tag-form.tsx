@@ -14,7 +14,13 @@ import { I18NextService } from "../../services";
 import { tippyMixin } from "../mixins/tippy-mixin";
 import { Prompt } from "inferno-router";
 import { Spinner } from "@components/common/icon";
-import { validActorRegexPattern } from "@utils/config";
+import {
+  actorNameMaxLength,
+  actorNameMinLength,
+  displayNameMaxLength,
+  displayNameMinLength,
+  validActorRegexPattern,
+} from "@utils/config";
 import { CommunityTag } from "./community-tag";
 import { TagColorDropdown } from "@components/common/tag-color-dropdown";
 
@@ -115,7 +121,8 @@ export class CommunityTagForm extends Component<
                   className="form-control"
                   value={this.state.form.name}
                   required
-                  minLength={3}
+                  minLength={actorNameMinLength}
+                  maxLength={actorNameMaxLength}
                   pattern={validActorRegexPattern}
                   title={I18NextService.i18n.t("community_reqs")}
                   onInput={e => handleNameChange(this, e)}
@@ -136,8 +143,8 @@ export class CommunityTagForm extends Component<
               className="form-control"
               value={this.state.form.display_name}
               pattern="^(?!@)(.+)$"
-              minLength={3}
-              maxLength={50}
+              minLength={displayNameMinLength}
+              maxLength={displayNameMaxLength}
               onInput={e => handleDisplayNameChange(this, e)}
             />
           </div>

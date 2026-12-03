@@ -10,7 +10,14 @@ import {
 import { I18NextService } from "../../services";
 import { Icon, Spinner } from "../common/icon";
 import { tippyMixin } from "../mixins/tippy-mixin";
-import { validActorRegexPattern } from "@utils/config";
+import {
+  actorNameMaxLength,
+  actorNameMinLength,
+  displayNameMaxLength,
+  displayNameMinLength,
+  summaryMaxLength,
+  validActorRegexPattern,
+} from "@utils/config";
 
 interface Props {
   multiCommunityView?: MultiCommunityView; // If a multi-community is given, that means this is an edit
@@ -90,7 +97,8 @@ export class MultiCommunityForm extends Component<Props, State> {
                 value={this.state.form.name}
                 onInput={e => handleNameChange(this, e)}
                 required
-                minLength={2}
+                minLength={actorNameMinLength}
+                maxLength={actorNameMaxLength}
                 pattern={validActorRegexPattern}
                 title={I18NextService.i18n.t("community_reqs")}
               />
@@ -117,8 +125,8 @@ export class MultiCommunityForm extends Component<Props, State> {
               value={this.state.form.title}
               onInput={e => handleTitleChange(this, e)}
               className="form-control"
-              minLength={3}
-              maxLength={100}
+              minLength={displayNameMinLength}
+              maxLength={displayNameMaxLength}
             />
           </div>
           <label
@@ -134,7 +142,7 @@ export class MultiCommunityForm extends Component<Props, State> {
               value={this.state.form.summary}
               onInput={e => handleSummaryChange(this, e)}
               className="form-control"
-              maxLength={150}
+              maxLength={summaryMaxLength}
             />
           </div>
         </div>

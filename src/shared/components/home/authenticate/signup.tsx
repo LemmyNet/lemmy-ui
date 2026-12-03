@@ -8,7 +8,11 @@ import {
   LoginResponse,
   SiteView,
 } from "lemmy-js-client";
-import { validActorRegexPattern } from "@utils/config";
+import {
+  actorNameMaxLength,
+  actorNameMinLength,
+  validActorRegexPattern,
+} from "@utils/config";
 import { NoOptionI18nKeys } from "i18next";
 import { I18NextService } from "@services/I18NextService";
 import { UserService } from "@services/UserService";
@@ -152,7 +156,8 @@ export class Signup extends Component<SignupRouteProps, State> {
               value={this.state.form.username}
               onInput={e => handleRegisterUsernameChange(this, e)}
               required
-              minLength={2}
+              minLength={actorNameMinLength}
+              maxLength={actorNameMaxLength}
               pattern={validActorRegexPattern}
               title={I18NextService.i18n.t("community_reqs")}
             />

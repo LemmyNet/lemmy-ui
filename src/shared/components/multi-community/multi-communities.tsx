@@ -37,7 +37,7 @@ import {
 import { htmlTags } from "@components/common/html-tags";
 import { Icon, Spinner } from "@components/common/icon";
 import { MultiCommunitiesSortDropdown } from "@components/common/sort-dropdown";
-import { multiCommunityLimit } from "@utils/config";
+import { displayNameMinLength, multiCommunityLimit } from "@utils/config";
 import { getHttpBaseInternal } from "@utils/env";
 import { IRoutePropsWithFetch } from "@utils/routes";
 import { RouteComponentProps, RouterContext } from "inferno-router";
@@ -239,7 +239,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
           placeholder={`${I18NextService.i18n.t("search")}...`}
           onInput={e => handleSearchChange(this, e)}
           required
-          minLength={3}
+          minLength={displayNameMinLength}
         />
         <button
           type="submit"
