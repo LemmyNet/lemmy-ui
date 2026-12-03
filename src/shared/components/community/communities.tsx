@@ -34,9 +34,7 @@ import { htmlTags } from "@components/common/html-tags";
 import { Spinner } from "@components/common/icon";
 import { CommunitiesSortDropdown } from "@components/common/sort-dropdown";
 import { Icon } from "@components/common/icon";
-import { communityLink } from "./community-link";
-import { CommunityListItem } from "./community-list-item";
-import { communityLimit } from "@utils/config";
+import { communityLimit, displayNameMinLength } from "@utils/config";
 import { getHttpBaseInternal } from "@utils/env";
 import { IRoutePropsWithFetch } from "@utils/routes";
 import { RouteComponentProps, RouterContext } from "inferno-router";
@@ -45,6 +43,8 @@ import { isBrowser } from "@utils/browser";
 import { PaginatorCursor } from "@components/common/paginator-cursor";
 import { CreateCommunityButton } from "@components/common/content-actions/create-item-buttons";
 import { ListingTypeDropdown } from "@components/common/listing-type-dropdown";
+import { CommunityListItem } from "./community-list-item";
+import { communityLink } from "./community-link";
 
 type CommunitiesData = RouteDataResponse<{
   listCommunitiesResponse: PagedResponse<CommunityView>;
@@ -262,7 +262,7 @@ export class Communities extends Component<
           placeholder={`${I18NextService.i18n.t("search")}...`}
           onInput={e => handleSearchChange(this, e)}
           required
-          minLength={3}
+          minLength={displayNameMinLength}
         />
         <button
           type="submit"

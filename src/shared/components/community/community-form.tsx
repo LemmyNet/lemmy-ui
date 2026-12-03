@@ -17,7 +17,13 @@ import { ImageUploadForm } from "../common/image-upload-form";
 import { LanguageSelect } from "../common/language-select";
 import { MarkdownTextArea } from "../common/markdown-textarea";
 import { tippyMixin } from "../mixins/tippy-mixin";
-import { validActorRegexPattern } from "@utils/config";
+import {
+  actorNameMaxLength,
+  actorNameMinLength,
+  displayNameMaxLength,
+  displayNameMinLength,
+  validActorRegexPattern,
+} from "@utils/config";
 import { userNotLoggedInOrBanned } from "@utils/app";
 import { CommunityVisibilityDropdown } from "@components/common/community-visibility-dropdown";
 import { VoteSettingsDropdown } from "@components/common/vote-settings-dropdown";
@@ -138,7 +144,8 @@ export class CommunityForm extends Component<
                 value={this.state.form.name}
                 onInput={e => handleCommunityNameChange(this, e)}
                 required
-                minLength={2}
+                minLength={actorNameMinLength}
+                maxLength={actorNameMaxLength}
                 pattern={validActorRegexPattern}
                 title={I18NextService.i18n.t("community_reqs")}
               />
@@ -165,8 +172,8 @@ export class CommunityForm extends Component<
               value={this.state.form.title}
               onInput={e => handleCommunityTitleChange(this, e)}
               className="form-control"
-              minLength={3}
-              maxLength={100}
+              minLength={displayNameMinLength}
+              maxLength={displayNameMaxLength}
             />
           </div>
         </div>

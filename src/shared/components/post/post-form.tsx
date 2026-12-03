@@ -43,9 +43,11 @@ import {
 import {
   archiveTodayUrl,
   ghostArchiveUrl,
+  displayNameMinLength,
   postMarkdownFieldCharacterLimit,
   relTags,
   webArchiveUrl,
+  postTitleMaxLength,
 } from "@utils/config";
 import { PostFormParams } from "@utils/types";
 import { I18NextService } from "../../services";
@@ -71,8 +73,6 @@ import { communityTagName } from "@components/community/community-tag";
 import { FilterChipSelect } from "@components/common/filter-chip-select";
 import { PostName } from "./common";
 import { NoOptionI18nKeys } from "i18next";
-
-const MAX_POST_TITLE_LENGTH = 200;
 
 interface PostFormProps {
   post_view?: PostView; // If a post is given, that means this is an edit
@@ -320,8 +320,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                   }`}
                   required
                   rows={1}
-                  minLength={3}
-                  maxLength={MAX_POST_TITLE_LENGTH}
+                  minLength={displayNameMinLength}
+                  maxLength={postTitleMaxLength}
                   ref={this.postTitleRef}
                 />
                 {!validTitle(this.state.form.name) && (
@@ -921,7 +921,7 @@ async function handleCopySuggestedTitle(i: PostForm, suggestedTitle?: string) {
   if (suggestedTitle) {
     i.setState(
       s => (
-        (s.form.name = suggestedTitle?.substring(0, MAX_POST_TITLE_LENGTH)),
+        (s.form.name = suggestedTitle?.substring(0, postTitleMaxLength)),
         s
       ),
     );
