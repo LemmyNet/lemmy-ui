@@ -33,6 +33,7 @@ import { CreatePostButton } from "@components/common/content-actions/create-item
 import ModActionFormModal from "@components/common/modal/mod-action-form-modal";
 import { Link } from "inferno-router";
 import { RouterContext } from "inferno-router";
+import { displayNameMinLength } from "@utils/config";
 
 interface SidebarProps {
   communityView: CommunityView;
@@ -215,7 +216,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                             aria-label={I18NextService.i18n.t("search")}
                             onInput={e => handleSearchChange(this, e)}
                             required
-                            minLength={1}
+                            minLength={displayNameMinLength}
                           />
                           <button
                             type="submit"
