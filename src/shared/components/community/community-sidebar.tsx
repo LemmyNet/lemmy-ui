@@ -18,7 +18,7 @@ import {
 } from "lemmy-js-client";
 import { mdToHtml } from "@utils/markdown";
 import { HttpService, I18NextService } from "../../services";
-import { CommunityBadges } from "../common/badges";
+import { CommunityBadges, getBadgeClass } from "../common/badges";
 import { BannerIconHeader } from "../common/banner-icon-header";
 import { Icon } from "../common/icon";
 import { SubscribeButton } from "../common/subscribe-button";
@@ -137,13 +137,13 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                         onUnFollow={() => handleFollow(this, false)}
                         loading={this.props.followLoading}
                         showRemoteFetch={!this.props.myUserInfo}
-                        className="btn-sm py-1 lh-sm text-xs"
+                        className="btn-sm"
                       />
                       {this.canPost() && canViewCommunity_ && (
                         <CreatePostButton
                           communityView={communityView}
                           myUserInfo={myUserInfo}
-                          className="btn btn-light border-light-subtle btn-sm py-1 px-2 d-block w-100 text-nowrap lh-sm text-xs"
+                          className="btn btn-sm btn-light border-light-subtle d-block w-100 text-nowrap"
                         />
                       )}
                     </>
@@ -152,8 +152,9 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                     <CommunityNotificationsDropdown
                       currentOption={this.state.notifications}
                       onSelect={val => handleNotificationChange(this, val)}
-                      className="btn btn-light border-light-subtle btn-sm d-block w-100 text-nowrap py-1 px-2 lh-sm text-xs"
-                      menuClassName="text-xs py-1"
+                      className="btn btn-sm btn-light border-light-subtle d-block w-100 text-nowrap"
+                      menuClassName="w-100 small py-1"
+                      itemClassName="small py-1"
                     />
                   )}
                   {this.moreActionsDropdown()}
@@ -163,7 +164,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                         <input
                           name="q"
                           type="search"
-                          className="form-control form-control-sm rounded-pill pe-5 text-xs"
+                          className="form-control form-control-sm pe-5"
                           placeholder={`${I18NextService.i18n.t("search")}...`}
                           aria-label={I18NextService.i18n.t("search")}
                           onInput={e => handleSearchChange(this, e)}
@@ -262,7 +263,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                 />
                 <CommunityBadges
                   community={communityView.community}
-                  subtle
+                  badgeClassNames={getBadgeClass(true)}
                   className="mt-1"
                 />
                 {this.mods()}
@@ -353,17 +354,17 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
     return (
       <div className="dropdown">
         <button
-          className="btn btn-light border-light-subtle btn-sm py-1 px-2 d-block w-100 text-nowrap lh-sm text-xs dropdown-toggle"
+          className="btn btn-sm btn-light border-light-subtle d-block w-100 text-nowrap dropdown-toggle"
           type="button"
           data-bs-toggle="dropdown"
           aria-expanded="false"
         >
           {I18NextService.i18n.t("more")}
         </button>
-        <ul className="dropdown-menu dropdown-menu-end text-xs py-1">
+        <ul className="dropdown-menu dropdown-menu-end w-100 py-1">
           <li>
             <Link
-              className="dropdown-item py-1"
+              className="dropdown-item py-1 small"
               to={`/modlog?communityId=${community.id}`}
             >
               {I18NextService.i18n.t("modlog")}
@@ -373,7 +374,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
             <li>
               <CommunitySettingsLink
                 community={community}
-                className="dropdown-item py-1"
+                className="dropdown-item py-1 small"
               />
             </li>
           )}
@@ -382,7 +383,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               <li>
                 <button
                   type="button"
-                  className="dropdown-item py-1"
+                  className="dropdown-item py-1 small"
                   onClick={() => handleShowRemoveDialog(this)}
                 >
                   {I18NextService.i18n.t(
@@ -393,7 +394,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               <li>
                 <button
                   type="button"
-                  className="dropdown-item py-1"
+                  className="dropdown-item py-1 small"
                   onClick={() => handleShowPurgeDialog(this)}
                 >
                   {I18NextService.i18n.t("purge_community")}
@@ -405,7 +406,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
           <li>
             <button
               type="button"
-              className="dropdown-item py-1"
+              className="dropdown-item py-1 small"
               onClick={() => handleShowReportModal(this)}
             >
               {I18NextService.i18n.t("report_community")}
@@ -428,7 +429,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
       <li>
         <button
           type="button"
-          className="dropdown-item text-danger py-1"
+          className="dropdown-item text-danger py-1 small"
           onClick={() => handleBlock(this)}
         >
           {I18NextService.i18n.t(

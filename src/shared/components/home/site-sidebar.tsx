@@ -10,7 +10,7 @@ import {
 } from "lemmy-js-client";
 import { mdToHtml } from "@utils/markdown";
 import { I18NextService } from "../../services";
-import { LocalSiteBadges } from "../common/badges";
+import { getBadgeClass, LocalSiteBadges } from "../common/badges";
 import { BannerIconHeader } from "../common/banner-icon-header";
 import { Icon } from "../common/icon";
 import { PersonListing } from "../person/person-listing";
@@ -40,7 +40,7 @@ interface SiteSidebarState {
 }
 
 const compactButtonClass =
-  "btn btn-light border-light-subtle btn-sm py-1 px-2 d-block w-100 text-nowrap lh-sm text-xs";
+  "btn btn-sm btn-light border-light-subtle d-block w-100 text-nowrap";
 
 @tippyMixin
 export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
@@ -132,7 +132,10 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
         />
 
         {this.props.localSite && (
-          <LocalSiteBadges localSite={this.props.localSite} subtle />
+          <LocalSiteBadges
+            localSite={this.props.localSite}
+            badgeClassNames={getBadgeClass(true)}
+          />
         )}
         {this.props.admins && this.admins(this.props.admins)}
         {activePlugins && this.plugins(activePlugins)}
@@ -161,14 +164,14 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
         >
           {I18NextService.i18n.t("more")}
         </button>
-        <ul className="dropdown-menu dropdown-menu-end w-100 text-xs py-1">
+        <ul className="dropdown-menu dropdown-menu-end w-100 py-1">
           <li>
-            <Link className="dropdown-item py-1" to="/modlog">
+            <Link className="dropdown-item py-1 small" to="/modlog">
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
           <li>
-            <Link className="dropdown-item py-1" to="/admin">
+            <Link className="dropdown-item py-1 small" to="/admin">
               {I18NextService.i18n.t("settings")}
             </Link>
           </li>

@@ -1,6 +1,7 @@
 import { I18NextService } from "@services/index";
 import { Language } from "lemmy-js-client";
 import { Component } from "inferno";
+import { getBadgeClass } from "@components/common/badges";
 
 interface LanguageListProps {
   allLanguages?: Language[];
@@ -11,8 +12,7 @@ type LanguageListState = {
   expanded: boolean;
 };
 
-const badgeClass =
-  "badge bg-body-secondary text-body-secondary fw-normal rounded-pill text-xs px-2 py-1 lh-1";
+const badgeClass = getBadgeClass(true);
 const maxVisibleLanguages = 3;
 
 export class LanguageList extends Component<
@@ -70,7 +70,7 @@ export class LanguageList extends Component<
           {hasHiddenLanguages && (
             <button
               type="button"
-              className="btn btn-sm btn-outline-secondary py-1 px-2 rounded-pill text-xs lh-1 d-inline-flex align-items-center"
+              className="btn btn-sm btn-light border-light-subtle text-xs"
               aria-expanded={expanded}
               onClick={this.handleToggle}
             >

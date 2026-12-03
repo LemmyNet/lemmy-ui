@@ -63,12 +63,14 @@ type CommunityNotificationDropdownProps = {
   onSelect: (val: CommunityNotificationsMode) => void;
   className?: string;
   menuClassName?: string;
+  itemClassName?: string;
 };
 export function CommunityNotificationsDropdown({
   currentOption,
   onSelect,
   className,
   menuClassName,
+  itemClassName,
 }: CommunityNotificationDropdownProps) {
   return (
     <FilterChipDropdown
@@ -78,6 +80,7 @@ export function CommunityNotificationsDropdown({
       onSelect={onSelect}
       className={className}
       menuClassName={menuClassName}
+      itemClassName={itemClassName}
     />
   );
 }
