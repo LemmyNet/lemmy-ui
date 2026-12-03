@@ -83,14 +83,14 @@ type SearchState = {
   q?: string;
   type: SearchTypeNoAll;
   post: {
-    q: string;
     postsRes: RequestState<PagedResponse<PostView>>;
-    listingType?: ListingType;
+    q?: string;
+    listingType: ListingType;
     sort: PostSortType;
     time: Interval;
-    showHidden?: boolean;
-    showRead?: boolean;
-    hidePostsWithMedia?: boolean;
+    showHidden: boolean;
+    showRead: boolean;
+    hidePostsWithMedia: boolean;
     titleOnly: boolean;
     postUrlOnly: boolean;
     cursor?: PaginationCursor;
@@ -291,13 +291,11 @@ type SearchState = {
 //   );
 // };
 
-@scrollMixin
-export class Search extends Component<SearchRouteProps, SearchState> {
-  private isoData = setIsoData<SearchData>(this.context);
+export class Search extends Component<any, SearchState> {
+  private isoData = setIsoData(this.context);
   searchInput = createRef<HTMLInputElement>();
 
   state: SearchState = {
-    siteRes: this.isoData.siteRes,
     creatorSearchOptions: [],
     communitySearchOptions: [],
     postsRes: EMPTY_REQUEST,
