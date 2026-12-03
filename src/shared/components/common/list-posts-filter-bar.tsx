@@ -194,6 +194,21 @@ export function ListPostsFilterBar({
               onCheck={onHidePostsWithMediaChange}
             />
           </div>
+          {/* TODO add search things */}
+          <div className="col">
+            <FilterChipCheckbox
+              option={"post_title_only"}
+              isChecked={titleOnly}
+              onCheck={val => handleTitleOnlyChange(this, val)}
+            />
+          </div>
+          <div className="col">
+            <FilterChipCheckbox
+              option={"post_url_only"}
+              isChecked={postUrlOnly}
+              onCheck={val => handlePostUrlOnlyChange(this, val)}
+            />
+          </div>
         </div>
       )}
     </>

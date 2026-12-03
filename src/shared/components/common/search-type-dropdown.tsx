@@ -1,8 +1,10 @@
-import { SearchType } from "lemmy-js-client";
 import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
 
-const options: FilterOption<SearchType>[] = [
-  { value: "all", i18n: "all" },
+// Don't use SearchType from lemmy-js-client, because it includes all, and will be deprecated
+export type SearchTypeNoAll =
+  "comments" | "posts" | "communities" | "users" | "multi_communities";
+
+const options: FilterOption<SearchTypeNoAll>[] = [
   { value: "comments", i18n: "comments" },
   { value: "posts", i18n: "posts" },
   { value: "communities", i18n: "communities" },
@@ -11,8 +13,8 @@ const options: FilterOption<SearchType>[] = [
 ];
 
 type SearchTypeDropdownProps = {
-  currentOption: SearchType;
-  onSelect: (val: SearchType) => void;
+  currentOption: SearchTypeNoAll;
+  onSelect: (val: SearchTypeNoAll) => void;
   className?: string;
 };
 export function SearchTypeDropdown({
