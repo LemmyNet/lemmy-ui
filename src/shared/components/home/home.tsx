@@ -904,7 +904,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
                 this.state.siteRes.site_view.local_site
                   .default_post_listing_type,
               sort,
-              this.state.siteRes.my_feed_token,
+              myUserInfo?.my_feed_token,
             )}
           </div>
           {myUserInfo && (
