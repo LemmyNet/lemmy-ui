@@ -22,6 +22,8 @@ type FilterChipDropdownProps<T extends string> = {
   icon?: string;
   onSelect: (val: T) => void;
   className?: string;
+  menuClassName?: string;
+  itemClassName?: string;
   children?: InfernoNode;
   buttonRef?: RefObject<HTMLButtonElement>;
   autoClose?: "true" | "false" | "outside" | "inside";
@@ -35,6 +37,8 @@ export function FilterChipDropdown<T extends string>({
   icon,
   onSelect,
   className,
+  menuClassName,
+  itemClassName,
   children,
   buttonRef,
   autoClose,
@@ -63,12 +67,13 @@ export function FilterChipDropdown<T extends string>({
           {buttonTitle}
         </button>
 
-        <ul className="dropdown-menu">
+        <ul className={classNames("dropdown-menu", menuClassName)}>
           {allOptions.map(opt => (
             <li>
               <button
                 className={classNames(
                   "dropdown-item",
+                  itemClassName,
                   opt.bgColor && `bg-${opt.bgColor}`,
                   {
                     "fw-bold": currentOption?.value === opt.value,
