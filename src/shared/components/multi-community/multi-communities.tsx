@@ -195,7 +195,6 @@ export class MultiCommunities extends Component<RouteProps, State> {
                       onFollow={() => handleFollow(this, v.multi.id, true)}
                       onUnFollow={() => handleFollow(this, v.multi.id, false)}
                       showRemoteFetch={!this.isoData.myUserInfo}
-                      isLink
                     />
                   </div>
                 </div>

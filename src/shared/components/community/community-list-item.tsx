@@ -38,7 +38,6 @@ export function CommunityListItem({
             onFollow={() => onFollow(community.id, true)}
             onUnFollow={() => onFollow(community.id, false)}
             loading={loading}
-            compact
             modalId={`remoteFetchModal-${community.id}`}
             showRemoteFetch={!myUserInfo}
           />
