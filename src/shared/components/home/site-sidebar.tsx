@@ -123,9 +123,8 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
         <CreateCommunityButton
           localSite={this.props.localSite}
           myUserInfo={myUserInfo}
-          blockButton
         />
-        <CreateMultiCommunityButton myUserInfo={myUserInfo} blockButton />
+        <CreateMultiCommunityButton myUserInfo={myUserInfo} />
         <Link
           className="btn btn-light border-light-subtle d-block w-100"
           to="/modlog"
