@@ -67,7 +67,7 @@ export function FilterChipDropdown<T extends string>({
               <li key={opt.value}>
                 <button
                   className={classNames(
-                    "dropdown-item small",
+                    "dropdown-item small d-flex align-items-center justify-content-between gap-2",
                     opt.bgColor && `text-bg-${opt.bgColor}`,
                     {
                       "fw-semibold": isSelected,
@@ -78,7 +78,12 @@ export function FilterChipDropdown<T extends string>({
                   aria-current={isSelected ? "true" : undefined}
                   onClick={() => onSelect(opt.value)}
                 >
-                  {filterOptioni18nStr(opt)}
+                  <span>{filterOptioni18nStr(opt)}</span>
+                  {isSelected && (
+                    <span className="flex-shrink-0 text-xs" aria-hidden="true">
+                      <Icon icon="check" />
+                    </span>
+                  )}
                 </button>
               </li>
             );
