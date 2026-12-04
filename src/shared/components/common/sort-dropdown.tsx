@@ -61,16 +61,15 @@ export function CommentSortDropdown({
   className,
 }: SortDropdownProps<CommentSortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={commentSortOptions}
-        currentOption={commentSortOptions.find(t => t.value === currentOption)}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={commentSortOptions}
+      currentOption={commentSortOptions.find(t => t.value === currentOption)}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
@@ -96,18 +95,17 @@ export function CommunitiesSortDropdown({
   className,
 }: SortDropdownProps<CommunitySortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={communitiesSortOptions}
-        currentOption={communitiesSortOptions.find(
-          t => t.value === currentOption,
-        )}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={communitiesSortOptions}
+      currentOption={communitiesSortOptions.find(
+        t => t.value === currentOption,
+      )}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
@@ -127,18 +125,17 @@ export function MultiCommunitiesSortDropdown({
   className,
 }: SortDropdownProps<MultiCommunitySortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={multiCommunitiesSortOptions}
-        currentOption={multiCommunitiesSortOptions.find(
-          t => t.value === currentOption,
-        )}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={multiCommunitiesSortOptions}
+      currentOption={multiCommunitiesSortOptions.find(
+        t => t.value === currentOption,
+      )}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
