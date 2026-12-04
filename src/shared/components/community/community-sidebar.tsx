@@ -138,7 +138,6 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                         onUnFollow={() => handleFollow(this, false)}
                         loading={this.props.followLoading}
                         showRemoteFetch={!this.props.myUserInfo}
-                        className="btn-sm"
                       />
                       {this.canPost() && canViewCommunity_ && (
                         <CreatePostButton
