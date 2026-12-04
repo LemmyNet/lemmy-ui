@@ -60,14 +60,14 @@ export function FilterChipDropdown<T extends string>({
           {buttonTitle}
         </button>
 
-        <ul className="dropdown-menu shadow-sm p-1">
+        <ul className="dropdown-menu shadow-sm">
           {allOptions.map(opt => {
             const isSelected = currentOption?.value === opt.value;
             return (
               <li key={opt.value}>
                 <button
                   className={classNames(
-                    "dropdown-item small rounded",
+                    "dropdown-item small",
                     opt.bgColor && `text-bg-${opt.bgColor}`,
                     {
                       "fw-semibold": isSelected,
