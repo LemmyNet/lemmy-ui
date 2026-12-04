@@ -209,6 +209,7 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
         new Viewer(i, {
           url: (image: { src: string }) => viewerJsFullSizeImageUrl(image),
           toolbar: false,
+          navigation: true,
         }),
       );
     });

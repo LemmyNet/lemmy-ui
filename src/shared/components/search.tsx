@@ -44,7 +44,7 @@ import {
   MultiCommunityView,
   CommunitySortType,
 } from "lemmy-js-client";
-import { fetchLimit } from "@utils/config";
+import { displayNameMinLength, fetchLimit } from "@utils/config";
 import { InitialFetchRequest } from "@utils/types";
 import { FirstLoadService, I18NextService } from "../services";
 import {
@@ -750,7 +750,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
             placeholder={`${I18NextService.i18n.t("search")}...`}
             aria-label={I18NextService.i18n.t("search")}
             required
-            minLength={1}
+            minLength={displayNameMinLength}
             ref={this.searchInput}
           />
         </div>
