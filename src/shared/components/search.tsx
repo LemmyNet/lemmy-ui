@@ -1,109 +1,77 @@
 import {
-  commentsToFlatNodes,
-  commentToFlatNode,
   communityToChoice,
   enableNsfw,
-  handleWarnComment,
   handleWarnPost,
   personToChoice,
   searchCommunities,
   searchUsers,
   setIsoData,
-  showLocal,
   WithHead,
 } from "@utils/app";
-import { scrollMixin } from "./mixins/scroll-mixin";
+import { debounce, getIdFromString } from "@utils/helpers";
+
+import { Choice, RouteData } from "@utils/types";
+import { Component } from "inferno";
 import {
-  debounce,
-  getIdFromString,
-  getQueryParams,
-  getQueryString,
-  resourcesSettled,
-} from "@utils/helpers";
-import type { IsoData, QueryParams } from "@utils/types";
-import { Choice, RouteDataResponse } from "@utils/types";
-import { Component, createRef, FormEvent, InfernoNode } from "inferno";
-import {
-  CommunityView,
-  GetCommunity,
-  GetCommunityResponse,
-  GetPersonDetails,
-  GetPersonDetailsResponse,
-  GetSiteResponse,
-  LemmyHttp,
-  PagedResponse,
   ListingType,
-  PersonView,
   PostView,
-  SearchType,
   PaginationCursor,
   MyUserInfo,
-  CommentView,
-  MultiCommunityView,
-  CommunitySortType,
-  GetPosts,
   PostSortType,
+  PostListingMode,
+  PagedResponse,
 } from "lemmy-js-client";
-import { fetchLimit } from "@utils/config";
-import { InitialFetchRequest } from "@utils/types";
-import { FirstLoadService, I18NextService } from "../services";
+import { I18NextService } from "../services";
 import {
-  EMPTY_REQUEST,
   HttpService,
   LOADING_REQUEST,
   RequestState,
-  wrapClient,
 } from "../services/HttpService";
-import { CommentNodes } from "./comment/comment-nodes";
 import { htmlTags } from "./common/html-tags";
-import { Icon, Spinner } from "./common/icon";
-import { PersonListing } from "./person/person-listing";
-import { PostListing } from "./post/post-listing";
-import { getHttpBaseInternal } from "../utils/env";
 import { RouteComponentProps, RouterContext } from "inferno-router";
-import { IRoutePropsWithFetch } from "@utils/routes";
-import { isBrowser } from "@utils/browser";
-import { UserBadges } from "./common/user-badges";
-import { CommunityBadges, MultiCommunityBadges } from "./common/badges";
-import { CommunityLink } from "./community/community-link";
-import { MultiCommunityLink } from "./multi-community/multi-community-link";
-import { Action } from "history";
-import { ListingTypeDropdown } from "./common/listing-type-dropdown";
 import {
   SearchTypeDropdown,
   SearchTypeNoAll,
 } from "./common/search-type-dropdown";
-import { FilterChipCheckbox } from "./common/filter-chip-checkbox";
-import { NoOptionI18nKeys } from "i18next";
-import { FilterChipSelect } from "./common/filter-chip-select";
 import { ListPostsFilterBar } from "./common/list-posts-filter-bar";
-import { Interval } from "./common/time-interval-filter";
+import {
+  ALL_TIME_INTERVAL,
+  Interval,
+  intervalToSeconds,
+} from "./common/time-interval-filter";
+import { IRoutePropsWithFetch } from "@utils/routes";
+import { PostListings } from "./post/post-listings";
+
+type ResAndFilterData = PostResData;
+type PostResData = {
+  type_: "posts";
+  postsRes: RequestState<PagedResponse<PostView>>;
+  listingMode: PostListingMode;
+  listingType: ListingType;
+  sort: PostSortType;
+  time: Interval;
+  showHidden: boolean;
+  showRead: boolean;
+  hidePostsWithMedia: boolean;
+  selectButtonsHidden: boolean;
+  titleOnly: boolean;
+  postUrlOnly: boolean;
+  cursor?: PaginationCursor;
+};
 
 type SearchState = {
-  q?: string;
-  type: SearchTypeNoAll;
-  post: {
-    postsRes: RequestState<PagedResponse<PostView>>;
-    q?: string;
-    listingType: ListingType;
-    sort: PostSortType;
-    time: Interval;
-    showHidden: boolean;
-    showRead: boolean;
-    hidePostsWithMedia: boolean;
-    titleOnly: boolean;
-    postUrlOnly: boolean;
-    cursor?: PaginationCursor;
-  };
+  searchTerm?: string;
+  type_: SearchTypeNoAll;
+  data: ResAndFilterData;
   // TODO figure out how to handle top-level community / creator fetching
-  communityId?: number;
-  creatorId?: number;
+  selectedCommunityId?: number;
+  selectedCreatorId?: number;
   cursor?: PaginationCursor;
   communitySearchOptions: Choice[];
   creatorSearchOptions: Choice[];
-  searchCreatorLoading: boolean;
+  // TODO loading here is messed up
   searchCommunitiesLoading: boolean;
-  isIsomorphic: boolean;
+  searchCreatorLoading: boolean;
 };
 
 // const Filter = ({
@@ -291,190 +259,159 @@ type SearchState = {
 //   );
 // };
 
-export class Search extends Component<any, SearchState> {
-  private isoData = setIsoData(this.context);
-  searchInput = createRef<HTMLInputElement>();
+type SearchRouteProps = RouteComponentProps<Record<string, never>> & WithHead;
+export type SearchFetchConfig = IRoutePropsWithFetch<
+  RouteData,
+  Record<string, never>,
+  object
+>;
 
+export class Search extends Component<SearchRouteProps, SearchState> {
+  private isoData = setIsoData(this.context);
   state: SearchState = {
+    data: {
+      type_: "posts",
+      postsRes: {
+        state: "empty",
+      },
+      listingMode: "list",
+      listingType: "all",
+      sort: "active",
+      time: ALL_TIME_INTERVAL,
+      showHidden: true,
+      showRead: true,
+      hidePostsWithMedia: false,
+      selectButtonsHidden: true,
+      titleOnly: false,
+      postUrlOnly: false,
+    },
+    type_: "posts",
     creatorSearchOptions: [],
     communitySearchOptions: [],
-    postsRes: EMPTY_REQUEST,
     searchCreatorLoading: false,
     searchCommunitiesLoading: false,
-    isIsomorphic: false,
   };
 
-  loadingSettled() {
-    return resourcesSettled([this.state.postsRes]);
-  }
+  // async componentWillMount() {
+  //   if (!this.state.isIsomorphic && isBrowser()) {
+  //     await this.fetchAll(this.props);
+  //   }
+  // }
 
-  constructor(props: SearchRouteProps, context: object) {
-    super(props, context);
+  // componentDidMount() {
+  //   if (this.props.history.action !== Action.Pop || this.state.isIsomorphic) {
+  //     this.searchInput.current?.select();
+  //   }
+  // }
 
-    // Only fetch the data if coming from another route
-    if (FirstLoadService.isFirstLoad) {
-      const {
-        // communityResponse: communityRes,
-        // creatorDetailsResponse: creatorDetailsRes,
-        // listCommunitiesResponse: communitiesRes,
-        postsRes,
-      } = this.isoData.routeData;
+  // async componentWillReceiveProps(nextProps: any) {
+  // if (nextProps.communityId !== this.props.communityId) {
+  //   await this.fetchSelectedCommunity(nextProps);
+  // }
+  // if (nextProps.creatorId !== this.props.creatorId) {
+  //   await this.fetchSelectedCreator(nextProps);
+  // }
+  // await this.search(nextProps);
+  // }
 
-      this.state.isIsomorphic = true;
+  // fetchDefaultCommunitiesToken?: symbol;
+  // async fetchDefaultCommunities({
+  //   communityId,
+  // }: Pick<SearchRouteProps, "communityId">) {
+  //   const token = (this.fetchDefaultCommunitiesToken = Symbol());
+  //   this.setState({
+  //     searchCommunitiesLoading: true,
+  //   });
 
-      // if (creatorDetailsRes?.state === "success") {
-      //   this.state.creatorSearchOptions =
-      //     creatorDetailsRes.state === "success"
-      //       ? [personToChoice(creatorDetailsRes.data.person_view)]
-      //       : [];
-      // }
+  //   const res = await HttpService.client.listCommunities({
+  //     type_: defaultListingType,
+  //     sort: defaultCommunitySortType,
+  //     limit: fetchLimit,
+  //   });
 
-      // if (communitiesRes?.state === "success") {
-      //   this.state.communitySearchOptions =
-      //     communitiesRes.data.items.map(communityToChoice);
-      // }
+  //   if (token !== this.fetchDefaultCommunitiesToken) {
+  //     return;
+  //   }
 
-      // if (communityRes?.state === "success") {
-      //   this.state.communitySearchOptions.unshift(
-      //     communityToChoice(communityRes.data.community_view),
-      //   );
-      // }
+  //   if (res.state === "success") {
+  //     const retainSelected: false | undefined | Choice =
+  //       !res.data.items.some(cv => cv.community.id === communityId) &&
+  //       this.state.communitySearchOptions.find(
+  //         choice => choice.value === communityId?.toString(),
+  //       );
+  //     const choices = res.data.items.map(communityToChoice);
+  //     this.setState({
+  //       communitySearchOptions: retainSelected
+  //         ? [retainSelected, ...choices]
+  //         : choices,
+  //     });
+  //   }
 
-      if (postsRes?.state === "success") {
-        this.state.postsRes = postsRes;
-      }
-    }
-  }
+  //   this.setState({
+  //     searchCommunitiesLoading: false,
+  //   });
+  // }
 
-  async componentWillMount() {
-    if (!this.state.isIsomorphic && isBrowser()) {
-      await this.fetchAll(this.props);
-    }
-  }
+  // fetchSelectedCommunityToken?: symbol;
+  // async fetchSelectedCommunity({
+  //   communityId,
+  // }: Pick<SearchRouteProps, "communityId">) {
+  //   const token = (this.fetchSelectedCommunityToken = Symbol());
+  //   const needsSelectedCommunity = () => {
+  //     return !this.state.communitySearchOptions.some(
+  //       choice => choice.value === communityId?.toString(),
+  //     );
+  //   };
+  //   if (communityId && needsSelectedCommunity()) {
+  //     const res = await HttpService.client.getCommunity({ id: communityId });
+  //     if (
+  //       res.state === "success" &&
+  //       needsSelectedCommunity() &&
+  //       token === this.fetchSelectedCommunityToken
+  //     ) {
+  //       this.setState(prev => {
+  //         prev.communitySearchOptions.unshift(
+  //           communityToChoice(res.data.community_view),
+  //         );
+  //         return prev;
+  //       });
+  //     }
+  //   }
+  // }
 
-  componentDidMount() {
-    if (this.props.history.action !== Action.Pop || this.state.isIsomorphic) {
-      this.searchInput.current?.select();
-    }
-  }
+  // fetchSelectedCreatorToken?: symbol;
+  // async fetchSelectedCreator({
+  //   creatorId,
+  // }: Pick<SearchRouteProps, "creatorId">) {
+  //   const token = (this.fetchSelectedCreatorToken = Symbol());
+  //   const needsSelectedCreator = () => {
+  //     return !this.state.creatorSearchOptions.some(
+  //       choice => choice.value === creatorId?.toString(),
+  //     );
+  //   };
 
-  async componentWillReceiveProps(nextProps: SearchRouteProps) {
-    if (nextProps.communityId !== this.props.communityId) {
-      await this.fetchSelectedCommunity(nextProps);
-    }
-    if (nextProps.creatorId !== this.props.creatorId) {
-      await this.fetchSelectedCreator(nextProps);
-    }
-    await this.search(nextProps);
-  }
+  //   if (!creatorId || !needsSelectedCreator()) {
+  //     return;
+  //   }
 
-  fetchDefaultCommunitiesToken?: symbol;
-  async fetchDefaultCommunities({
-    communityId,
-  }: Pick<SearchRouteProps, "communityId">) {
-    const token = (this.fetchDefaultCommunitiesToken = Symbol());
-    this.setState({
-      searchCommunitiesLoading: true,
-    });
+  //   this.setState({ searchCreatorLoading: true });
 
-    const res = await HttpService.client.listCommunities({
-      type_: defaultListingType,
-      sort: defaultCommunitySortType,
-      limit: fetchLimit,
-    });
+  //   const res = await HttpService.client.getPersonDetails({
+  //     person_id: creatorId,
+  //   });
 
-    if (token !== this.fetchDefaultCommunitiesToken) {
-      return;
-    }
+  //   if (token !== this.fetchSelectedCreatorToken) {
+  //     return;
+  //   }
 
-    if (res.state === "success") {
-      const retainSelected: false | undefined | Choice =
-        !res.data.items.some(cv => cv.community.id === communityId) &&
-        this.state.communitySearchOptions.find(
-          choice => choice.value === communityId?.toString(),
-        );
-      const choices = res.data.items.map(communityToChoice);
-      this.setState({
-        communitySearchOptions: retainSelected
-          ? [retainSelected, ...choices]
-          : choices,
-      });
-    }
+  //   if (res.state === "success" && needsSelectedCreator()) {
+  //     this.setState(prev => {
+  //       prev.creatorSearchOptions.push(personToChoice(res.data.person_view));
+  //     });
+  //   }
 
-    this.setState({
-      searchCommunitiesLoading: false,
-    });
-  }
-
-  fetchSelectedCommunityToken?: symbol;
-  async fetchSelectedCommunity({
-    communityId,
-  }: Pick<SearchRouteProps, "communityId">) {
-    const token = (this.fetchSelectedCommunityToken = Symbol());
-    const needsSelectedCommunity = () => {
-      return !this.state.communitySearchOptions.some(
-        choice => choice.value === communityId?.toString(),
-      );
-    };
-    if (communityId && needsSelectedCommunity()) {
-      const res = await HttpService.client.getCommunity({ id: communityId });
-      if (
-        res.state === "success" &&
-        needsSelectedCommunity() &&
-        token === this.fetchSelectedCommunityToken
-      ) {
-        this.setState(prev => {
-          prev.communitySearchOptions.unshift(
-            communityToChoice(res.data.community_view),
-          );
-          return prev;
-        });
-      }
-    }
-  }
-
-  fetchSelectedCreatorToken?: symbol;
-  async fetchSelectedCreator({
-    creatorId,
-  }: Pick<SearchRouteProps, "creatorId">) {
-    const token = (this.fetchSelectedCreatorToken = Symbol());
-    const needsSelectedCreator = () => {
-      return !this.state.creatorSearchOptions.some(
-        choice => choice.value === creatorId?.toString(),
-      );
-    };
-
-    if (!creatorId || !needsSelectedCreator()) {
-      return;
-    }
-
-    this.setState({ searchCreatorLoading: true });
-
-    const res = await HttpService.client.getPersonDetails({
-      person_id: creatorId,
-    });
-
-    if (token !== this.fetchSelectedCreatorToken) {
-      return;
-    }
-
-    if (res.state === "success" && needsSelectedCreator()) {
-      this.setState(prev => {
-        prev.creatorSearchOptions.push(personToChoice(res.data.person_view));
-      });
-    }
-
-    this.setState({ searchCreatorLoading: false });
-  }
-
-  async fetchAll(props: SearchRouteProps) {
-    await Promise.all([
-      this.fetchDefaultCommunities(props),
-      this.fetchSelectedCommunity(props),
-      this.fetchSelectedCreator(props),
-      this.search(props),
-    ]);
-  }
+  //   this.setState({ searchCreatorLoading: false });
+  // }
 
   get documentTitle(): string {
     const siteName = this.isoData.siteRes.site_view.site.name;
@@ -492,20 +429,6 @@ export class Search extends Component<any, SearchState> {
       <div className="search container-lg">
         <h1 className="h4 mb-4">{I18NextService.i18n.t("search")}</h1>
         {this.selects}
-        {
-          //this.searchForm
-        }
-        {
-          //this.displayResolve()
-        }
-        {
-          //this.displayResults(type)
-        }
-        {
-          //this.resultsCount === 0 && this.state.postsRes.state === "success" && (
-          // <span>{I18NextService.i18n.t("no_results")}</span>
-          // )
-        }
         {this.posts}
       </div>
     );
@@ -551,47 +474,16 @@ export class Search extends Component<any, SearchState> {
   //   }
   // }
 
-  get searchForm() {
-    const context = this.context as RouterContext;
-    return (
-      <form
-        className="row gx-2 gy-3"
-        onSubmit={e => handleSearchSubmit(this, e)}
-      >
-        <div className="col-auto flex-grow-1 flex-sm-grow-0">
-          {/* key is necessary for defaultValue to update when props.q changes,
-              e.g. back button. */}
-          <input
-            key={context.router.history.location.key}
-            type="text"
-            className="form-control me-2 mb-2 col-sm-8"
-            defaultValue={this.props.q ?? ""}
-            placeholder={`${I18NextService.i18n.t("search")}...`}
-            aria-label={I18NextService.i18n.t("search")}
-            required
-            minLength={1}
-            ref={this.searchInput}
-          />
-        </div>
-        <div className="col-auto">
-          <button
-            type="submit"
-            className="btn btn-light border-light-subtle mb-2"
-            aria-label={I18NextService.i18n.t("search")}
-          >
-            {this.state.postsRes.state === "loading" ? (
-              <Spinner />
-            ) : (
-              <Icon icon="search" />
-            )}
-          </button>
-        </div>
-      </form>
-    );
-  }
-
   get selects() {
-    const { communitySearchOptions, creatorSearchOptions, type } = this.state;
+    const {
+      data,
+      type_,
+      searchTerm,
+      communitySearchOptions,
+      selectedCommunityId,
+      creatorSearchOptions,
+      selectedCreatorId,
+    } = this.state;
     const { myUserInfo, siteRes } = this.isoData;
 
     return (
@@ -599,47 +491,74 @@ export class Search extends Component<any, SearchState> {
         <div className="row row-cols-auto align-items-center g-2 g-sm-3 mb-2 mb-sm-3">
           <div className="col">
             <SearchTypeDropdown
-              currentOption={type}
+              currentOption={type_}
               onSelect={val => handleTypeChange(this, val)}
             />
           </div>
-          {type === "posts" && (
+          {/* TODO tag and community filtering could potentially be added? */}
+          {type_ === "posts" && data.type_ === "posts" && (
             <ListPostsFilterBar
-              listingType={"all"}
-              listingMode={postListingMode}
-              sort={sort}
-              time={time}
+              listingType={data.listingType}
+              listingMode={data.listingMode}
+              sort={data.sort}
+              time={data.time}
               siteRes={siteRes}
-              communityView={communityView}
-              communityTagId={tagId}
+              communityView={undefined}
+              communityTagId={undefined}
               showSubscribedMobile={false}
               showSidebarMobile={false}
               myUserInfo={myUserInfo}
-              showHidden={showHidden || true}
-              showRead={showRead || true}
-              hidePostsWithMedia={hidePostsWithMedia}
-              selectButtonsHidden={selectButtonsHidden}
+              showHidden={data.showHidden || true}
+              showRead={data.showRead || true}
+              hidePostsWithMedia={data.hidePostsWithMedia}
+              selectButtonsHidden={data.selectButtonsHidden}
+              search={{
+                searchTerm,
+                titleOnly: data.titleOnly,
+                urlOnly: data.postUrlOnly,
+                communitySearchOptions,
+                selectedCommunityId,
+                creatorSearchOptions,
+                selectedCreatorId,
+                loading: data.postsRes.state === "loading",
+                onSearchTermChange: searchTerm =>
+                  handleSearchTermChange(this, searchTerm),
+                onTitleOnlyChange: titleOnly =>
+                  handlePostTitleOnlyChange(this, titleOnly),
+                onUrlOnlyChange: urlOnly =>
+                  handlePostUrlOnlyChange(this, urlOnly),
+                onCommunitySearch: val => handleCommunitySearch(this, val),
+                onCommunitySelect: choice =>
+                  handleCommunitySelectChange(this, choice),
+                onCreatorSearch: val => handleCreatorSearch(this, val),
+                onCreatorSelect: choice =>
+                  handleCreatorSelectChange(this, choice),
+                onSearch: () => this.search(),
+              }}
               onShowSubscribedMobile={() => {}}
-              onShowSidebarMobile={show => handleShowSidebarMobile(this, show)}
-              onSortChange={sort => handleSortChange(this, sort)}
-              onListingTypeChange={() => {}}
-              onListingModeChange={listingMode =>
-                handlePostListingModeChange(this, listingMode, myUserInfo)
+              onShowSidebarMobile={() => {}}
+              onSortChange={sort => handlePostSortChange(this, sort)}
+              onListingTypeChange={type_ =>
+                handlePostListingTypeChange(this, type_)
               }
-              onTimeIntervalChange={time => handleTimeChange(this, time)}
-              onHideSelectButtons={() => handleHideSelectButtons(this)}
+              onListingModeChange={mode =>
+                handlePostListingModeChange(this, mode, myUserInfo)
+              }
+              onTimeIntervalChange={time => handlePostTimeChange(this, time)}
+              onHideSelectButtons={() => handlePostHideSelectButtons(this)}
               onShowHiddenChange={hidden =>
-                handleShowHiddenChange(this, hidden)
+                handlePostHideShowHiddenChange(this, hidden)
               }
               onHideReadChange={hideRead =>
-                handleHideReadChange(this, hideRead)
+                handlePostHideReadChange(this, hideRead)
               }
               onHidePostsWithMediaChange={hidePostsWithMedia =>
-                handleHidePostsWithMediaChange(this, hidePostsWithMedia)
+                handlePostHidePostsWithMediaChange(this, hidePostsWithMedia)
               }
-              onCommunityTagIdChange={tagId =>
-                handleCommunityTagIdChange(this, tagId)
-              }
+              onCommunityTagIdChange={_tagId =>
+                // TODO
+                // handleCommunityTagIdChange(this, tagId)
+                () => {}}
             />
           )}
         </div>
@@ -728,69 +647,59 @@ export class Search extends Component<any, SearchState> {
   // }
 
   get posts() {
-    const { postsRes, siteRes } = this.state;
-    const posts = postsRes.state === "success" ? postsRes.data.items : [];
+    const { data, searchTerm } = this.state;
+    const { siteRes, myUserInfo, showAdultConsentModal } = this.isoData;
+    const posts =
+      data.type_ === "posts" && data.postsRes.state === "success"
+        ? data.postsRes.data.items
+        : [];
 
     return (
-      <>
-        {posts.map(pv => (
-          <div key={pv.post.id} className="row">
-            <div className="col-12">
-              <PostListing
-                postView={pv}
-                showCrossPosts="show_separately"
-                showCommunity
-                enableNsfw={enableNsfw(siteRes)}
-                showAdultConsentModal={this.isoData.showAdultConsentModal}
-                allLanguages={siteRes.all_languages}
-                siteLanguages={siteRes.discussion_languages}
-                viewOnly
-                topBorder={false}
-                myUserInfo={this.isoData.myUserInfo}
-                localSite={siteRes.site_view.local_site}
-                admins={this.isoData.siteRes.admins}
-                postListingMode="list"
-                showBody={"hidden"}
-                crossPosts={[]}
-                communityTags={[]}
-                hideImage={false}
-                showMarkRead="hide"
-                disableAutoMarkAsRead={false}
-                editLoading={false}
-                markReadLoading={false}
-                voteLoading={false}
-                mutePersonName={false}
-                muteCommunityName
-                hideAvatar={false}
-                // All of these are unused, since its view only
-                onPostEdit={() => {}}
-                onPostModEdit={() => {}}
-                onPostVote={() => {}}
-                onPostReport={() => {}}
-                onBlockPerson={() => {}}
-                onBlockCommunity={() => {}}
-                onLockPost={() => {}}
-                onWarnPost={form => handleWarnPost(form)}
-                onDeletePost={() => {}}
-                onRemovePost={() => {}}
-                onSavePost={() => {}}
-                onFeaturePost={() => {}}
-                onPurgePerson={() => {}}
-                onPurgePost={() => {}}
-                onBanPersonFromCommunity={() => {}}
-                onBanPerson={() => {}}
-                onAddModToCommunity={() => {}}
-                onAddAdmin={() => {}}
-                onTransferCommunity={() => {}}
-                onMarkPostAsRead={() => {}}
-                onHidePost={() => {}}
-                onPersonNote={() => {}}
-                onScrollIntoCommentsClick={() => {}}
-              />
-            </div>
-          </div>
-        ))}
-      </>
+      <PostListings
+        posts={posts}
+        showCrossPosts="show_separately"
+        showCommunity
+        showNoPosts={!!searchTerm && data.postsRes.state === "success"}
+        showSubscribe={false}
+        enableNsfw={enableNsfw(siteRes)}
+        showAdultConsentModal={showAdultConsentModal}
+        allLanguages={siteRes.all_languages}
+        siteLanguages={siteRes.discussion_languages}
+        viewOnly
+        myUserInfo={myUserInfo}
+        localSite={siteRes.site_view.local_site}
+        admins={siteRes.admins}
+        postListingMode={data.listingMode}
+        showMarkRead="hide"
+        voteLoading={undefined}
+        mutePersonName={false}
+        muteCommunityName
+        hideAvatar={false}
+        // All of these are unused, since its view only
+        onPostEdit={() => {}}
+        onPostModEdit={() => {}}
+        onPostVote={() => {}}
+        onPostReport={() => {}}
+        onBlockPerson={() => {}}
+        onBlockCommunity={() => {}}
+        onLockPost={() => {}}
+        onWarnPost={form => handleWarnPost(form)}
+        onDeletePost={() => {}}
+        onRemovePost={() => {}}
+        onSavePost={() => {}}
+        onFeaturePost={() => {}}
+        onPurgePerson={() => {}}
+        onPurgePost={() => {}}
+        onBanPersonFromCommunity={() => {}}
+        onBanPerson={() => {}}
+        onAddModToCommunity={() => {}}
+        onAddAdmin={() => {}}
+        onTransferCommunity={() => {}}
+        onMarkPostAsRead={() => {}}
+        onHidePost={() => {}}
+        onPersonNote={() => {}}
+        onScrollIntoCommentsClick={() => {}}
+      />
     );
   }
 
@@ -857,89 +766,58 @@ export class Search extends Component<any, SearchState> {
   // }
 
   searchToken?: symbol;
-  async search(props: SearchRouteProps) {
+  async search() {
+    const { data, searchTerm, selectedCommunityId, selectedCreatorId } =
+      this.state;
     const token = (this.searchToken = Symbol());
-    const {
-      q,
-      communityId,
-      type,
-      listingType,
-      titleOnly,
-      postUrlOnly,
-      creatorId,
-    } = props;
+    // Loading
+    this.setState(s => {
+      if (s.data.type_ === "posts") {
+        s.data.postsRes = LOADING_REQUEST;
+      }
+      return s;
+    });
 
-    if (q) {
-      this.setState({ postsRes: LOADING_REQUEST });
-      const postsRes = await HttpService.client.getPosts({ search_term: q });
-      this.setState({ postsRes });
-    } else {
-      this.setState({ postsRes: EMPTY_REQUEST });
+    // Setting data
+    if (token === this.searchToken) {
+      // TODO type this
+      let res: RequestState<PagedResponse<PostView>>;
+      if (data.type_ === "posts") {
+        // TODO add tags, creatorId, communityId
+        res = await HttpService.client.getPosts({
+          // TODO add other terms
+          search_term: searchTerm,
+          community_id: selectedCommunityId,
+          creator_id: selectedCreatorId,
+          type_: data.listingType,
+          sort: data.sort,
+          time_range_seconds: intervalToSeconds(data.time),
+          show_hidden: data.showHidden,
+          show_read: data.showRead,
+          hide_posts_with_media: data.hidePostsWithMedia,
+          search_title_only: data.titleOnly,
+          search_url_only: data.postUrlOnly,
+          page_cursor: data.cursor,
+        });
+      }
+      this.setState(s => {
+        if (s.data.type_ === "posts") {
+          s.data.postsRes = res;
+        }
+        return s;
+      });
     }
-
-    //   this.setState({ searchRes: LOADING_REQUEST });
-    //   const searchRes = await HttpService.client.search({
-    //     search_term: q,
-    //     community_id: communityId ?? undefined,
-    //     creator_id: creatorId ?? undefined,
-    //     type_: type,
-    //     listing_type: listingType,
-    //     title_only: titleOnly,
-    //     post_url_only: postUrlOnly,
-    //     limit: fetchLimit,
-    //   });
-    //   if (token !== this.searchToken) {
-    //     return;
-    //   }
-    //   this.setState({ searchRes });
-    // } else {
-    //   this.setState({ searchRes: EMPTY_REQUEST });
-    // }
-  }
-
-  getQ(): string | undefined {
-    return this.searchInput.current?.value ?? this.props.q;
-  }
-
-  updateUrl(props: Partial<SearchProps>) {
-    const {
-      q,
-      type,
-      listingType,
-      titleOnly,
-      postUrlOnly,
-      communityId,
-      creatorId,
-      cursor,
-    } = {
-      ...this.props,
-      ...props,
-    };
-
-    const queryParams: QueryParams<SearchProps> = {
-      q,
-      type,
-      listingType,
-      titleOnly: titleOnly?.toString(),
-      postUrlOnly: postUrlOnly?.toString(),
-      communityId: communityId?.toString(),
-      creatorId: creatorId?.toString(),
-      cursor,
-    };
-
-    this.props.history.push(`/search${getQueryString(queryParams)}`);
   }
 }
 
 const handleCreatorSearch = debounce(async (i: Search, text: string) => {
   if (text.length > 0) {
-    const { creatorId } = i.props;
-    const { creatorSearchOptions } = i.state;
+    const { creatorSearchOptions, selectedCreatorId } = i.state;
 
     i.setState({ searchCreatorLoading: true });
 
     const newOptions = creatorSearchOptions
-      .filter(choice => getIdFromString(choice.value) === creatorId)
+      .filter(choice => getIdFromString(choice.value) === selectedCreatorId)
       .concat((await searchUsers(text)).map(personToChoice));
 
     i.setState({
@@ -949,17 +827,17 @@ const handleCreatorSearch = debounce(async (i: Search, text: string) => {
   }
 });
 
+// TODO these should probably be made to return the options and loading, instead of setting the top level state
 const handleCommunitySearch = debounce(async (i: Search, text: string) => {
   if (text.length > 0) {
-    const { communityId } = i.props;
-    const { communitySearchOptions } = i.state;
+    const { communitySearchOptions, selectedCommunityId } = i.state;
 
     i.setState({
       searchCommunitiesLoading: true,
     });
 
     const newOptions = communitySearchOptions
-      .filter(choice => getIdFromString(choice.value) === communityId)
+      .filter(choice => getIdFromString(choice.value) === selectedCommunityId)
       .concat((await searchCommunities(text)).map(communityToChoice));
 
     i.setState({
@@ -969,53 +847,119 @@ const handleCommunitySearch = debounce(async (i: Search, text: string) => {
   }
 });
 
-function handleTitleOnlyChange(i: Search, titleOnly: boolean) {
-  // Don't allow post url and post title only to be checked at the same time
-  i.updateUrl({ titleOnly, q: i.getQ(), postUrlOnly: false });
+async function handlePostListingModeChange(
+  i: Search,
+  val: PostListingMode,
+  myUserInfo: MyUserInfo | undefined,
+) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.listingMode = val;
+    }
+    return s;
+  });
+
+  // Also, save your user settings to this mode
+  if (myUserInfo) {
+    await HttpService.client.saveUserSettings({
+      post_listing_mode: val,
+    });
+  }
 }
 
-function handlePostUrlOnlyChange(i: Search, postUrlOnly: boolean) {
-  // Don't allow post url and post title only to be checked at the same time
-  i.updateUrl({ postUrlOnly, q: i.getQ(), titleOnly: false });
-}
-
-function handleTypeChange(i: Search, type: SearchTypeNoAll) {
-  i.updateUrl({
-    type,
-    cursor: undefined,
-    q: i.getQ(),
+function handlePostListingTypeChange(i: Search, val: ListingType) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.listingType = val;
+    }
+    return s;
   });
 }
 
-function handleListingTypeChange(i: Search, listingType: ListingType) {
-  i.updateUrl({
-    listingType,
-    cursor: undefined,
-    q: i.getQ(),
+function handlePostSortChange(i: Search, val: PostSortType) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.sort = val;
+    }
+    return s;
   });
 }
 
-function handleCommunityFilterChange(i: Search, choices: Choice[]) {
-  i.updateUrl({
-    communityId: getIdFromString(choices[0].value),
-    cursor: undefined,
-    q: i.getQ(),
+function handlePostTimeChange(i: Search, val: Interval) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.time = val;
+    }
+    return s;
   });
 }
 
-function handleCreatorFilterChange(i: Search, choices: Choice[]) {
-  i.updateUrl({
-    creatorId: getIdFromString(choices[0].value),
-    cursor: undefined,
-    q: i.getQ(),
+function handlePostHideSelectButtons(i: Search) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.selectButtonsHidden = !s.data.selectButtonsHidden;
+    }
+    return s;
   });
 }
 
-function handleSearchSubmit(i: Search, event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-
-  i.updateUrl({
-    q: i.getQ(),
-    cursor: undefined,
+function handlePostHideShowHiddenChange(i: Search, val: boolean) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.showHidden = val;
+    }
+    return s;
   });
+}
+
+function handlePostHideReadChange(i: Search, hideRead: boolean) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.showRead = !hideRead;
+    }
+    return s;
+  });
+}
+
+function handlePostHidePostsWithMediaChange(i: Search, val: boolean) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.hidePostsWithMedia = val;
+    }
+    return s;
+  });
+}
+
+function handlePostTitleOnlyChange(i: Search, val: boolean) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.titleOnly = val;
+    }
+    return s;
+  });
+}
+
+function handlePostUrlOnlyChange(i: Search, val: boolean) {
+  i.setState(s => {
+    if (s.data.type_ === "posts") {
+      s.data.titleOnly = val;
+    }
+    return s;
+  });
+}
+
+function handleTypeChange(i: Search, type_: SearchTypeNoAll) {
+  i.setState({ type_ });
+}
+
+function handleSearchTermChange(i: Search, searchTerm: string) {
+  i.setState({ searchTerm });
+}
+
+function handleCommunitySelectChange(i: Search, choice: Choice) {
+  i.setState({ selectedCommunityId: getIdFromString(choice.value) });
+}
+
+function handleCreatorSelectChange(i: Search, choice: Choice) {
+  i.setState({ selectedCreatorId: getIdFromString(choice.value) });
 }

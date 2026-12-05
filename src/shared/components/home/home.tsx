@@ -739,7 +739,8 @@ export class Home extends Component<HomeRouteProps, HomeState> {
             <PostListings
               posts={posts}
               showCommunity
-              multiCommunity={false}
+              showNoPosts
+              showSubscribe
               showCrossPosts="small"
               showMarkRead="dropdown"
               viewOnly={false}

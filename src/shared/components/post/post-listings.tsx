@@ -42,7 +42,8 @@ interface PostListingsProps {
   allLanguages: Language[];
   siteLanguages: LanguageId[];
   showCommunity: boolean;
-  multiCommunity: boolean;
+  showNoPosts: boolean;
+  showSubscribe: boolean;
   showCrossPosts: ShowCrossPostsType;
   showMarkRead: ShowMarkReadType;
   enableNsfw: boolean;
@@ -155,8 +156,10 @@ export class PostListings extends Component<PostListingsProps, never> {
           </div>
         ) : (
           <>
-            <div>{I18NextService.i18n.t("no_posts")}</div>
-            {this.props.showCommunity && !this.props.multiCommunity && (
+            {this.props.showNoPosts && (
+              <div>{I18NextService.i18n.t("no_posts")}</div>
+            )}
+            {this.props.showSubscribe && (
               <T i18nKey="subscribe_to_communities">
                 #<Link to="/communities">#</Link>
               </T>

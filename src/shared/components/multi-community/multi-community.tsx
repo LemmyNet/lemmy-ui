@@ -446,7 +446,8 @@ export class MultiCommunity extends Component<RouteProps, State> {
             posts={this.state.postsRes.data.items}
             showCrossPosts="small"
             showCommunity
-            multiCommunity
+            showNoPosts
+            showSubscribe={false}
             viewOnly={false}
             postListingMode={this.state.postListingMode}
             showMarkRead="dropdown"

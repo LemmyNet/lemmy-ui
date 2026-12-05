@@ -1,9 +1,11 @@
 import {
   Community,
+  CommunityId,
   CommunityView,
   GetSiteResponse,
   ListingType,
   MyUserInfo,
+  PersonId,
   PostListingMode,
   PostSortType,
 } from "lemmy-js-client";
@@ -22,10 +24,30 @@ import {
 } from "@utils/app";
 import { getQueryString } from "@utils/helpers";
 import { relTags } from "@utils/config";
-import { Icon } from "./icon";
+import { Icon, Spinner } from "./icon";
 import { I18NextService } from "@services/I18NextService";
 import { CommunityTagDropdown } from "./community-tag-dropdown";
+import { FilterChipSelect } from "./filter-chip-select";
+import { Choice } from "@utils/types";
 
+type SearchProps = {
+  searchTerm: string | undefined;
+  loading: boolean;
+  titleOnly: boolean;
+  urlOnly: boolean;
+  communitySearchOptions: Choice[];
+  selectedCommunityId: CommunityId | undefined;
+  creatorSearchOptions: Choice[];
+  selectedCreatorId: PersonId | undefined;
+  onSearchTermChange: (val: string) => void;
+  onTitleOnlyChange: (titleOnly: boolean) => void;
+  onUrlOnlyChange: (urlOnly: boolean) => void;
+  onCommunitySearch: (val: string) => Promise<void>;
+  onCommunitySelect: (choice: Choice) => void;
+  onCreatorSearch: (val: string) => Promise<void>;
+  onCreatorSelect: (choice: Choice) => void;
+  onSearch: () => Promise<void>;
+};
 type ListPostsFilterBarProps = {
   listingType: ListingType;
   listingMode: PostListingMode;
@@ -36,6 +58,8 @@ type ListPostsFilterBarProps = {
   // If this is passed, it means its a community type feed
   communityView: CommunityView | undefined;
   communityTagId: number | undefined;
+  // If this is passed, its a search type
+  search?: SearchProps;
   showHidden: boolean;
   showRead: boolean;
   hidePostsWithMedia?: boolean;
@@ -65,6 +89,7 @@ export function ListPostsFilterBar({
   showRead,
   communityView,
   communityTagId,
+  search,
   hidePostsWithMedia,
   showSubscribedMobile,
   showSidebarMobile,
@@ -168,6 +193,80 @@ export function ListPostsFilterBar({
           <Icon icon={`chevrons-${selectButtonsHidden ? "down" : "up"}`} />
         </button>
       )}
+      {/* The search-related things */}
+      {search && (
+        <>
+          <div className="col">
+            <FilterChipCheckbox
+              option={"post_title_only"}
+              isChecked={search.titleOnly}
+              onCheck={search.onTitleOnlyChange}
+            />
+          </div>
+          <div className="col">
+            <FilterChipCheckbox
+              option={"post_url_only"}
+              isChecked={search.urlOnly}
+              onCheck={search.onUrlOnlyChange}
+            />
+          </div>
+          <div className="col">
+            <FilterChipSelect
+              label={"all_communities"}
+              multiple={false}
+              allOptions={search.communitySearchOptions}
+              selectedOptions={
+                search.selectedCommunityId
+                  ? [search.selectedCommunityId.toString()]
+                  : []
+              }
+              onSearch={search.onCommunitySearch}
+              onSelect={val => search.onCommunitySelect(val[0])}
+            />
+          </div>
+          <div className="col">
+            <FilterChipSelect
+              label={"all_creators"}
+              multiple={false}
+              allOptions={search.creatorSearchOptions}
+              selectedOptions={
+                search.selectedCreatorId
+                  ? [search.selectedCreatorId.toString()]
+                  : []
+              }
+              onSearch={search.onCreatorSearch}
+              onSelect={val => search.onCreatorSelect(val[0])}
+            />
+          </div>
+          <form
+            className="col"
+            onSubmit={async e => {
+              e.preventDefault();
+              await search.onSearch();
+            }}
+          >
+            <div className="input-group">
+              <input
+                type="text"
+                className="form-control"
+                defaultValue={search.searchTerm ?? ""}
+                placeholder={`${I18NextService.i18n.t("search")}...`}
+                aria-label={I18NextService.i18n.t("search")}
+                required
+                minLength={1}
+                onInput={e => search.onSearchTermChange(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="btn btn-light border-light-subtle"
+                aria-label={I18NextService.i18n.t("search")}
+              >
+                {search.loading ? <Spinner /> : <Icon icon="search" />}
+              </button>
+            </div>
+          </form>
+        </>
+      )}
       {myUserInfo && !selectButtonsHidden && (
         <div className="row row-cols-auto align-items-center g-1">
           <div className="col">
@@ -192,21 +291,6 @@ export function ListPostsFilterBar({
               option={"hide_memes"}
               isChecked={hidePostsWithMedia ?? false}
               onCheck={onHidePostsWithMediaChange}
-            />
-          </div>
-          {/* TODO add search things */}
-          <div className="col">
-            <FilterChipCheckbox
-              option={"post_title_only"}
-              isChecked={titleOnly}
-              onCheck={val => handleTitleOnlyChange(this, val)}
-            />
-          </div>
-          <div className="col">
-            <FilterChipCheckbox
-              option={"post_url_only"}
-              isChecked={postUrlOnly}
-              onCheck={val => handlePostUrlOnlyChange(this, val)}
             />
           </div>
         </div>

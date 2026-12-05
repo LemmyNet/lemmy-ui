@@ -137,6 +137,7 @@ export function itemLoading<IdType, Response>(
 export type RouteData = Record<string, RequestState<unknown>>;
 
 export interface Choice {
+  // This is usually an id, converted to a string
   value: string;
   label: string;
   disabled?: boolean;

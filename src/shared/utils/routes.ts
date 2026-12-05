@@ -78,11 +78,7 @@ import {
   RemoteFetchFetchConfig,
   getRemoteFetchQueryParams,
 } from "@components/remote-fetch";
-import {
-  Search,
-  SearchFetchConfig,
-  getSearchQueryParams,
-} from "@components/search";
+import { Search, SearchFetchConfig } from "@components/search";
 import { InitialFetchRequest, RouteData } from "@utils/types";
 import { GetSiteResponse, MyUserInfo } from "lemmy-js-client";
 import { Component } from "inferno";
@@ -290,9 +286,6 @@ export const routes: IRoutePropsWithFetch<
   {
     path: `/search`,
     component: Search,
-    fetchInitialData: Search.fetchInitialData,
-    getQueryParams: getSearchQueryParams,
-    mountedSameRouteNavKey: "search",
   } as SearchFetchConfig,
   {
     path: `/password_change/:token`,
