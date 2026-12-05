@@ -48,9 +48,10 @@ export function FilterChipDropdown<T extends string>({
       <div className="btn-group d-block">
         <button
           ref={buttonRef}
-          className={classNames("dropdown-toggle", className, {
-            "btn btn-sm btn-light border-light-subtle": className === undefined,
-          })}
+          className={classNames(
+            "dropdown-toggle btn btn-sm btn-light border-light-subtle",
+            className,
+          )}
           type="button"
           aria-expanded={false}
           data-bs-toggle="dropdown"

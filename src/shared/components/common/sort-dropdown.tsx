@@ -35,16 +35,15 @@ export function PostSortDropdown({
   className,
 }: SortDropdownProps<PostSortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={postSortOptions}
-        currentOption={postSortOptions.find(t => t.value === currentOption)}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={postSortOptions}
+      currentOption={postSortOptions.find(t => t.value === currentOption)}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
@@ -62,16 +61,15 @@ export function CommentSortDropdown({
   className,
 }: SortDropdownProps<CommentSortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={commentSortOptions}
-        currentOption={commentSortOptions.find(t => t.value === currentOption)}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={commentSortOptions}
+      currentOption={commentSortOptions.find(t => t.value === currentOption)}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
@@ -97,18 +95,17 @@ export function CommunitiesSortDropdown({
   className,
 }: SortDropdownProps<CommunitySortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={communitiesSortOptions}
-        currentOption={communitiesSortOptions.find(
-          t => t.value === currentOption,
-        )}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={communitiesSortOptions}
+      currentOption={communitiesSortOptions.find(
+        t => t.value === currentOption,
+      )}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
@@ -128,30 +125,29 @@ export function MultiCommunitiesSortDropdown({
   className,
 }: SortDropdownProps<MultiCommunitySortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={multiCommunitiesSortOptions}
-        currentOption={multiCommunitiesSortOptions.find(
-          t => t.value === currentOption,
-        )}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={multiCommunitiesSortOptions}
+      currentOption={multiCommunitiesSortOptions.find(
+        t => t.value === currentOption,
+      )}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
 function SortingHelp() {
   return (
     <a
-      className="sort-select-icon text-muted ms-2"
+      className="dropdown-item text-xs d-flex align-items-center justify-content-between gap-2"
       href={sortingHelpUrl}
       rel={relTags}
-      title={I18NextService.i18n.t("sorting_help")}
     >
-      <Icon icon="help-circle" classes="icon-inline" />
+      <span>{I18NextService.i18n.t("sorting_help")}</span>
+      <Icon icon="help-circle" classes="icon-inline flex-shrink-0" />
     </a>
   );
 }
