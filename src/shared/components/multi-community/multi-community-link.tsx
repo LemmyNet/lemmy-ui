@@ -80,7 +80,7 @@ export function MultiCommunitySettingsLink({
   multi,
 }: MultiCommunitySettingLinkProps) {
   const classes = classNames(
-    "btn btn-light border-light-subtle d-block mb-2 w-100",
+    "btn btn-sm btn-light border-light-subtle d-block mb-2 w-100",
   );
 
   const link = `${multiCommunityLink(multi).link}/settings`;

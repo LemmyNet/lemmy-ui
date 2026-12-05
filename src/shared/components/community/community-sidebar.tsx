@@ -146,7 +146,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                     </>
                   )}
                   <Link
-                    className="btn btn-light border-light-subtle d-block w-100"
+                    className="btn btn-sm btn-light border-light-subtle d-block w-100"
                     to={`/modlog?communityId=${community.id}`}
                   >
                     {I18NextService.i18n.t("modlog")}
@@ -157,7 +157,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                   {amAdmin(myUserInfo) && (
                     <>
                       <button
-                        className="btn btn-light border-light-subtle d-block w-100"
+                        className="btn btn-sm btn-light border-light-subtle d-block w-100"
                         onClick={() => handleShowRemoveDialog(this)}
                       >
                         {I18NextService.i18n.t(
@@ -175,7 +175,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                         loading={false}
                       />
                       <button
-                        className="btn btn-light border-light-subtle d-block w-100"
+                        className="btn btn-sm btn-light border-light-subtle d-block w-100"
                         onClick={() => handleShowPurgeDialog(this)}
                         aria-label={I18NextService.i18n.t("purge_community")}
                       >
@@ -195,36 +195,34 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                     {this.props.myUserInfo && this.blockCommunity()}
                     {canViewCommunity_ && (
                       <>
-                        <div className="d-block">
-                          <CommunityNotificationsDropdown
-                            currentOption={this.state.notifications}
-                            onSelect={val =>
-                              handleNotificationChange(this, val)
-                            }
-                            className="btn btn-light border-light-subtle d-block w-100 text-wrap"
-                          />
-                        </div>
+                        <CommunityNotificationsDropdown
+                          currentOption={this.state.notifications}
+                          onSelect={val => handleNotificationChange(this, val)}
+                          className="d-block w-100"
+                        />
                         <form
                           className="d-flex"
                           onSubmit={e => handleSearchSubmit(this, e)}
                         >
-                          <input
-                            name="q"
-                            type="search"
-                            className="form-control flex-initial"
-                            placeholder={`${I18NextService.i18n.t("search")}...`}
-                            aria-label={I18NextService.i18n.t("search")}
-                            onInput={e => handleSearchChange(this, e)}
-                            required
-                            minLength={displayNameMinLength}
-                          />
-                          <button
-                            type="submit"
-                            className="btn btn-outline-secondary ms-1"
-                            aria-label={I18NextService.i18n.t("search")}
-                          >
-                            <Icon icon="search" />
-                          </button>
+                          <div className="position-relative">
+                            <input
+                              name="q"
+                              type="search"
+                              className="form-control form-control-sm pe-5"
+                              placeholder={`${I18NextService.i18n.t("search")}...`}
+                              aria-label={I18NextService.i18n.t("search")}
+                              onInput={e => handleSearchChange(this, e)}
+                              required
+                              minLength={displayNameMinLength}
+                            />
+                            <button
+                              type="submit"
+                              className="btn btn-sm text-secondary position-absolute top-50 end-0 translate-middle-y me-1 border-0 d-flex align-items-center"
+                              aria-label={I18NextService.i18n.t("search")}
+                            >
+                              <Icon icon="search" />
+                            </button>
+                          </div>
                         </form>
                       </>
                     )}
@@ -243,7 +241,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                     </div>
                   )}
                   <button
-                    className="btn btn-light border-light-subtle d-block w-100"
+                    className="btn btn-sm btn-light border-light-subtle d-block w-100"
                     onClick={() => handleShowReportModal(this)}
                   >
                     {I18NextService.i18n.t("report_community")}
@@ -377,7 +375,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
     return (
       !subscribed && (
         <button
-          className="btn btn-danger d-block w-100"
+          className="btn btn-sm btn-danger d-block w-100"
           onClick={() => handleBlock(this)}
         >
           {I18NextService.i18n.t(

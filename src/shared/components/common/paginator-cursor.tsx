@@ -58,7 +58,7 @@ export class PaginatorCursor extends Component<PaginatorCursorProps, never> {
       <div className="paginator my-2">
         <button
           type="button"
-          className="btn btn-light border-light-subtle"
+          className="btn btn-sm btn-light border-light-subtle"
           disabled={isLoading || !this.prevPage}
           onClick={() => handlePrev(this)}
         >
@@ -66,7 +66,7 @@ export class PaginatorCursor extends Component<PaginatorCursorProps, never> {
         </button>
         <button
           type="button"
-          className="btn btn-light border-light-subtle ms-2"
+          className="btn btn-sm btn-light border-light-subtle ms-2"
           disabled={isLoading || !this.nextPage}
           onClick={() => handleNext(this)}
         >
@@ -75,7 +75,7 @@ export class PaginatorCursor extends Component<PaginatorCursorProps, never> {
         {showBackToFirstPage && (
           <button
             type="button"
-            className="btn btn-light border-light-subtle ms-2"
+            className="btn btn-sm btn-light border-light-subtle ms-2"
             onClick={() => handleFirstPage(this)}
           >
             {I18NextService.i18n.t("back_to_first_page")}
