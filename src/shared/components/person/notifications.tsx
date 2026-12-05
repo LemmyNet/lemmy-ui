@@ -205,7 +205,7 @@ export class Notifications extends Component<
   }
 
   render() {
-    const feedToken = this.isoData.siteRes?.my_feed_token;
+    const feedToken = this.isoData.myUserInfo?.my_feed_token;
     const notifsRss = feedToken ? notificationsRSSUrl(feedToken) : undefined;
 
     htmlTags({
