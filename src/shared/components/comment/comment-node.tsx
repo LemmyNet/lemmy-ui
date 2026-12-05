@@ -612,6 +612,11 @@ function handleCommentCollapse(
   event: InfernoMouseEvent<unknown>,
 ) {
   event.stopPropagation();
+  // Don't collapse when the user is opening a link in the header
+  // (e.g. ctrl/cmd-clicking a username to open the profile in a new tab).
+  if (event.ctrlKey || event.metaKey || event.shiftKey) {
+    return;
+  }
   i.setState({ collapsed: !i.state.collapsed });
 }
 
