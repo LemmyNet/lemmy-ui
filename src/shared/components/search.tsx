@@ -64,7 +64,6 @@ import { RouteComponentProps, RouterContext } from "inferno-router";
 import { IRoutePropsWithFetch } from "@utils/routes";
 import { isBrowser } from "@utils/browser";
 import { UserBadges } from "./common/user-badges";
-import { CommunityBadges, MultiCommunityBadges } from "./common/badges";
 import { CommunityLink } from "./community/community-link";
 import { MultiCommunityLink } from "./multi-community/multi-community-link";
 import { Action } from "history";
@@ -180,11 +179,6 @@ const communityListing = (
               myUserInfo={myUserInfo}
               muted={false}
             />
-            <CommunityBadges
-              className="ms-2 d-inline-flex"
-              community={c.community}
-              lessBadges
-            />
           </div>
         ))}
         <Separator classes="m-2" />
@@ -207,11 +201,6 @@ const multiCommunityListing = (
             <MultiCommunityLink
               multiCommunity={m.multi}
               myUserInfo={myUserInfo}
-            />
-            <MultiCommunityBadges
-              className="ms-2 d-inline-flex"
-              multiCommunity={m.multi}
-              lessBadges
             />
           </div>
         ))}
