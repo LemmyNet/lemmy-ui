@@ -142,9 +142,9 @@ export class MultiCommunities extends Component<RouteProps, State> {
   }
 
   renderListingsTable(): InfernoNode | void {
-    const nameCols = "col-6 col-md-6 col-lg-9";
+    const nameCols = "col-6 col-md-3 col-lg-6";
     // 3 of these: subscribers, communities, subscribe
-    const countCols = "col-6 col-md-2 col-lg-1";
+    const countCols = "col-6 col-md-3 col-lg-2";
 
     switch (this.state.listMultiCommunitiesRes.state) {
       case "loading":
