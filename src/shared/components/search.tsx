@@ -45,6 +45,11 @@ import { PostListings } from "./post/post-listings";
 type ResAndFilterData = PostResData;
 type PostResData = {
   type_: "posts";
+  searchTerm?: string;
+  selectedCommunityId?: number;
+  selectedCreatorId?: number;
+  communitySearchOptions: Choice[];
+  creatorSearchOptions: Choice[];
   postsRes: RequestState<PagedResponse<PostView>>;
   listingMode: PostListingMode;
   listingType: ListingType;
@@ -60,18 +65,8 @@ type PostResData = {
 };
 
 type SearchState = {
-  searchTerm?: string;
   type_: SearchTypeNoAll;
   data: ResAndFilterData;
-  // TODO figure out how to handle top-level community / creator fetching
-  selectedCommunityId?: number;
-  selectedCreatorId?: number;
-  cursor?: PaginationCursor;
-  communitySearchOptions: Choice[];
-  creatorSearchOptions: Choice[];
-  // TODO loading here is messed up
-  searchCommunitiesLoading: boolean;
-  searchCreatorLoading: boolean;
 };
 
 // const Filter = ({
@@ -284,12 +279,10 @@ export class Search extends Component<SearchRouteProps, SearchState> {
       selectButtonsHidden: true,
       titleOnly: false,
       postUrlOnly: false,
+      communitySearchOptions: [],
+      creatorSearchOptions: [],
     },
     type_: "posts",
-    creatorSearchOptions: [],
-    communitySearchOptions: [],
-    searchCreatorLoading: false,
-    searchCommunitiesLoading: false,
   };
 
   // async componentWillMount() {
@@ -475,15 +468,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
   // }
 
   get selects() {
-    const {
-      data,
-      type_,
-      searchTerm,
-      communitySearchOptions,
-      selectedCommunityId,
-      creatorSearchOptions,
-      selectedCreatorId,
-    } = this.state;
+    const { data, type_ } = this.state;
     const { myUserInfo, siteRes } = this.isoData;
 
     return (
@@ -513,13 +498,13 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               hidePostsWithMedia={data.hidePostsWithMedia}
               selectButtonsHidden={data.selectButtonsHidden}
               search={{
-                searchTerm,
+                searchTerm: data.searchTerm,
                 titleOnly: data.titleOnly,
                 urlOnly: data.postUrlOnly,
-                communitySearchOptions,
-                selectedCommunityId,
-                creatorSearchOptions,
-                selectedCreatorId,
+                communitySearchOptions: data.communitySearchOptions,
+                selectedCommunityId: data.selectedCommunityId,
+                creatorSearchOptions: data.creatorSearchOptions,
+                selectedCreatorId: data.selectedCreatorId,
                 loading: data.postsRes.state === "loading",
                 onSearchTermChange: searchTerm =>
                   handleSearchTermChange(this, searchTerm),
@@ -647,7 +632,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
   // }
 
   get posts() {
-    const { data, searchTerm } = this.state;
+    const { data } = this.state;
     const { siteRes, myUserInfo, showAdultConsentModal } = this.isoData;
     const posts =
       data.type_ === "posts" && data.postsRes.state === "success"
@@ -659,7 +644,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
         posts={posts}
         showCrossPosts="show_separately"
         showCommunity
-        showNoPosts={!!searchTerm && data.postsRes.state === "success"}
+        showNoPosts={!!data.searchTerm && data.postsRes.state === "success"}
         showSubscribe={false}
         enableNsfw={enableNsfw(siteRes)}
         showAdultConsentModal={showAdultConsentModal}
@@ -673,7 +658,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
         showMarkRead="hide"
         voteLoading={undefined}
         mutePersonName={false}
-        muteCommunityName
+        muteCommunityName={false}
         hideAvatar={false}
         // All of these are unused, since its view only
         onPostEdit={() => {}}
@@ -767,8 +752,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
 
   searchToken?: symbol;
   async search() {
-    const { data, searchTerm, selectedCommunityId, selectedCreatorId } =
-      this.state;
+    const { data } = this.state;
     const token = (this.searchToken = Symbol());
     // Loading
     this.setState(s => {
@@ -786,9 +770,9 @@ export class Search extends Component<SearchRouteProps, SearchState> {
         // TODO add tags, creatorId, communityId
         res = await HttpService.client.getPosts({
           // TODO add other terms
-          search_term: searchTerm,
-          community_id: selectedCommunityId,
-          creator_id: selectedCreatorId,
+          search_term: data.searchTerm,
+          community_id: data.selectedCommunityId,
+          creator_id: data.selectedCreatorId,
           type_: data.listingType,
           sort: data.sort,
           time_range_seconds: intervalToSeconds(data.time),
@@ -811,38 +795,33 @@ export class Search extends Component<SearchRouteProps, SearchState> {
 }
 
 const handleCreatorSearch = debounce(async (i: Search, text: string) => {
-  if (text.length > 0) {
-    const { creatorSearchOptions, selectedCreatorId } = i.state;
-
-    i.setState({ searchCreatorLoading: true });
+  const data = i.state.data;
+  if (text.length > 0 && data.type_ === "posts") {
+    const { creatorSearchOptions, selectedCreatorId } = data;
 
     const newOptions = creatorSearchOptions
       .filter(choice => getIdFromString(choice.value) === selectedCreatorId)
       .concat((await searchUsers(text)).map(personToChoice));
 
-    i.setState({
-      searchCreatorLoading: false,
-      creatorSearchOptions: newOptions,
+    i.setState(s => {
+      s.data.creatorSearchOptions = newOptions;
+      return s;
     });
   }
 });
 
-// TODO these should probably be made to return the options and loading, instead of setting the top level state
 const handleCommunitySearch = debounce(async (i: Search, text: string) => {
-  if (text.length > 0) {
-    const { communitySearchOptions, selectedCommunityId } = i.state;
-
-    i.setState({
-      searchCommunitiesLoading: true,
-    });
+  const data = i.state.data;
+  if (text.length > 0 && data.type_ === "posts") {
+    const { communitySearchOptions, selectedCommunityId } = data;
 
     const newOptions = communitySearchOptions
       .filter(choice => getIdFromString(choice.value) === selectedCommunityId)
       .concat((await searchCommunities(text)).map(communityToChoice));
 
-    i.setState({
-      searchCommunitiesLoading: false,
-      communitySearchOptions: newOptions,
+    i.setState(s => {
+      s.data.communitySearchOptions = newOptions;
+      return s;
     });
   }
 });
@@ -953,13 +932,22 @@ function handleTypeChange(i: Search, type_: SearchTypeNoAll) {
 }
 
 function handleSearchTermChange(i: Search, searchTerm: string) {
-  i.setState({ searchTerm });
+  i.setState(s => {
+    s.data.searchTerm = searchTerm;
+    return s;
+  });
 }
 
 function handleCommunitySelectChange(i: Search, choice: Choice) {
-  i.setState({ selectedCommunityId: getIdFromString(choice.value) });
+  i.setState(s => {
+    s.data.selectedCommunityId = getIdFromString(choice.value);
+    return s;
+  });
 }
 
 function handleCreatorSelectChange(i: Search, choice: Choice) {
-  i.setState({ selectedCreatorId: getIdFromString(choice.value) });
+  i.setState(s => {
+    s.data.selectedCreatorId = getIdFromString(choice.value);
+    return s;
+  });
 }
