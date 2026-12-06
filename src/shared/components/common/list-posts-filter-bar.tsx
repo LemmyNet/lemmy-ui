@@ -198,14 +198,14 @@ export function ListPostsFilterBar({
         <>
           <div className="col">
             <FilterChipCheckbox
-              option={"post_title_only"}
+              option={"title_only"}
               isChecked={search.titleOnly}
               onCheck={search.onTitleOnlyChange}
             />
           </div>
           <div className="col">
             <FilterChipCheckbox
-              option={"post_url_only"}
+              option={"url_only"}
               isChecked={search.urlOnly}
               onCheck={search.onUrlOnlyChange}
             />

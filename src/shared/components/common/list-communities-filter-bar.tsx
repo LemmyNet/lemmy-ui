@@ -79,7 +79,7 @@ export function ListCommunitiesFilterBar({
         <>
           <div className="col">
             <FilterChipCheckbox
-              option={"community_title_only"}
+              option={"title_only"}
               isChecked={search.titleOnly}
               onCheck={search.onTitleOnlyChange}
             />

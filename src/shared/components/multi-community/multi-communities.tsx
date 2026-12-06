@@ -44,6 +44,12 @@ import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { MultiCommunityLink } from "./multi-community-link";
 import { CreateMultiCommunityButton } from "@components/common/content-actions/create-item-buttons";
 import { ListMultiCommunitiesFilterBar } from "@components/common/list-multi-communities-filter-bar";
+import {
+  Interval,
+  intervalFromQuery,
+  intervalToQuery,
+  intervalToSeconds,
+} from "@components/common/time-interval-filter";
 
 type MultiCommunitiesData = RouteDataResponse<{
   listMultiCommunitiesRes: PagedResponse<MultiCommunityView>;
@@ -58,6 +64,7 @@ interface State {
 interface Props {
   listingType: MultiCommunityListingType;
   sort: MultiCommunitySortType;
+  time: Interval;
   cursor?: PaginationCursor;
 }
 
@@ -76,6 +83,7 @@ export function getMultiCommunitiesQueryParams(source?: string): Props {
     {
       listingType: getListingTypeFromQuery,
       sort: getSortTypeFromQuery,
+      time: intervalFromQuery,
       cursor: (cursor?: string) => cursor,
     },
     source,
@@ -202,7 +210,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
   }
 
   render() {
-    const { listingType, sort } = this.props;
+    const { listingType, sort, time } = this.props;
     const myUserInfo = this.isoData.myUserInfo;
     const siteRes = this.isoData.siteRes;
     htmlTags({
@@ -221,11 +229,13 @@ export class MultiCommunities extends Component<RouteProps, State> {
             <ListMultiCommunitiesFilterBar
               listingType={listingType}
               sort={sort}
+              time={time}
               siteRes={siteRes}
               onSortChange={sort => handleSortChange(this, sort)}
               onListingTypeChange={listingType =>
                 handleListingTypeChange(this, listingType)
               }
+              onTimeIntervalChange={time => handleTimeChange(this, time)}
             />
             <div className="col me-auto">
               <CreateMultiCommunityButton
@@ -274,11 +284,12 @@ export class MultiCommunities extends Component<RouteProps, State> {
   }
 
   updateUrl(props: Partial<Props>) {
-    const { listingType, sort, cursor } = { ...this.props, ...props };
+    const { listingType, sort, time, cursor } = { ...this.props, ...props };
 
     const queryParams: QueryParams<Props> = {
       listingType: listingType,
       sort: sort,
+      time: intervalToQuery(time),
       cursor,
     };
 
@@ -287,7 +298,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
 
   static fetchInitialData = async ({
     headers,
-    query: { listingType, sort, cursor },
+    query: { listingType, sort, time, cursor },
   }: InitialFetchRequest<PathProps, Props>): Promise<MultiCommunitiesData> => {
     const client = wrapClient(
       new LemmyHttp(getHttpBaseInternal(), { headers }),
@@ -296,6 +307,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
     const form: ListMultiCommunities = {
       type_: listingType,
       sort,
+      time_range_seconds: intervalToSeconds(time),
       limit: multiCommunityLimit,
       page_cursor: cursor,
     };
@@ -306,13 +318,14 @@ export class MultiCommunities extends Component<RouteProps, State> {
   };
 
   fetchToken?: symbol;
-  async refetch({ listingType, sort, cursor }: Props) {
+  async refetch({ listingType, sort, time, cursor }: Props) {
     const token = (this.fetchToken = Symbol());
     this.setState({ listMultiCommunitiesRes: LOADING_REQUEST });
     const listMultiCommunitiesRes =
       await HttpService.client.listMultiCommunities({
         type_: listingType,
         sort: sort,
+        time_range_seconds: intervalToSeconds(time),
         limit: multiCommunityLimit,
         page_cursor: cursor,
       });
@@ -343,6 +356,10 @@ function handlePageChange(i: MultiCommunities, cursor?: PaginationCursor) {
 
 function handleSortChange(i: MultiCommunities, val: MultiCommunitySortType) {
   i.updateUrl({ sort: val, cursor: undefined });
+}
+
+function handleTimeChange(i: MultiCommunities, val: Interval) {
+  i.updateUrl({ time: val, cursor: undefined });
 }
 
 function handleListingTypeChange(

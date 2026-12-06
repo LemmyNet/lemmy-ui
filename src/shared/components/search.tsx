@@ -26,6 +26,12 @@ import {
   CommentSortType,
   CommunityView,
   CommunitySortType,
+  MultiCommunitySortType,
+  MultiCommunityView,
+  MultiCommunityListingType,
+  PersonView,
+  PersonListingType,
+  PersonSortType,
 } from "lemmy-js-client";
 import { I18NextService } from "../services";
 import {
@@ -52,13 +58,23 @@ import { ListCommentsFilterBar } from "./common/list-comments-filter-bar";
 import { ListCommunitiesFilterBar } from "./common/list-communities-filter-bar";
 import { CommunityLink } from "./community/community-link";
 import { CommunityBadges } from "./common/badges";
+import { ListMultiCommunitiesFilterBar } from "./common/list-multi-communities-filter-bar";
+import { MultiCommunityLink } from "./multi-community/multi-community-link";
+import { ListPersonsFilterBar } from "./common/list-persons-filter-bar";
+import { PersonListing } from "./person/person-listing";
+import { UserBadges } from "./common/user-badges";
 
-type ResAndFilterData = PostResData | CommentResData | CommunityResData;
+type ResAndFilterData =
+  | PostResData
+  | CommentResData
+  | CommunityResData
+  | MultiCommunityResData
+  | PersonResData;
 
 // TODO test paging for all these
 type PostResData = {
   type_: "posts";
-  postsRes: RequestState<PagedResponse<PostView>>;
+  res: RequestState<PagedResponse<PostView>>;
   searchTerm?: string;
   selectedCommunityId?: number;
   selectedCreatorId?: number;
@@ -79,7 +95,7 @@ type PostResData = {
 
 const defaultPostData: PostResData = {
   type_: "posts",
-  postsRes: {
+  res: {
     state: "empty",
   },
   listingMode: "list",
@@ -98,7 +114,7 @@ const defaultPostData: PostResData = {
 
 type CommentResData = {
   type_: "comments";
-  commentsRes: RequestState<PagedResponse<CommentView>>;
+  res: RequestState<PagedResponse<CommentView>>;
   searchTerm?: string;
   selectedCommunityId?: number;
   selectedCreatorId?: number;
@@ -112,7 +128,7 @@ type CommentResData = {
 
 const defaultCommentData: CommentResData = {
   type_: "comments",
-  commentsRes: {
+  res: {
     state: "empty",
   },
   listingType: "all",
@@ -124,7 +140,7 @@ const defaultCommentData: CommentResData = {
 
 type CommunityResData = {
   type_: "communities";
-  communitiesRes: RequestState<PagedResponse<CommunityView>>;
+  res: RequestState<PagedResponse<CommunityView>>;
   searchTerm?: string;
   listingType: ListingType;
   sort: CommunitySortType;
@@ -136,12 +152,58 @@ type CommunityResData = {
 
 const defaultCommunityData: CommunityResData = {
   type_: "communities",
-  communitiesRes: {
+  res: {
     state: "empty",
   },
   listingType: "all",
   sort: "new",
   time: ALL_TIME_INTERVAL,
+  titleOnly: false,
+};
+
+type MultiCommunityResData = {
+  type_: "multi_communities";
+  // TODO maybe change all these to res
+  res: RequestState<PagedResponse<MultiCommunityView>>;
+  searchTerm?: string;
+  listingType: MultiCommunityListingType;
+  sort: MultiCommunitySortType;
+  time: Interval;
+  titleOnly: boolean;
+  selectedCreatorId?: number;
+  creatorSearchOptions: Choice[];
+  cursor?: PaginationCursor;
+};
+
+const defaultMultiCommunityData: MultiCommunityResData = {
+  type_: "multi_communities",
+  res: {
+    state: "empty",
+  },
+  listingType: "all",
+  sort: "new",
+  time: ALL_TIME_INTERVAL,
+  titleOnly: false,
+  creatorSearchOptions: [],
+};
+
+type PersonResData = {
+  type_: "users";
+  res: RequestState<PagedResponse<PersonView>>;
+  searchTerm?: string;
+  listingType: PersonListingType;
+  sort: PersonSortType;
+  titleOnly: boolean;
+  cursor?: PaginationCursor;
+};
+
+const defaultPersonData: PersonResData = {
+  type_: "users",
+  res: {
+    state: "empty",
+  },
+  listingType: "all",
+  sort: "new",
   titleOnly: false,
 };
 
@@ -448,7 +510,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                 selectedCommunityId: data.selectedCommunityId,
                 creatorSearchOptions: data.creatorSearchOptions,
                 selectedCreatorId: data.selectedCreatorId,
-                loading: data.postsRes.state === "loading",
+                loading: data.res.state === "loading",
                 onSearchTermChange: searchTerm =>
                   handleSearchTermChange(this, searchTerm),
                 onTitleOnlyChange: titleOnly =>
@@ -504,7 +566,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                 selectedCommunityId: data.selectedCommunityId,
                 creatorSearchOptions: data.creatorSearchOptions,
                 selectedCreatorId: data.selectedCreatorId,
-                loading: data.commentsRes.state === "loading",
+                loading: data.res.state === "loading",
                 onSearchTermChange: searchTerm =>
                   handleSearchTermChange(this, searchTerm),
                 onCommunitySearch: val => handleCommunitySearch(this, val),
@@ -534,7 +596,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               search={{
                 searchTerm: data.searchTerm,
                 titleOnly: data.titleOnly,
-                loading: data.communitiesRes.state === "loading",
+                loading: data.res.state === "loading",
                 onSearchTermChange: searchTerm =>
                   handleSearchTermChange(this, searchTerm),
                 onTitleOnlyChange: titleOnly =>
@@ -550,6 +612,60 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               }
             />
           )}
+          {type_ === "multi_communities" &&
+            data.type_ === "multi_communities" && (
+              <ListMultiCommunitiesFilterBar
+                listingType={data.listingType}
+                sort={data.sort}
+                time={data.time}
+                siteRes={siteRes}
+                search={{
+                  searchTerm: data.searchTerm,
+                  titleOnly: data.titleOnly,
+                  creatorSearchOptions: data.creatorSearchOptions,
+                  selectedCreatorId: data.selectedCreatorId,
+                  loading: data.res.state === "loading",
+                  onSearchTermChange: searchTerm =>
+                    handleSearchTermChange(this, searchTerm),
+                  onTitleOnlyChange: titleOnly =>
+                    handlePostTitleOnlyChange(this, titleOnly),
+                  onCreatorSearch: val => handleCreatorSearch(this, val),
+                  onCreatorSelect: choice =>
+                    handleCreatorSelectChange(this, choice),
+                  onSearch: () => this.search(),
+                }}
+                onSortChange={sort =>
+                  handleMultiCommunitySortChange(this, sort)
+                }
+                onTimeIntervalChange={time =>
+                  handleTimeIntervalChange(this, time)
+                }
+                onListingTypeChange={listingType =>
+                  handleListingTypeChange(this, listingType)
+                }
+              />
+            )}
+          {type_ === "users" && data.type_ === "users" && (
+            <ListPersonsFilterBar
+              listingType={data.listingType}
+              sort={data.sort}
+              siteRes={siteRes}
+              search={{
+                searchTerm: data.searchTerm,
+                titleOnly: data.titleOnly,
+                loading: data.res.state === "loading",
+                onSearchTermChange: searchTerm =>
+                  handleSearchTermChange(this, searchTerm),
+                onTitleOnlyChange: titleOnly =>
+                  handlePostTitleOnlyChange(this, titleOnly),
+                onSearch: () => this.search(),
+              }}
+              onSortChange={sort => handlePersonSortChange(this, sort)}
+              onListingTypeChange={listingType =>
+                handleListingTypeChange(this, listingType)
+              }
+            />
+          )}
         </div>
       </>
     );
@@ -560,15 +676,14 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     const { siteRes, myUserInfo, showAdultConsentModal } = this.isoData;
 
     if (data.type_ === "posts") {
-      const posts =
-        data.postsRes.state === "success" ? data.postsRes.data.items : [];
+      const posts = data.res.state === "success" ? data.res.data.items : [];
 
       return (
         <PostListings
           posts={posts}
           showCrossPosts="show_separately"
           showCommunity
-          showNoPosts={!!data.searchTerm && data.postsRes.state === "success"}
+          showNoPosts={!!data.searchTerm && data.res.state === "success"}
           showSubscribe={false}
           enableNsfw={enableNsfw(siteRes)}
           showAdultConsentModal={showAdultConsentModal}
@@ -611,8 +726,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
         />
       );
     } else if (data.type_ === "comments") {
-      const comments =
-        data.commentsRes.state === "success" ? data.commentsRes.data.items : [];
+      const comments = data.res.state === "success" ? data.res.data.items : [];
       return (
         <CommentNodes
           nodes={commentsToFlatNodes(comments)}
@@ -661,9 +775,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
       );
     } else if (data.type_ === "communities") {
       const communities =
-        data.communitiesRes.state === "success"
-          ? data.communitiesRes.data.items
-          : [];
+        data.res.state === "success" ? data.res.data.items : [];
       // TODO replace this with the newer communities and multi-communities when those are done
       return communities.map(c => (
         <div>
@@ -679,58 +791,45 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           />
         </div>
       ));
+    } else if (data.type_ === "multi_communities") {
+      const multis = data.res.state === "success" ? data.res.data.items : [];
+      // TODO replace this with the newer communities and multi-communities when those are done
+      return multis.map(m => (
+        <div>
+          <MultiCommunityLink
+            multiCommunity={m.multi}
+            myUserInfo={myUserInfo}
+          />
+        </div>
+      ));
+    } else if (data.type_ === "users") {
+      const users = data.res.state === "success" ? data.res.data.items : [];
+      // TODO replace this with the newer communities and multi-communities when those are done
+      return users.map(u => (
+        <div>
+          <div>
+            <PersonListing
+              person={u.person}
+              banned={u.banned}
+              showApubName
+              myUserInfo={myUserInfo}
+              muted={false}
+            />
+            <UserBadges
+              classNames="ms-1"
+              isBanned={u.banned}
+              myUserInfo={myUserInfo}
+              personActions={u.person_actions}
+              creator={u.person}
+              showCounts
+            />
+          </div>
+        </div>
+      ));
     } else {
       return;
     }
   }
-
-  // get multiCommunities() {
-  //   const { searchRes: searchResponse } = this.state;
-  //   const multiCommunities =
-  //     searchResponse.state === "success"
-  //       ? searchResponse.data.multi_communities
-  //       : [];
-
-  //   return (
-  //     <>
-  //       <div className="col-12">
-  //         {multiCommunityListing(multiCommunities, this.isoData.myUserInfo)}
-  //       </div>
-  //     </>
-  //   );
-  // }
-
-  // get users() {
-  //   const { searchRes: searchResponse } = this.state;
-  //   const users =
-  //     searchResponse.state === "success" ? searchResponse.data.persons : [];
-
-  //   return (
-  //     <>
-  //       <div className="col-12">
-  //         {personListing(users, this.isoData.myUserInfo)}
-  //       </div>
-  //     </>
-  //   );
-  // }
-
-  // get resultsCount(): number {
-  //   const { searchRes: r } = this.state;
-
-  //   if (r.state === "success") {
-  //     const resolveCount = r.data.resolve !== undefined ? 1 : 0;
-  //     return (
-  //       r.data.posts.length +
-  //       r.data.comments.length +
-  //       r.data.communities.length +
-  //       r.data.persons.length +
-  //       r.data.multi_communities.length +
-  //       resolveCount
-  //     );
-  //   } else {
-  //     return 0;
-  //   }
-  // }
 
   searchToken?: symbol;
   async search() {
@@ -738,13 +837,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     const token = (this.searchToken = Symbol());
     // Loading
     this.setState(s => {
-      if (s.data.type_ === "posts") {
-        s.data.postsRes = LOADING_REQUEST;
-      } else if (s.data.type_ === "comments") {
-        s.data.commentsRes = LOADING_REQUEST;
-      } else if (s.data.type_ === "communities") {
-        s.data.communitiesRes = LOADING_REQUEST;
-      }
+      s.data.res = LOADING_REQUEST;
       return s;
     });
 
@@ -768,9 +861,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           page_cursor: data.cursor,
         });
         this.setState(s => {
-          if (s.data.type_ === "posts") {
-            s.data.postsRes = res;
-          }
+          s.data.res = res;
           return s;
         });
       } else if (data.type_ === "comments") {
@@ -784,9 +875,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           page_cursor: data.cursor,
         });
         this.setState(s => {
-          if (s.data.type_ === "comments") {
-            s.data.commentsRes = res;
-          }
+          s.data.res = res;
           return s;
         });
       } else if (data.type_ === "communities") {
@@ -799,9 +888,33 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           page_cursor: data.cursor,
         });
         this.setState(s => {
-          if (s.data.type_ === "communities") {
-            s.data.communitiesRes = res;
-          }
+          s.data.res = res;
+          return s;
+        });
+      } else if (data.type_ === "multi_communities") {
+        const res = await HttpService.client.listMultiCommunities({
+          search_term: data.searchTerm,
+          type_: data.listingType,
+          sort: data.sort,
+          time_range_seconds: intervalToSeconds(data.time),
+          creator_id: data.selectedCreatorId,
+          search_title_only: data.titleOnly,
+          page_cursor: data.cursor,
+        });
+        this.setState(s => {
+          s.data.res = res;
+          return s;
+        });
+      } else if (data.type_ === "users") {
+        const res = await HttpService.client.listPersons({
+          search_term: data.searchTerm,
+          type_: data.listingType,
+          sort: data.sort,
+          search_title_only: data.titleOnly,
+          page_cursor: data.cursor,
+        });
+        this.setState(s => {
+          s.data.res = res;
           return s;
         });
       }
@@ -818,7 +931,10 @@ function isPostOrCommentType(
 const handleCreatorSearch = debounce(async (i: Search, text: string) => {
   const data = i.state.data;
 
-  if (text.length > 0 && isPostOrCommentType(data)) {
+  if (
+    text.length > 0 &&
+    (isPostOrCommentType(data) || data.type_ === "multi_communities")
+  ) {
     const { creatorSearchOptions, selectedCreatorId } = data;
 
     const newOptions = creatorSearchOptions
@@ -826,7 +942,7 @@ const handleCreatorSearch = debounce(async (i: Search, text: string) => {
       .concat((await searchUsers(text)).map(personToChoice));
 
     i.setState(s => {
-      if (isPostOrCommentType(s.data)) {
+      if (isPostOrCommentType(s.data) || s.data.type_ === "multi_communities") {
         s.data.creatorSearchOptions = newOptions;
       }
       return s;
@@ -882,9 +998,7 @@ function handleListingTypeChange(i: Search, val: ListingType) {
 
 function handlePostSortChange(i: Search, val: PostSortType) {
   i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.sort = val;
-    }
+    s.data.sort = val;
     return s;
   });
 }
@@ -903,9 +1017,28 @@ function handleCommunitySortChange(i: Search, val: CommunitySortType) {
   });
 }
 
+function handleMultiCommunitySortChange(
+  i: Search,
+  val: MultiCommunitySortType,
+) {
+  i.setState(s => {
+    s.data.sort = val;
+    return s;
+  });
+}
+
+function handlePersonSortChange(i: Search, val: PersonSortType) {
+  i.setState(s => {
+    s.data.sort = val;
+    return s;
+  });
+}
+
 function handleTimeIntervalChange(i: Search, val: Interval) {
   i.setState(s => {
-    s.data.time = val;
+    if (s.data.type_ !== "users") {
+      s.data.time = val;
+    }
     return s;
   });
 }
@@ -997,6 +1130,10 @@ function handleSearchTypeChange(i: Search, type_: SearchTypeNoAll) {
     data = defaultCommentData;
   } else if (type_ === "communities") {
     data = defaultCommunityData;
+  } else if (type_ === "multi_communities") {
+    data = defaultMultiCommunityData;
+  } else if (type_ === "users") {
+    data = defaultPersonData;
   }
   i.setState({ type_, data });
 }
