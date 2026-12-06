@@ -258,7 +258,7 @@ export function ListPostsFilterBar({
               />
               <button
                 type="submit"
-                className="btn btn-light border-light-subtle"
+                className="btn btn-light btn-outline-secondary"
                 aria-label={I18NextService.i18n.t("search")}
               >
                 {search.loading ? <Spinner /> : <Icon icon="search" />}

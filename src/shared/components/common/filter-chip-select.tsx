@@ -6,6 +6,7 @@ import { Choice } from "@utils/types";
 import { I18NextService } from "@services/I18NextService";
 import { createRef, RefObject } from "inferno";
 
+// TODO need to allow a deselect / none option
 type Props = {
   allOptions: Choice[];
   selectedOptions: string[];
