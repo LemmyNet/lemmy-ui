@@ -45,6 +45,12 @@ import { PaginatorCursor } from "@components/common/paginator-cursor";
 import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { CreateCommunityButton } from "@components/common/content-actions/create-item-buttons";
 import { ListCommunitiesFilterBar } from "@components/common/list-communities-filter-bar";
+import {
+  Interval,
+  intervalFromQuery,
+  intervalToQuery,
+  intervalToSeconds,
+} from "@components/common/time-interval-filter";
 
 type CommunitiesData = RouteDataResponse<{
   listCommunitiesResponse: PagedResponse<CommunityView>;
@@ -59,6 +65,7 @@ interface CommunitiesState {
 interface CommunitiesProps {
   listingType: ListingType;
   sort: CommunitySortType;
+  time: Interval;
   cursor?: PaginationCursor;
 }
 
@@ -75,6 +82,7 @@ export function getCommunitiesQueryParams(source?: string): CommunitiesProps {
     {
       listingType: getListingTypeFromQuery,
       sort: getSortTypeFromQuery,
+      time: intervalFromQuery,
       cursor: (cursor?: string) => cursor,
     },
     source,
@@ -224,7 +232,7 @@ export class Communities extends Component<
   }
 
   render() {
-    const { listingType, sort, head } = this.props;
+    const { listingType, sort, time, head } = this.props;
     const myUserInfo = this.isoData.myUserInfo;
     const siteRes = this.isoData.siteRes;
     const localSite = siteRes.site_view.local_site;
@@ -245,9 +253,11 @@ export class Communities extends Component<
             <ListCommunitiesFilterBar
               listingType={listingType}
               sort={sort}
+              time={time}
               siteRes={siteRes}
               myUserInfo={myUserInfo}
               onSortChange={sort => handleSortChange(this, sort)}
+              onTimeIntervalChange={time => handleTimeChange(this, time)}
               onListingTypeChange={listingType =>
                 handleListingTypeChange(this, listingType)
               }
@@ -312,11 +322,12 @@ export class Communities extends Component<
   }
 
   updateUrl(props: Partial<CommunitiesProps>) {
-    const { listingType, sort, cursor } = { ...this.props, ...props };
+    const { listingType, sort, time, cursor } = { ...this.props, ...props };
 
     const queryParams: QueryParams<CommunitiesProps> = {
       listingType: listingType,
       sort,
+      time: intervalToQuery(time),
       cursor,
     };
 
@@ -328,7 +339,7 @@ export class Communities extends Component<
 
   static fetchInitialData = async ({
     headers,
-    query: { listingType, sort, cursor },
+    query: { listingType, sort, time, cursor },
   }: InitialFetchRequest<
     CommunitiesPathProps,
     CommunitiesProps
@@ -336,10 +347,10 @@ export class Communities extends Component<
     const client = wrapClient(
       new LemmyHttp(getHttpBaseInternal(), { headers }),
     );
-    // TODO add time range picker
     const listCommunitiesForm: ListCommunities = {
       type_: listingType,
       sort,
+      time_range_seconds: intervalToSeconds(time),
       limit: communityLimit,
       page_cursor: cursor,
     };
@@ -351,12 +362,13 @@ export class Communities extends Component<
   };
 
   fetchToken?: symbol;
-  async refetch({ listingType, sort, cursor }: CommunitiesProps) {
+  async refetch({ listingType, sort, time, cursor }: CommunitiesProps) {
     const token = (this.fetchToken = Symbol());
     this.setState({ listCommunitiesResponse: LOADING_REQUEST });
     const listCommunitiesResponse = await HttpService.client.listCommunities({
       type_: listingType,
       sort: sort,
+      time_range_seconds: intervalToSeconds(time),
       limit: communityLimit,
       page_cursor: cursor,
     });
@@ -387,6 +399,10 @@ function handlePageChange(i: Communities, cursor?: PaginationCursor) {
 
 function handleSortChange(i: Communities, val: CommunitySortType) {
   i.updateUrl({ sort: val, cursor: undefined });
+}
+
+function handleTimeChange(i: Communities, val: Interval) {
+  i.updateUrl({ time: val, cursor: undefined });
 }
 
 function handleListingTypeChange(i: Communities, val: ListingType) {

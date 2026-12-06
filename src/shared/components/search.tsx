@@ -24,6 +24,8 @@ import {
   PagedResponse,
   CommentView,
   CommentSortType,
+  CommunityView,
+  CommunitySortType,
 } from "lemmy-js-client";
 import { I18NextService } from "../services";
 import {
@@ -47,8 +49,12 @@ import { IRoutePropsWithFetch } from "@utils/routes";
 import { PostListings } from "./post/post-listings";
 import { CommentNodes } from "./comment/comment-nodes";
 import { ListCommentsFilterBar } from "./common/list-comments-filter-bar";
+import { ListCommunitiesFilterBar } from "./common/list-communities-filter-bar";
+import { CommunityLink } from "./community/community-link";
+import { CommunityBadges } from "./common/badges";
 
-type ResAndFilterData = PostResData | CommentResData;
+type ResAndFilterData = PostResData | CommentResData | CommunityResData;
+
 // TODO test paging for all these
 type PostResData = {
   type_: "posts";
@@ -114,6 +120,29 @@ const defaultCommentData: CommentResData = {
   time: ALL_TIME_INTERVAL,
   communitySearchOptions: [],
   creatorSearchOptions: [],
+};
+
+type CommunityResData = {
+  type_: "communities";
+  communitiesRes: RequestState<PagedResponse<CommunityView>>;
+  searchTerm?: string;
+  listingType: ListingType;
+  sort: CommunitySortType;
+  time: Interval;
+  titleOnly: boolean;
+  page_cursor?: PaginationCursor;
+  cursor?: PaginationCursor;
+};
+
+const defaultCommunityData: CommunityResData = {
+  type_: "communities",
+  communitiesRes: {
+    state: "empty",
+  },
+  listingType: "all",
+  sort: "new",
+  time: ALL_TIME_INTERVAL,
+  titleOnly: false,
 };
 
 type SearchState = {
@@ -320,127 +349,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     type_: "posts",
   };
 
-  // async componentWillMount() {
-  //   if (!this.state.isIsomorphic && isBrowser()) {
-  //     await this.fetchAll(this.props);
-  //   }
-  // }
-
-  // componentDidMount() {
-  //   if (this.props.history.action !== Action.Pop || this.state.isIsomorphic) {
-  //     this.searchInput.current?.select();
-  //   }
-  // }
-
-  // async componentWillReceiveProps(nextProps: any) {
-  // if (nextProps.communityId !== this.props.communityId) {
-  //   await this.fetchSelectedCommunity(nextProps);
-  // }
-  // if (nextProps.creatorId !== this.props.creatorId) {
-  //   await this.fetchSelectedCreator(nextProps);
-  // }
-  // await this.search(nextProps);
-  // }
-
-  // fetchDefaultCommunitiesToken?: symbol;
-  // async fetchDefaultCommunities({
-  //   communityId,
-  // }: Pick<SearchRouteProps, "communityId">) {
-  //   const token = (this.fetchDefaultCommunitiesToken = Symbol());
-  //   this.setState({
-  //     searchCommunitiesLoading: true,
-  //   });
-
-  //   const res = await HttpService.client.listCommunities({
-  //     type_: defaultListingType,
-  //     sort: defaultCommunitySortType,
-  //     limit: fetchLimit,
-  //   });
-
-  //   if (token !== this.fetchDefaultCommunitiesToken) {
-  //     return;
-  //   }
-
-  //   if (res.state === "success") {
-  //     const retainSelected: false | undefined | Choice =
-  //       !res.data.items.some(cv => cv.community.id === communityId) &&
-  //       this.state.communitySearchOptions.find(
-  //         choice => choice.value === communityId?.toString(),
-  //       );
-  //     const choices = res.data.items.map(communityToChoice);
-  //     this.setState({
-  //       communitySearchOptions: retainSelected
-  //         ? [retainSelected, ...choices]
-  //         : choices,
-  //     });
-  //   }
-
-  //   this.setState({
-  //     searchCommunitiesLoading: false,
-  //   });
-  // }
-
-  // fetchSelectedCommunityToken?: symbol;
-  // async fetchSelectedCommunity({
-  //   communityId,
-  // }: Pick<SearchRouteProps, "communityId">) {
-  //   const token = (this.fetchSelectedCommunityToken = Symbol());
-  //   const needsSelectedCommunity = () => {
-  //     return !this.state.communitySearchOptions.some(
-  //       choice => choice.value === communityId?.toString(),
-  //     );
-  //   };
-  //   if (communityId && needsSelectedCommunity()) {
-  //     const res = await HttpService.client.getCommunity({ id: communityId });
-  //     if (
-  //       res.state === "success" &&
-  //       needsSelectedCommunity() &&
-  //       token === this.fetchSelectedCommunityToken
-  //     ) {
-  //       this.setState(prev => {
-  //         prev.communitySearchOptions.unshift(
-  //           communityToChoice(res.data.community_view),
-  //         );
-  //         return prev;
-  //       });
-  //     }
-  //   }
-  // }
-
-  // fetchSelectedCreatorToken?: symbol;
-  // async fetchSelectedCreator({
-  //   creatorId,
-  // }: Pick<SearchRouteProps, "creatorId">) {
-  //   const token = (this.fetchSelectedCreatorToken = Symbol());
-  //   const needsSelectedCreator = () => {
-  //     return !this.state.creatorSearchOptions.some(
-  //       choice => choice.value === creatorId?.toString(),
-  //     );
-  //   };
-
-  //   if (!creatorId || !needsSelectedCreator()) {
-  //     return;
-  //   }
-
-  //   this.setState({ searchCreatorLoading: true });
-
-  //   const res = await HttpService.client.getPersonDetails({
-  //     person_id: creatorId,
-  //   });
-
-  //   if (token !== this.fetchSelectedCreatorToken) {
-  //     return;
-  //   }
-
-  //   if (res.state === "success" && needsSelectedCreator()) {
-  //     this.setState(prev => {
-  //       prev.creatorSearchOptions.push(personToChoice(res.data.person_view));
-  //     });
-  //   }
-
-  //   this.setState({ searchCreatorLoading: false });
-  // }
-
   get documentTitle(): string {
     const siteName = this.isoData.siteRes.site_view.site.name;
     return `${I18NextService.i18n.t("search")} - ${siteName}`;
@@ -616,90 +524,36 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               }
             />
           )}
+          {type_ === "communities" && data.type_ === "communities" && (
+            <ListCommunitiesFilterBar
+              listingType={data.listingType}
+              sort={data.sort}
+              time={data.time}
+              siteRes={siteRes}
+              myUserInfo={myUserInfo}
+              search={{
+                searchTerm: data.searchTerm,
+                titleOnly: data.titleOnly,
+                loading: data.communitiesRes.state === "loading",
+                onSearchTermChange: searchTerm =>
+                  handleSearchTermChange(this, searchTerm),
+                onTitleOnlyChange: titleOnly =>
+                  handlePostTitleOnlyChange(this, titleOnly),
+                onSearch: () => this.search(),
+              }}
+              onSortChange={sort => handleCommunitySortChange(this, sort)}
+              onTimeIntervalChange={time =>
+                handleTimeIntervalChange(this, time)
+              }
+              onListingTypeChange={listingType =>
+                handleListingTypeChange(this, listingType)
+              }
+            />
+          )}
         </div>
       </>
     );
   }
-
-  // get all() {
-  //   const { searchRes: searchResponse } = this.state;
-  //   if (searchResponse.state === "success") {
-  //     return (
-  //       <>
-  //         {communityListing(
-  //           searchResponse.data.communities,
-  //           this.isoData.myUserInfo,
-  //         )}
-  //         {multiCommunityListing(
-  //           searchResponse.data.multi_communities,
-  //           this.isoData.myUserInfo,
-  //         )}
-  //         {personListing(searchResponse.data.persons, this.isoData.myUserInfo)}
-  //         {postListing(searchResponse.data.posts, this.isoData)}
-  //         {commentListing(searchResponse.data.comments, this.isoData)}
-  //       </>
-  //     );
-  //   } else {
-  //     return <></>;
-  //   }
-  // }
-
-  // get comments() {
-  //   const { searchRes: searchResponse, siteRes } = this.state;
-  //   const comments =
-  //     searchResponse.state === "success" ? searchResponse.data.comments : [];
-
-  //   return (
-  //     <CommentNodes
-  //       nodes={commentsToFlatNodes(comments)}
-  //       viewType={"flat"}
-  //       createLoading={undefined}
-  //       editLoading={undefined}
-  //       fetchChildrenLoading={undefined}
-  //       voteLoading={undefined}
-  //       viewOnly
-  //       postLockedOrRemovedOrDeleted
-  //       isTopLevel
-  //       showCommunity
-  //       showMarkRead={"hide"}
-  //       showBadgeForPostCreator={false}
-  //       mutePersonName={false}
-  //       muteCommunityName
-  //       hideAvatar={false}
-  //       markReadLoading={undefined}
-  //       allLanguages={siteRes.all_languages}
-  //       siteLanguages={siteRes.discussion_languages}
-  //       myUserInfo={this.isoData.myUserInfo}
-  //       localSite={siteRes.site_view.local_site}
-  //       admins={this.isoData.siteRes.admins}
-  //       showContext={false}
-  //       hideImages={false}
-  //       // All of these are unused, since its viewonly
-  //       onSaveComment={() => {}}
-  //       onBlockPerson={() => {}}
-  //       onBlockCommunity={() => {}}
-  //       onDeleteComment={() => {}}
-  //       onRemoveComment={() => {}}
-  //       onCommentVote={() => {}}
-  //       onCommentReport={() => {}}
-  //       onDistinguishComment={() => {}}
-  //       onAddModToCommunity={() => {}}
-  //       onAddAdmin={() => {}}
-  //       onTransferCommunity={() => {}}
-  //       onPurgeComment={() => {}}
-  //       onPurgePerson={() => {}}
-  //       onBanPersonFromCommunity={() => {}}
-  //       onBanPerson={() => {}}
-  //       onCreateComment={() => {}}
-  //       onEditComment={() => {}}
-  //       onPersonNote={() => {}}
-  //       onLockComment={() => {}}
-  //       onWarnComment={form => handleWarnComment(form)}
-  //       onMarkRead={() => {}}
-  //       onFetchChildren={() => {}}
-  //     />
-  //   );
-  // }
 
   get results() {
     const { data } = this.state;
@@ -805,24 +659,30 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           onMarkRead={() => {}}
         />
       );
+    } else if (data.type_ === "communities") {
+      const communities =
+        data.communitiesRes.state === "success"
+          ? data.communitiesRes.data.items
+          : [];
+      // TODO replace this with the newer communities and multi-communities when those are done
+      return communities.map(c => (
+        <div>
+          <CommunityLink
+            community={c.community}
+            myUserInfo={myUserInfo}
+            muted={false}
+          />
+          <CommunityBadges
+            className="ms-2 d-inline-flex"
+            community={c.community}
+            lessBadges
+          />
+        </div>
+      ));
     } else {
       return;
     }
   }
-
-  // get communities() {
-  //   const { searchRes: searchResponse } = this.state;
-  //   const communities =
-  //     searchResponse.state === "success" ? searchResponse.data.communities : [];
-
-  //   return (
-  //     <>
-  //       <div className="col-12">
-  //         {communityListing(communities, this.isoData.myUserInfo)}
-  //       </div>
-  //     </>
-  //   );
-  // }
 
   // get multiCommunities() {
   //   const { searchRes: searchResponse } = this.state;
@@ -882,6 +742,8 @@ export class Search extends Component<SearchRouteProps, SearchState> {
         s.data.postsRes = LOADING_REQUEST;
       } else if (s.data.type_ === "comments") {
         s.data.commentsRes = LOADING_REQUEST;
+      } else if (s.data.type_ === "communities") {
+        s.data.communitiesRes = LOADING_REQUEST;
       }
       return s;
     });
@@ -927,14 +789,36 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           }
           return s;
         });
+      } else if (data.type_ === "communities") {
+        const res = await HttpService.client.listCommunities({
+          search_term: data.searchTerm,
+          type_: data.listingType,
+          sort: data.sort,
+          time_range_seconds: intervalToSeconds(data.time),
+          search_title_only: data.titleOnly,
+          page_cursor: data.cursor,
+        });
+        this.setState(s => {
+          if (s.data.type_ === "communities") {
+            s.data.communitiesRes = res;
+          }
+          return s;
+        });
       }
     }
   }
 }
 
+function isPostOrCommentType(
+  resType: ResAndFilterData,
+): resType is PostResData | CommentResData {
+  return resType.type_ === "posts" || resType.type_ === "comments";
+}
+
 const handleCreatorSearch = debounce(async (i: Search, text: string) => {
   const data = i.state.data;
-  if (text.length > 0) {
+
+  if (text.length > 0 && isPostOrCommentType(data)) {
     const { creatorSearchOptions, selectedCreatorId } = data;
 
     const newOptions = creatorSearchOptions
@@ -942,7 +826,9 @@ const handleCreatorSearch = debounce(async (i: Search, text: string) => {
       .concat((await searchUsers(text)).map(personToChoice));
 
     i.setState(s => {
-      s.data.creatorSearchOptions = newOptions;
+      if (isPostOrCommentType(s.data)) {
+        s.data.creatorSearchOptions = newOptions;
+      }
       return s;
     });
   }
@@ -950,7 +836,8 @@ const handleCreatorSearch = debounce(async (i: Search, text: string) => {
 
 const handleCommunitySearch = debounce(async (i: Search, text: string) => {
   const data = i.state.data;
-  if (text.length > 0) {
+
+  if (text.length > 0 && isPostOrCommentType(data)) {
     const { communitySearchOptions, selectedCommunityId } = data;
 
     const newOptions = communitySearchOptions
@@ -958,7 +845,9 @@ const handleCommunitySearch = debounce(async (i: Search, text: string) => {
       .concat((await searchCommunities(text)).map(communityToChoice));
 
     i.setState(s => {
-      s.data.communitySearchOptions = newOptions;
+      if (isPostOrCommentType(s.data)) {
+        s.data.communitySearchOptions = newOptions;
+      }
       return s;
     });
   }
@@ -986,9 +875,7 @@ async function handlePostListingModeChange(
 
 function handleListingTypeChange(i: Search, val: ListingType) {
   i.setState(s => {
-    if (s.data.type_ === "posts" || s.data.type_ === "comments") {
-      s.data.listingType = val;
-    }
+    s.data.listingType = val;
     return s;
   });
 }
@@ -1004,19 +891,21 @@ function handlePostSortChange(i: Search, val: PostSortType) {
 
 function handleCommentSortChange(i: Search, val: CommentSortType) {
   i.setState(s => {
-    if (s.data.type_ === "comments") {
-      s.data.sort = val;
-    }
+    s.data.sort = val;
+    return s;
+  });
+}
+
+function handleCommunitySortChange(i: Search, val: CommunitySortType) {
+  i.setState(s => {
+    s.data.sort = val;
     return s;
   });
 }
 
 function handleTimeIntervalChange(i: Search, val: Interval) {
   i.setState(s => {
-    // TODO test this with later types
-    // if (s.data.type_ === "posts" || s.data.type_ === "comments") {
     s.data.time = val;
-    // }
     return s;
   });
 }
@@ -1084,14 +973,18 @@ function handleSearchTermChange(i: Search, searchTerm: string) {
 
 function handleCommunitySelectChange(i: Search, choice: Choice) {
   i.setState(s => {
-    s.data.selectedCommunityId = getIdFromString(choice.value);
+    if (isPostOrCommentType(s.data)) {
+      s.data.selectedCommunityId = getIdFromString(choice.value);
+    }
     return s;
   });
 }
 
 function handleCreatorSelectChange(i: Search, choice: Choice) {
   i.setState(s => {
-    s.data.selectedCreatorId = getIdFromString(choice.value);
+    if (isPostOrCommentType(s.data)) {
+      s.data.selectedCreatorId = getIdFromString(choice.value);
+    }
     return s;
   });
 }
@@ -1102,6 +995,8 @@ function handleSearchTypeChange(i: Search, type_: SearchTypeNoAll) {
     data = defaultPostData;
   } else if (type_ === "comments") {
     data = defaultCommentData;
+  } else if (type_ === "communities") {
+    data = defaultCommunityData;
   }
   i.setState({ type_, data });
 }
