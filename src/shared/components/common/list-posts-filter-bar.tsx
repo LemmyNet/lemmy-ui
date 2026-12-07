@@ -64,7 +64,8 @@ type ListPostsFilterBarProps = {
   showRead: boolean;
   hidePostsWithMedia?: boolean;
   showSubscribedMobile: boolean;
-  showSidebarMobile: boolean;
+  // If this it undefined, don't even show the button
+  showSidebarMobile: boolean | undefined;
   selectButtonsHidden: boolean;
   onShowSubscribedMobile: (show: boolean) => void;
   onShowSidebarMobile: (show: boolean) => void;
@@ -122,13 +123,15 @@ export function ListPostsFilterBar({
           />
         </div>
       )}
-      <div className="d-block d-md-none col">
-        <ExpandChipCheckbox
-          option="sidebar"
-          isChecked={showSidebarMobile}
-          onCheck={onShowSidebarMobile}
-        />
-      </div>
+      {showSidebarMobile !== undefined && (
+        <div className="d-block d-md-none col">
+          <ExpandChipCheckbox
+            option="sidebar"
+            isChecked={showSidebarMobile}
+            onCheck={onShowSidebarMobile}
+          />
+        </div>
+      )}
       {/* The non-mobile selects */}
       <div className="col">
         <PostSortDropdown

@@ -289,7 +289,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               communityView={undefined}
               communityTagId={undefined}
               showSubscribedMobile={false}
-              showSidebarMobile={false}
+              showSidebarMobile={undefined}
               myUserInfo={myUserInfo}
               showHidden={data.showHidden || true}
               showRead={data.showRead || true}
