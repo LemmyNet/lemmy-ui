@@ -143,8 +143,7 @@ interface HomeState {
 }
 
 interface HomeProps {
-  // TODO does this need to be undefined?
-  listingType?: ListingType;
+  listingType: ListingType;
   postOrCommentType: PostOrCommentType;
   sort: PostSortType | CommentSortType;
   time: Interval;
@@ -785,8 +784,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
     const { siteRes, postListingMode, showSidebarMobile, selectButtonsHidden } =
       this.state;
     const myUserInfo = this.isoData.myUserInfo;
-    const defaultListingType =
-      siteRes.site_view.local_site.default_post_listing_type;
 
     return (
       <div className="mb-3">
@@ -806,7 +803,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           </div>
           {postOrCommentType === "post" && (
             <ListPostsFilterBar
-              listingType={listingType ?? defaultListingType}
+              listingType={listingType}
               listingMode={postListingMode}
               sort={sort}
               time={time}
@@ -841,7 +838,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           )}
           {postOrCommentType === "comment" && (
             <ListCommentsFilterBar
-              listingType={listingType ?? defaultListingType}
+              listingType={listingType}
               sort={mixedToCommentSortType(sort)}
               time={time}
               siteRes={siteRes}
