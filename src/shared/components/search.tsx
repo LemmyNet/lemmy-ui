@@ -288,8 +288,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               siteRes={siteRes}
               communityView={undefined}
               communityTagId={undefined}
-              showSubscribedMobile={false}
-              showSidebarMobile={undefined}
               myUserInfo={myUserInfo}
               showHidden={data.showHidden || true}
               showRead={data.showRead || true}
@@ -318,8 +316,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                   handleCreatorSelectChange(this, choice),
                 onSearch: () => handleSearch(this),
               }}
-              onShowSubscribedMobile={() => {}}
-              onShowSidebarMobile={() => {}}
               onSortChange={sort => handlePostSortChange(this, sort)}
               onListingTypeChange={type_ =>
                 handleListingTypeChange(this, type_)

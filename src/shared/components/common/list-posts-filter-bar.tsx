@@ -10,14 +10,13 @@ import {
   PostSortType,
 } from "lemmy-js-client";
 import { Interval, TimeIntervalFilter } from "./time-interval-filter";
-import { ExpandChipCheckbox, FilterChipCheckbox } from "./filter-chip-checkbox";
+import { FilterChipCheckbox } from "./filter-chip-checkbox";
 import { PostListingModeDropdown } from "./post-listing-mode-dropdown";
 import { ListingTypeDropdown } from "./listing-type-dropdown";
 import { PostSortDropdown } from "./sort-dropdown";
 import {
   allRSSUrl,
   communityRSSUrl,
-  hasFollows,
   localRSSUrl,
   showLocal,
   subscribedRSSUrl,
@@ -63,12 +62,7 @@ type ListPostsFilterBarProps = {
   showHidden: boolean;
   showRead: boolean;
   hidePostsWithMedia?: boolean;
-  showSubscribedMobile: boolean;
-  // If this it undefined, don't even show the button
-  showSidebarMobile: boolean | undefined;
   selectButtonsHidden: boolean;
-  onShowSubscribedMobile: (show: boolean) => void;
-  onShowSidebarMobile: (show: boolean) => void;
   onSortChange: (sort: PostSortType) => void;
   onListingTypeChange: (listingType: ListingType) => void;
   onListingModeChange: (listingMode: PostListingMode) => void;
@@ -92,11 +86,7 @@ export function ListPostsFilterBar({
   communityTagId,
   search,
   hidePostsWithMedia,
-  showSubscribedMobile,
-  showSidebarMobile,
   selectButtonsHidden,
-  onShowSubscribedMobile,
-  onShowSidebarMobile,
   onSortChange,
   onListingTypeChange,
   onListingModeChange,
@@ -112,27 +102,6 @@ export function ListPostsFilterBar({
 
   return (
     <>
-      {/* Only show these two selects on mobile */}
-      {/* No need to show subscribed for community feeds */}
-      {hasFollows(myUserInfo) && !communityView && (
-        <div className="d-block d-md-none col">
-          <ExpandChipCheckbox
-            option="subscribed"
-            isChecked={showSubscribedMobile}
-            onCheck={onShowSubscribedMobile}
-          />
-        </div>
-      )}
-      {showSidebarMobile !== undefined && (
-        <div className="d-block d-md-none col">
-          <ExpandChipCheckbox
-            option="sidebar"
-            isChecked={showSidebarMobile}
-            onCheck={onShowSidebarMobile}
-          />
-        </div>
-      )}
-      {/* The non-mobile selects */}
       <div className="col">
         <PostSortDropdown
           currentOption={sort}
@@ -182,7 +151,7 @@ export function ListPostsFilterBar({
           listingType,
           sort,
           communityView?.community,
-          siteRes.my_feed_token,
+          myUserInfo?.my_feed_token,
         )}
       </div>
       {myUserInfo && (

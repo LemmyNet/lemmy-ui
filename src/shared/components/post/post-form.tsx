@@ -43,9 +43,11 @@ import {
 import {
   archiveTodayUrl,
   ghostArchiveUrl,
+  displayNameMinLength,
   postMarkdownFieldCharacterLimit,
   relTags,
   webArchiveUrl,
+  postTitleMaxLength,
 } from "@utils/config";
 import { PostFormParams } from "@utils/types";
 import { I18NextService } from "../../services";
@@ -71,8 +73,6 @@ import { communityTagName } from "@components/community/community-tag";
 import { FilterChipSelect } from "@components/common/filter-chip-select";
 import { PostName } from "./common";
 import { NoOptionI18nKeys } from "i18next";
-
-const MAX_POST_TITLE_LENGTH = 200;
 
 interface PostFormProps {
   post_view?: PostView; // If a post is given, that means this is an edit
@@ -320,8 +320,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                   }`}
                   required
                   rows={1}
-                  minLength={3}
-                  maxLength={MAX_POST_TITLE_LENGTH}
+                  minLength={displayNameMinLength}
+                  maxLength={postTitleMaxLength}
                   ref={this.postTitleRef}
                 />
                 {!validTitle(this.state.form.name) && (
@@ -518,6 +518,10 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               </label>
               <div className="col-sm-10">
                 <MarkdownTextArea
+                  typeAndId={{
+                    type_: "post",
+                    id: this.props.post_view?.post.id,
+                  }}
                   initialContent={this.state.form.body}
                   placeholder={I18NextService.i18n.t("optional")}
                   onContentChange={val => handlePostBodyChange(this, val)}
@@ -582,23 +586,28 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
             </label>
           </div>
         )}
-        {this.editorType === "creator" && !this.props.post_view && (
-          <div className="mb-3 row">
-            <label className="col-sm-2 col-form-label" htmlFor="post-schedule">
-              {I18NextService.i18n.t("scheduled_publish_time")}
-            </label>
-            <div className="col-sm-10">
-              <input
-                type="datetime-local"
-                value={this.state.form.scheduled_publish_time_at}
-                min={unixTimeToLocalDateStr(Date.now())}
-                id="post-schedule"
-                className="form-control mb-3"
-                onInput={e => handlePostScheduleChange(this, e)}
-              />
+        {this.editorType === "creator" &&
+          (!this.props.post_view ||
+            this.state.form.scheduled_publish_time_at) && (
+            <div className="mb-3 row">
+              <label
+                className="col-sm-2 col-form-label"
+                htmlFor="post-schedule"
+              >
+                {I18NextService.i18n.t("scheduled_publish_time")}
+              </label>
+              <div className="col-sm-10">
+                <input
+                  type="datetime-local"
+                  value={this.state.form.scheduled_publish_time_at}
+                  min={unixTimeToLocalDateStr(Date.now())}
+                  id="post-schedule"
+                  className="form-control mb-3"
+                  onInput={e => handlePostScheduleChange(this, e)}
+                />
+              </div>
             </div>
-          </div>
-        )}
+          )}
         {this.props.selectedCommunityTags &&
           this.props.selectedCommunityTags.length > 0 && (
             <div className="mb-3 row">
@@ -916,7 +925,7 @@ async function handleCopySuggestedTitle(i: PostForm, suggestedTitle?: string) {
   if (suggestedTitle) {
     i.setState(
       s => (
-        (s.form.name = suggestedTitle?.substring(0, MAX_POST_TITLE_LENGTH)),
+        (s.form.name = suggestedTitle?.substring(0, postTitleMaxLength)),
         s
       ),
     );

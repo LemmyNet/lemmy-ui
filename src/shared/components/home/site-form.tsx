@@ -44,6 +44,13 @@ import {
   FilterChipDropdown,
   FilterOption,
 } from "@components/common/filter-chip-dropdown";
+import { Separator } from "@components/common/separators";
+import {
+  actorNameMaxLength,
+  actorNameMinLength,
+  displayNameMinLength,
+  validActorRegexPattern,
+} from "@utils/config";
 
 interface SiteFormProps {
   showLocal?: boolean;
@@ -179,8 +186,9 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
               value={this.state.siteForm.name}
               onInput={e => handleSiteNameChange(this, e)}
               required
-              minLength={3}
-              maxLength={20}
+              minLength={actorNameMinLength}
+              maxLength={actorNameMaxLength}
+              pattern={validActorRegexPattern}
             />
           </div>
         </div>
@@ -236,6 +244,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
           </label>
           <div className="col-12">
             <MarkdownTextArea
+              typeAndId={{ type_: "site_sidebar" }}
               initialContent={this.state.siteForm.sidebar}
               onContentChange={val => handleSiteSidebarChange(this, val)}
               hideNavigationWarnings
@@ -252,6 +261,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
           </label>
           <div className="col-12">
             <MarkdownTextArea
+              typeAndId={{ type_: "site_legal" }}
               initialContent={this.state.siteForm.legal_information}
               onContentChange={val => handleSiteLegalInfoChange(this, val)}
               hideNavigationWarnings
@@ -273,7 +283,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
             />
           </div>
         </div>
-        <hr />
+        <Separator />
         <h5 className="card-title mb-3">{I18NextService.i18n.t("content")}</h5>
         <div className="mb-3 row">
           <div className="col-12">
@@ -315,6 +325,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
               </label>
               <div className="col-12">
                 <MarkdownTextArea
+                  typeAndId={{ type_: "site_content_warning" }}
                   initialContent={this.state.siteForm.content_warning}
                   onContentChange={val =>
                     handleSiteContentWarningChange(this, val)
@@ -356,7 +367,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
               className="form-control"
               value={this.state.siteForm.slur_filter_regex}
               onInput={e => handleSiteSlurFilterRegex(this, e)}
-              minLength={3}
+              minLength={displayNameMinLength}
             />
           </div>
         </div>
@@ -364,7 +375,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
           urls={this.state.siteForm.blocked_urls ?? []}
           onUpdate={urls => handleBlockedUrlsUpdate(this, urls)}
         />
-        <hr />
+        <Separator />
         <h5 className="card-title mb-3">{I18NextService.i18n.t("voting")}</h5>
         <div className="mb-3 row align-items-center">
           {(
@@ -399,7 +410,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
             </>
           ))}
         </div>
-        <hr />
+        <Separator />
         <h5 className="card-title mb-3">
           {I18NextService.i18n.t("registration")}
         </h5>
@@ -420,6 +431,9 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
             </label>
             <div className="col-12">
               <MarkdownTextArea
+                typeAndId={{
+                  type_: "site_application_question",
+                }}
                 initialContent={this.state.siteForm.application_question}
                 onContentChange={val =>
                   handleSiteApplicationQuestionChange(this, val)
@@ -478,7 +492,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
             />
           </div>
         </div>
-        <hr />
+        <Separator />
         <h5 className="card-title mb-3">
           {I18NextService.i18n.t("look_and_feel")}
         </h5>
@@ -557,7 +571,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
                   className="form-control"
                   value={this.state.siteForm.image_proxy_bypass_domains}
                   onInput={e => handleImageProxyBypassDomains(this, e)}
-                  minLength={3}
+                  minLength={displayNameMinLength}
                 />
               </div>
             </div>
@@ -653,7 +667,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
             </div>
           </>
         )}
-        <hr />
+        <Separator />
         <h5 className="card-title mb-3">
           {I18NextService.i18n.t("sorting_and_filtering")}
         </h5>
@@ -739,7 +753,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
             />
           </div>
         </div>
-        <hr />
+        <Separator />
         <h5 className="card-title mb-3">
           {I18NextService.i18n.t("notifications")}
         </h5>
@@ -772,7 +786,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
             />
           </div>
         </div>
-        <hr />
+        <Separator />
         <h5 className="card-title mb-3">
           {I18NextService.i18n.t("federation")}
         </h5>

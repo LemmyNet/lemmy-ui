@@ -131,6 +131,7 @@ import { communityName } from "./community-link";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
 import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
+import { Offcanvas } from "../common/offcanvas/offcanvas";
 
 type CommunityData = RouteDataResponse<{
   communityRes: GetCommunityResponse;
@@ -535,7 +536,7 @@ export class Community extends Component<CommunityRouteProps, State> {
               <>
                 {this.renderCommunity()}
                 {this.selects()}
-                {this.mobileSidebar(canViewCommunity_)}
+                {this.mobileSidebar()}
                 {this.listings()}
                 <div className="row">
                   <div className="col">
@@ -580,12 +581,27 @@ export class Community extends Component<CommunityRouteProps, State> {
   }
 
   mobileSidebar(forceShow?: boolean) {
-    const showSidebar = forceShow || this.state.showSidebarMobile;
+    if (forceShow) {
+      return (
+        <div className="d-block d-md-none">
+          <div className="row">
+            <div className="col-12">{this.sidebar()}</div>
+          </div>
+        </div>
+      );
+    }
+
+    const { showSidebarMobile } = this.state;
+
     return (
       <div className="d-block d-md-none">
-        <div className="row">
-          <div className="col-12">{showSidebar && this.sidebar()}</div>
-        </div>
+        <Offcanvas
+          id="community-sidebar-offcanvas"
+          show={showSidebarMobile}
+          onClose={() => handleShowSidebarMobile(this, false)}
+        >
+          {this.sidebar()}
+        </Offcanvas>
       </div>
     );
   }
@@ -813,8 +829,7 @@ export class Community extends Component<CommunityRouteProps, State> {
       hidePostsWithMedia,
       showHidden,
     } = this.props;
-    const { showSidebarMobile, selectButtonsHidden, postListingMode, siteRes } =
-      this.state;
+    const { selectButtonsHidden, postListingMode, siteRes } = this.state;
 
     const myUserInfo = this.isoData.myUserInfo;
 
@@ -835,15 +850,11 @@ export class Community extends Component<CommunityRouteProps, State> {
             siteRes={siteRes}
             communityView={communityView}
             communityTagId={tagId}
-            showSubscribedMobile={false}
-            showSidebarMobile={showSidebarMobile}
             myUserInfo={myUserInfo}
             showHidden={showHidden || true}
             showRead={showRead || true}
             hidePostsWithMedia={hidePostsWithMedia}
             selectButtonsHidden={selectButtonsHidden}
-            onShowSubscribedMobile={() => {}}
-            onShowSidebarMobile={show => handleShowSidebarMobile(this, show)}
             onSortChange={sort => handleSortChange(this, sort)}
             onListingTypeChange={() => {}}
             onListingModeChange={listingMode =>

@@ -63,7 +63,6 @@ import {
   FollowCommunity,
   GetComments,
   PagedResponse,
-  CommentView,
   GetCommunityResponse,
   GetPost,
   GetPostResponse,
@@ -110,8 +109,9 @@ import { toast } from "@utils/app";
 import { CommentForm } from "@components/comment/comment-form";
 import { CommentNodes } from "@components/comment/comment-nodes";
 import { htmlTags } from "@components/common/html-tags";
-import { Icon, Spinner } from "@components/common/icon";
+import { Spinner } from "@components/common/icon";
 import { CommunitySidebar } from "@components/community/community-sidebar";
+import { ExpandChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { PostListing } from "./post-listing";
 import { getHttpBaseInternal } from "@utils/env";
 import { RouteComponentProps, RouterContext } from "inferno-router";
@@ -125,12 +125,14 @@ import { Action } from "history";
 import { CommentSortDropdown } from "@components/common/sort-dropdown";
 import { CommentViewTypeDropdown } from "@components/common/comment-view-type-dropdown";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
+import { Offcanvas } from "@components/common/offcanvas/offcanvas";
+import { Separator } from "@components/common/separators";
 
 const commentsShownInterval = 15;
 
 type PostData = RouteDataResponse<{
   postRes: GetPostResponse;
-  commentsRes: PagedResponse<CommentView>;
+  commentsRes: PagedResponse<CommentSlimView>;
 }>;
 
 interface PostState {
@@ -437,7 +439,7 @@ export class Post extends Component<PostRouteProps, PostState> {
 
     const [postRes, commentsRes] = await Promise.all([
       client.getPost(postForm),
-      client.getComments(commentsForm),
+      client.getCommentsSlim(commentsForm),
     ]);
 
     return {
@@ -606,7 +608,7 @@ export class Post extends Component<PostRouteProps, PostState> {
 
         return (
           <div className="row">
-            <div className="col-12 col-md-8 col-lg-9 mb-3">
+            <div className="col-12 col-lg-9 mb-3">
               <PostListing
                 postView={res.post_view}
                 crossPosts={res.cross_posts}
@@ -698,24 +700,23 @@ export class Post extends Component<PostRouteProps, PostState> {
                   imageUploadDisabled={imageUploadDisabled}
                 />
               )}
-              <div className="d-block d-md-none">
-                <button
-                  className="btn btn-light border-light-subtle d-inline-block mb-2 me-3"
-                  onClick={() => handleShowSidebarMobile(this)}
-                >
-                  {I18NextService.i18n.t("sidebar")}{" "}
-                  <Icon
-                    icon={
-                      this.state.showSidebarMobile
-                        ? `minus-square`
-                        : `plus-square`
-                    }
-                    classes="icon-inline"
-                  />
-                </button>
-                {this.state.showSidebarMobile && this.sidebar()}
+              <div className="d-block d-lg-none mb-2">
+                <ExpandChipCheckbox
+                  option="sidebar"
+                  isChecked={this.state.showSidebarMobile}
+                  onCheck={show => handleShowSidebarMobile(this, show)}
+                />
               </div>
-              <hr />
+              <div className="d-block d-lg-none">
+                <Offcanvas
+                  id="post-sidebar-offcanvas"
+                  show={this.state.showSidebarMobile}
+                  onClose={() => handleShowSidebarMobile(this, false)}
+                >
+                  {this.state.showSidebarMobile && this.sidebar()}
+                </Offcanvas>
+              </div>
+              <Separator />
               <div className="row row-cols-auto align-items-center g-2 g-sm-3 mb-2 mb-sm-3">
                 <div className="col">
                   <CommentSortDropdown
@@ -742,7 +743,7 @@ export class Post extends Component<PostRouteProps, PostState> {
               {this.props.view === "tree" && this.commentsTree()}
               {this.props.view === "flat" && this.commentsFlat()}
             </div>
-            <aside className="d-none d-md-block col-md-4 col-lg-3">
+            <aside className="d-none d-lg-block col-lg-3">
               {this.sidebar()}
             </aside>
           </div>
@@ -1154,8 +1155,8 @@ function handleCommentViewTypeChange(i: Post, view: CommentViewType) {
   }
 }
 
-function handleShowSidebarMobile(i: Post) {
-  i.setState({ showSidebarMobile: !i.state.showSidebarMobile });
+function handleShowSidebarMobile(i: Post, show?: boolean) {
+  i.setState({ showSidebarMobile: show ?? !i.state.showSidebarMobile });
 }
 
 function handleViewAllComments(i: Post): string {

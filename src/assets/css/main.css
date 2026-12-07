@@ -2,11 +2,6 @@ body {
   overflow-y: scroll !important;
 }
 
-.navbar-expand-lg .navbar-nav .nav-link {
-  padding-right: 0.75rem !important;
-  padding-left: 0.75rem !important;
-}
-
 .pointer {
   cursor: pointer;
 }
@@ -101,11 +96,67 @@ button[aria-label="Unsave"] .icon {
 
 .md-div pre {
   white-space: pre;
+  max-width: 100%;
   overflow-x: auto;
 }
 
 .md-div details {
   margin-bottom: 1rem;
+}
+
+.md-div table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Add the .border classes to hr to make them stand out more */
+.md-div hr {
+  border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
+}
+
+/* Sidebar Markdown */
+aside .md-div {
+  font-size: 0.875rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+aside .md-div h1 {
+  font-size: 1.2rem;
+}
+
+aside .md-div h2 {
+  font-size: 1.1rem;
+}
+
+aside .md-div h3 {
+  font-size: 1rem;
+}
+
+aside .md-div h4 {
+  font-size: 0.95rem;
+}
+
+aside .md-div h5,
+aside .md-div h6 {
+  font-size: 0.9rem;
+}
+
+aside .md-div p,
+aside .md-div ul,
+aside .md-div ol {
+  margin-bottom: 0.5rem;
+}
+
+aside .md-div ul,
+aside .md-div ol {
+  padding-left: 1.25rem;
+}
+
+aside .md-div pre,
+aside .md-div table {
+  font-size: 0.85em;
 }
 
 .vote-bar {
@@ -574,4 +625,31 @@ em-emoji-picker {
 /* A faster animation for viewerjs */
 .viewer-transition {
   transition-duration: 0.1s; /* 0.3s -> 0.1s */
+}
+.text-xs {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 991.98px) {
+  #navbarOffcanvas {
+    --bs-offcanvas-width: min(17.5rem, 80vw);
+  }
+}
+
+/* Reusable corner badge for 16px icons (replaces #navbar .nav-badge) */
+.icon-badge {
+  --bs-badge-font-size: 0.55rem;
+  --bs-badge-padding-x: 0.35em;
+  --bs-badge-padding-y: 0.15em;
+  top: -0.35rem;
+  left: 85%;
+  box-shadow: 0 0 0 2px var(--bs-body-bg);
 }

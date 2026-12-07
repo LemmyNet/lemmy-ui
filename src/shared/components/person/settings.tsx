@@ -45,8 +45,15 @@ import {
   CommunityId,
   MyUserInfo,
   UserSettingsBackup,
+  LowBandwidthMode,
 } from "lemmy-js-client";
-import { matrixUrl, fetchLimit, relTags } from "@utils/config";
+import {
+  matrixUrl,
+  fetchLimit,
+  relTags,
+  displayNameMinLength,
+  displayNameMaxLength,
+} from "@utils/config";
 import { FirstLoadService, UserService } from "../../services";
 import {
   EMPTY_REQUEST,
@@ -102,6 +109,7 @@ import { InterfaceLanguageDropdown } from "@components/common/interface-language
 import { ThemeDropdown } from "@components/common/theme-dropdown";
 import { FilterChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { FilterChipSelect } from "@components/common/filter-chip-select";
+import { LowBandwidthModeDropdown } from "@components/common/low-bandwidth-mode-dropdown";
 
 type SettingsData = RouteDataResponse<{
   instancesRes: PagedResponse<FederatedInstanceView>;
@@ -884,8 +892,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               value={this.state.saveUserSettingsForm.display_name}
               onInput={e => handleDisplayNameChange(this, e)}
               pattern="^(?!@)(.+)$"
-              minLength={3}
-              maxLength={50}
+              minLength={displayNameMinLength}
+              maxLength={displayNameMaxLength}
             />
           </div>
         </div>
@@ -895,6 +903,10 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
           </label>
           <div className="col-sm-9">
             <MarkdownTextArea
+              typeAndId={{
+                type_: "local_user_bio",
+                id: myUserInfo?.local_user_view.local_user.id,
+              }}
               initialContent={this.state.saveUserSettingsForm.bio}
               onContentChange={val => handleBioChange(this, val)}
               maxLength={1000}
@@ -918,7 +930,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               placeholder={I18NextService.i18n.t("optional")}
               value={this.state.saveUserSettingsForm.email}
               onInput={e => handleEmailChange(this, e)}
-              minLength={3}
+              minLength={displayNameMinLength}
             />
           </div>
         </div>
@@ -1059,6 +1071,18 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                 this.state.saveUserSettingsForm.post_listing_mode ?? "list"
               }
               onSelect={val => handlePostListingModeChange(this, val)}
+              showLabel={false}
+            />
+          </div>
+          <label className="col-sm-3 col-form-label">
+            {I18NextService.i18n.t("low_bandwidth_mode")}
+          </label>
+          <div className="col-sm-9">
+            <LowBandwidthModeDropdown
+              currentOption={
+                this.state.saveUserSettingsForm.low_bandwidth_mode ?? "auto"
+              }
+              onSelect={val => handleLowBandwidthModeChange(this, val)}
               showLabel={false}
             />
           </div>
@@ -1965,6 +1989,10 @@ function handleDiscussionLanguageChange(i: Settings, val: number[]) {
 
 function handlePostListingModeChange(i: Settings, val: PostListingMode) {
   i.setState(s => ((s.saveUserSettingsForm.post_listing_mode = val), s));
+}
+
+function handleLowBandwidthModeChange(i: Settings, val: LowBandwidthMode) {
+  i.setState(s => ((s.saveUserSettingsForm.low_bandwidth_mode = val), s));
 }
 
 function handlePostSortTypeChange(i: Settings, val: PostSortType) {

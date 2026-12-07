@@ -3,10 +3,13 @@ import {
   getQueryParams,
   getQueryString,
   resourcesSettled,
-  numToSI,
 } from "@utils/helpers";
-import type { QueryParams } from "@utils/types";
-import { RouteDataResponse } from "@utils/types";
+import {
+  ItemIdAndRes,
+  QueryParams,
+  itemLoading,
+  RouteDataResponse,
+} from "@utils/types";
 import { Component, InfernoNode } from "inferno";
 import {
   CommunityResponse,
@@ -18,6 +21,7 @@ import {
   CommunityView,
   ListingType,
   PaginationCursor,
+  CommunityId,
 } from "lemmy-js-client";
 import { InitialFetchRequest } from "@utils/types";
 import { FirstLoadService } from "@services/FirstLoadService";
@@ -32,9 +36,7 @@ import {
 } from "@services/HttpService";
 import { htmlTags } from "@components/common/html-tags";
 import { Spinner } from "@components/common/icon";
-import { SubscribeButton } from "@components/common/subscribe-button";
 import { Icon } from "@components/common/icon";
-import { communityLink, CommunityLink } from "./community-link";
 import { communityLimit } from "@utils/config";
 import { getHttpBaseInternal } from "@utils/env";
 import { IRoutePropsWithFetch } from "@utils/routes";
@@ -42,15 +44,16 @@ import { RouteComponentProps, RouterContext } from "inferno-router";
 import { scrollMixin } from "../mixins/scroll-mixin";
 import { isBrowser } from "@utils/browser";
 import { PaginatorCursor } from "@components/common/paginator-cursor";
-import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { CreateCommunityButton } from "@components/common/content-actions/create-item-buttons";
-import { ListCommunitiesFilterBar } from "@components/common/list-communities-filter-bar";
+import { CommunityListItem } from "./community-list-item";
+import { communityLink } from "./community-link";
 import {
   Interval,
   intervalFromQuery,
   intervalToQuery,
   intervalToSeconds,
 } from "@components/common/time-interval-filter";
+import { ListCommunitiesFilterBar } from "@components/common/list-communities-filter-bar";
 
 type CommunitiesData = RouteDataResponse<{
   listCommunitiesResponse: PagedResponse<CommunityView>;
@@ -59,6 +62,7 @@ type CommunitiesData = RouteDataResponse<{
 interface CommunitiesState {
   listCommunitiesResponse: RequestState<PagedResponse<CommunityView>>;
   isIsomorphic: boolean;
+  followRequest?: ItemIdAndRes<CommunityId, CommunityResponse>;
 }
 
 interface CommunitiesProps {
@@ -144,11 +148,7 @@ export class Communities extends Component<
     }`;
   }
 
-  renderListingsTable(): InfernoNode | void {
-    const nameCols = "col-6 col-md-7";
-    // 5 of these
-    const countCols = "col-6 col-md-1";
-
+  renderListings(): InfernoNode | void {
     switch (this.state.listCommunitiesResponse.state) {
       case "loading":
         return (
@@ -157,73 +157,23 @@ export class Communities extends Component<
           </h5>
         );
       case "success": {
+        const loadingId = this.state.followRequest
+          ? itemLoading(this.state.followRequest)
+          : undefined;
         return (
-          <div id="community_table">
-            <div className="d-none d-md-block">
-              <div className="row">
-                <div className={`${nameCols} fw-bold`}>
-                  {I18NextService.i18n.t("name")}
-                </div>
-                <div className={`${countCols} fw-bold`}>
-                  {I18NextService.i18n.t("community_visibility")}
-                </div>
-                <div className={`${countCols} fw-bold`}>
-                  {I18NextService.i18n.t("users")} /{" "}
-                  {I18NextService.i18n.t("month")}
-                </div>
-                <div className={`${countCols} fw-bold`}>
-                  {I18NextService.i18n.t("posts")}
-                </div>
-                <div className={`${countCols} fw-bold`}>
-                  {I18NextService.i18n.t("comments")}
-                </div>
-              </div>
-              <TableHr />
-            </div>
+          <ul className="list-group list-group-flush">
             {this.state.listCommunitiesResponse.data.items.map(cv => (
-              <>
-                <div className="row">
-                  <ResponsiveTableRowHeader title={"name"} />
-                  <div className={nameCols}>
-                    <CommunityLink
-                      community={cv.community}
-                      myUserInfo={this.isoData.myUserInfo}
-                      muted={false}
-                    />
-                  </div>
-                  <ResponsiveTableRowHeader title={"community_visibility"} />
-                  <div className={countCols}>
-                    {I18NextService.i18n.t(
-                      `community_visibility_${cv.community.visibility}`,
-                    )}
-                  </div>
-                  <ResponsiveTableRowHeader title={"users"} />
-                  <div className={countCols}>
-                    {numToSI(cv.community.users_active_month)}
-                  </div>
-                  <ResponsiveTableRowHeader title={"posts"} />
-                  <div className={countCols}>{numToSI(cv.community.posts)}</div>
-                  <ResponsiveTableRowHeader title={"comments"} />
-                  <div className={countCols}>
-                    {numToSI(cv.community.comments)}
-                  </div>
-                  <div className={countCols}>
-                    <SubscribeButton
-                      followState={cv.community_actions?.follow_state}
-                      apId={cv.community.ap_id}
-                      onFollow={() => handleFollow(this, cv.community.id, true)}
-                      onUnFollow={() =>
-                        handleFollow(this, cv.community.id, false)
-                      }
-                      isLink
-                      showRemoteFetch={!this.isoData.myUserInfo}
-                    />
-                  </div>
-                </div>
-                <hr />
-              </>
+              <CommunityListItem
+                key={cv.community.id}
+                communityView={cv}
+                myUserInfo={this.isoData.myUserInfo}
+                loading={loadingId === cv.community.id}
+                onFollow={(communityId, follow) =>
+                  handleFollow(this, communityId, follow)
+                }
+              />
             ))}
-          </div>
+          </ul>
         );
       }
     }
@@ -244,34 +194,22 @@ export class Communities extends Component<
     return (
       <div className="communities container-lg">
         <div>
-          <h1 className="h4 mb-4">
-            {I18NextService.i18n.t("list_of_communities")}
-          </h1>
-          <div className="row row-cols-auto align-items-center g-3 mb-2">
-            <ListCommunitiesFilterBar
-              listingType={listingType}
-              sort={sort}
-              time={time}
-              siteRes={siteRes}
-              myUserInfo={myUserInfo}
-              onSortChange={sort => handleSortChange(this, sort)}
-              onTimeIntervalChange={time => handleTimeChange(this, time)}
-              onListingTypeChange={listingType =>
-                handleListingTypeChange(this, listingType)
-              }
-            />
-            <div className="col">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h1 className="h4 mb-0">
+              {I18NextService.i18n.t("list_of_communities")}
+            </h1>
+            <div className="d-flex align-items-center gap-2">
               <CreateCommunityButton
                 localSite={localSite}
                 myUserInfo={myUserInfo}
                 blockButton={false}
               />
-            </div>
-            <div className="col me-auto">
               <button
-                className="btn btn-sm btn-light border-outline-subtle"
+                type="button"
+                className="btn btn-sm btn-light border-light-subtle"
                 onClick={() => handleVisitRandomCommunity(this)}
                 aria-label={I18NextService.i18n.t("visit_random_community")}
+                title={I18NextService.i18n.t("visit_random_community")}
                 data-tippy-content={I18NextService.i18n.t(
                   "visit_random_community",
                 )}
@@ -280,7 +218,25 @@ export class Communities extends Component<
               </button>
             </div>
           </div>
-          <div>{this.renderListingsTable()}</div>
+
+          <div className="row align-items-center g-2 mb-3">
+            <div className="col-12 col-md-auto d-flex flex-wrap align-items-center gap-2">
+              <ListCommunitiesFilterBar
+                listingType={listingType}
+                sort={sort}
+                time={time}
+                siteRes={siteRes}
+                myUserInfo={myUserInfo}
+                onSortChange={sort => handleSortChange(this, sort)}
+                onTimeIntervalChange={time => handleTimeChange(this, time)}
+                onListingTypeChange={listingType =>
+                  handleListingTypeChange(this, listingType)
+                }
+              />
+            </div>
+          </div>
+
+          <div>{this.renderListings()}</div>
           <PaginatorCursor
             current={this.props.cursor}
             resource={this.state.listCommunitiesResponse}
@@ -398,12 +354,14 @@ async function handleVisitRandomCommunity(i: Communities) {
 
 async function handleFollow(
   i: Communities,
-  communityId: number,
+  communityId: CommunityId,
   follow: boolean,
 ) {
+  i.setState({ followRequest: { id: communityId, res: LOADING_REQUEST } });
   const res = await HttpService.client.followCommunity({
     community_id: communityId,
-    follow: follow,
+    follow,
   });
+  i.setState({ followRequest: undefined });
   i.findAndUpdateCommunity(res);
 }

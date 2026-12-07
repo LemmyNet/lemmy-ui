@@ -15,7 +15,11 @@ import { Action } from "history";
 import { handleLoginWithProvider, LocalOauthState } from "./oauth-login";
 import { NoOptionI18nKeys } from "i18next";
 import { RegistrationApplicationInput } from "../authenticate/registration-application-input";
-import { validActorRegexPattern } from "@utils/config";
+import {
+  actorNameMaxLength,
+  actorNameMinLength,
+  validActorRegexPattern,
+} from "@utils/config";
 import { signupTitleName } from "../authenticate/signup";
 import { RegistrationLegalInfo } from "../authenticate/registration-legal-info";
 import { RegistrationCheckboxes } from "../authenticate/registration-checkboxes";
@@ -160,7 +164,8 @@ export class OAuthCallback extends Component<OAuthCallbackRouteProps, State> {
                   className="form-control"
                   onInput={e => handleUsernameChange(this, e)}
                   required
-                  minLength={3}
+                  minLength={actorNameMinLength}
+                  maxLength={actorNameMaxLength}
                   pattern={validActorRegexPattern}
                   title={I18NextService.i18n.t("community_reqs")}
                 ></input>

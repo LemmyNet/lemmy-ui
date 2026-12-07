@@ -3,6 +3,7 @@ import { RequestState } from "@services/HttpService";
 import { PostView } from "lemmy-js-client";
 import { Action } from "history";
 import { toUnicode } from "idna-uts46-hx";
+import { displayNameMinLength } from "./config";
 
 // Intended to allow reloading all the data of the current page by clicking the
 // navigation link of the current page.
@@ -205,7 +206,7 @@ export function validInstanceTLD(str: string) {
 const validTitleRegex = new RegExp(/(?=(.*\S.*))(?=^[^\r\n]+$)/, "g");
 export function validTitle(title?: string): boolean {
   // Initial title is null, minimum length is taken care of by textarea's minLength={3}
-  if (!title || title.length < 3) return true;
+  if (!title || title.length < displayNameMinLength) return true;
 
   return validTitleRegex.test(title);
 }
@@ -253,4 +254,13 @@ export function unreadCommentsCount(pv: PostView): number | undefined {
   return readComments >= postComments || readComments === 0
     ? undefined
     : postComments - readComments;
+}
+
+export function getFirstCharacter(text: string): string {
+  const trimmed = text.trim();
+  // Use codePointAt so titles starting with an emoji don't split into a broken surrogate char
+  const codePoint = trimmed.codePointAt(0);
+  return codePoint !== undefined
+    ? String.fromCodePoint(codePoint).toUpperCase()
+    : "?";
 }

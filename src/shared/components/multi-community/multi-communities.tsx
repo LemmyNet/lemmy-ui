@@ -50,6 +50,7 @@ import {
   intervalToQuery,
   intervalToSeconds,
 } from "@components/common/time-interval-filter";
+import { Separator } from "@components/common/separators";
 
 type MultiCommunitiesData = RouteDataResponse<{
   listMultiCommunitiesRes: PagedResponse<MultiCommunityView>;
@@ -198,7 +199,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
                     />
                   </div>
                 </div>
-                <hr />
+                <Separator />
               </>
             ))}
           </div>
