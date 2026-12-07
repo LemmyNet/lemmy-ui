@@ -57,6 +57,7 @@ export class FilterChipSelect extends Component<Props, State> {
         classNames: {
           containerOuter: [
             "choices",
+            "z-3",
             // "w-auto",
             // "d-inline-block",
           ],
