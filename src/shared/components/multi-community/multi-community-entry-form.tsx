@@ -49,6 +49,7 @@ export class MultiCommunityEntryForm extends Component<Props, State> {
           <div className="col-12">
             <FilterChipSelect
               label={"add_community"}
+              showSingleDeselect={false}
               multiple={false}
               allOptions={this.state.communitySearchOptions}
               selectedOptions={

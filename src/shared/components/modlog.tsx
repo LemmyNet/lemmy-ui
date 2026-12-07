@@ -666,6 +666,7 @@ const Filter = ({
   <FilterChipSelect
     label={title}
     multiple={false}
+    showSingleDeselect
     allOptions={options}
     selectedOptions={value ? [value.toString()] : []}
     onSearch={onSearch}

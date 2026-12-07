@@ -68,6 +68,7 @@ import { UserBadges } from "./common/user-badges";
 import { Icon, Spinner } from "./common/icon";
 import { PostListing } from "./post/post-listing";
 import { CommentNode } from "./comment/comment-node";
+import { PaginatorCursor } from "./common/paginator-cursor";
 
 type ResAndFilterData =
   | PostData
@@ -77,7 +78,6 @@ type ResAndFilterData =
   | PersonResData
   | ResolveData;
 
-// TODO test paging for all these
 type PostData = {
   type_: "posts";
   res: RequestState<PagedResponse<PostView>>;
@@ -169,7 +169,6 @@ const defaultCommunityData: CommunityData = {
 
 type MultiCommunityData = {
   type_: "multi_communities";
-  // TODO maybe change all these to res
   res: RequestState<PagedResponse<MultiCommunityView>>;
   searchTerm?: string;
   listingType: MultiCommunityListingType;
@@ -262,6 +261,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
         <h1 className="h4 mb-4">{I18NextService.i18n.t("search")}</h1>
         {this.selects}
         {this.results}
+        {this.paginator}
       </div>
     );
   }
@@ -279,7 +279,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               onSelect={val => handleSearchTypeChange(this, val)}
             />
           </div>
-          {/* TODO tag and community filtering could potentially be added? */}
           {type_ === "posts" && data.type_ === "posts" && (
             <ListPostsFilterBar
               listingType={data.listingType}
@@ -317,7 +316,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                 onCreatorSearch: val => handleCreatorSearch(this, val),
                 onCreatorSelect: choice =>
                   handleCreatorSelectChange(this, choice),
-                onSearch: () => this.search(),
+                onSearch: () => handleSearch(this),
               }}
               onShowSubscribedMobile={() => {}}
               onShowSidebarMobile={() => {}}
@@ -341,10 +340,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               onHidePostsWithMediaChange={hidePostsWithMedia =>
                 handlePostHidePostsWithMediaChange(this, hidePostsWithMedia)
               }
-              onCommunityTagIdChange={_tagId =>
-                // TODO
-                // handleCommunityTagIdChange(this, tagId)
-                () => {}}
+              onCommunityTagIdChange={() => {}}
             />
           )}
           {type_ === "comments" && data.type_ === "comments" && (
@@ -369,7 +365,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                 onCreatorSearch: val => handleCreatorSearch(this, val),
                 onCreatorSelect: choice =>
                   handleCreatorSelectChange(this, choice),
-                onSearch: () => this.search(),
+                onSearch: () => handleSearch(this),
               }}
               onSortChange={sort => handleCommentSortChange(this, sort)}
               onListingTypeChange={listingType =>
@@ -395,7 +391,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                   handleSearchTermChange(this, searchTerm),
                 onTitleOnlyChange: titleOnly =>
                   handlePostTitleOnlyChange(this, titleOnly),
-                onSearch: () => this.search(),
+                onSearch: () => handleSearch(this),
               }}
               onSortChange={sort => handleCommunitySortChange(this, sort)}
               onTimeIntervalChange={time =>
@@ -426,7 +422,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                   onCreatorSearch: val => handleCreatorSearch(this, val),
                   onCreatorSelect: choice =>
                     handleCreatorSelectChange(this, choice),
-                  onSearch: () => this.search(),
+                  onSearch: () => handleSearch(this),
                 }}
                 onSortChange={sort =>
                   handleMultiCommunitySortChange(this, sort)
@@ -452,7 +448,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                   handleSearchTermChange(this, searchTerm),
                 onTitleOnlyChange: titleOnly =>
                   handlePostTitleOnlyChange(this, titleOnly),
-                onSearch: () => this.search(),
+                onSearch: () => handleSearch(this),
               }}
               onSortChange={sort => handlePersonSortChange(this, sort)}
               onListingTypeChange={listingType =>
@@ -465,7 +461,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               className="col"
               onSubmit={async e => {
                 e.preventDefault();
-                await this.search();
+                await handleSearch(this);
               }}
             >
               <div className="input-group">
@@ -495,6 +491,20 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           )}
         </div>
       </>
+    );
+  }
+
+  get paginator() {
+    const { data } = this.state;
+    return (
+      data.res.state === "success" &&
+      data.type_ !== "resolve" && (
+        <PaginatorCursor
+          current={data.cursor}
+          resource={data.res}
+          onPageChange={cursor => handlePageChange(this, cursor)}
+        />
+      )
     );
   }
 
@@ -631,7 +641,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
       ));
     } else if (data.type_ === "users") {
       const users = data.res.state === "success" ? data.res.data.items : [];
-      // TODO replace this with the newer communities and multi-communities when those are done
       return users.map(u => (
         <div>
           <PersonListing
@@ -820,9 +829,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     // Setting data
     if (token === this.searchToken) {
       if (data.type_ === "posts") {
-        // TODO add tags, creatorId, communityId
         const res = await HttpService.client.getPosts({
-          // TODO add other terms
           search_term: data.searchTerm,
           community_id: data.selectedCommunityId,
           creator_id: data.selectedCreatorId,
@@ -1100,22 +1107,48 @@ function handleSearchTermChange(i: Search, searchTerm: string) {
   });
 }
 
-function handleCommunitySelectChange(i: Search, choice: Choice) {
+async function handleSearch(i: Search) {
+  i.setState(s => {
+    // Reset the cursor on new searches
+    if (s.data.type_ !== "resolve") {
+      s.data.cursor = undefined;
+    }
+
+    return s;
+  });
+  await i.search();
+}
+
+function handleCommunitySelectChange(i: Search, choice?: Choice) {
   i.setState(s => {
     if (isPostOrCommentType(s.data)) {
-      s.data.selectedCommunityId = getIdFromString(choice.value);
+      s.data.selectedCommunityId = choice
+        ? getIdFromString(choice.value)
+        : undefined;
     }
     return s;
   });
 }
 
-function handleCreatorSelectChange(i: Search, choice: Choice) {
+function handleCreatorSelectChange(i: Search, choice?: Choice) {
   i.setState(s => {
     if (isPostOrCommentType(s.data)) {
-      s.data.selectedCreatorId = getIdFromString(choice.value);
+      s.data.selectedCreatorId = choice
+        ? getIdFromString(choice.value)
+        : undefined;
     }
     return s;
   });
+}
+
+async function handlePageChange(i: Search, cursor: string | undefined) {
+  i.setState(s => {
+    if (s.data.type_ !== "resolve") {
+      s.data.cursor = cursor;
+    }
+    return s;
+  });
+  await i.search();
 }
 
 function handleSearchTypeChange(i: Search, type_: SearchTypeNoAll) {

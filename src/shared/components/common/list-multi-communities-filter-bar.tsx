@@ -23,7 +23,7 @@ type SearchProps = {
   onSearchTermChange: (val: string) => void;
   onTitleOnlyChange: (titleOnly: boolean) => void;
   onCreatorSearch: (val: string) => Promise<void>;
-  onCreatorSelect: (choice: Choice) => void;
+  onCreatorSelect: (choice?: Choice) => void;
   onSearch: () => Promise<void>;
 };
 
@@ -85,6 +85,7 @@ export function ListMultiCommunitiesFilterBar({
           <div className="col">
             <FilterChipSelect
               label={"all_creators"}
+              showSingleDeselect
               multiple={false}
               allOptions={search.creatorSearchOptions}
               selectedOptions={
@@ -93,7 +94,7 @@ export function ListMultiCommunitiesFilterBar({
                   : []
               }
               onSearch={search.onCreatorSearch}
-              onSelect={val => search.onCreatorSelect(val[0])}
+              onSelect={val => search.onCreatorSelect(val.at(0))}
             />
           </div>
           <form

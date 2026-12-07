@@ -171,6 +171,7 @@ const Filter = ({
     <div className="col-md-8">
       <FilterChipSelect
         multiple={false}
+        showSingleDeselect={false}
         allOptions={options}
         selectedOptions={[]}
         onSearch={onSearch}

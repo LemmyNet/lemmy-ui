@@ -550,6 +550,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 <div className="col-sm-10">
                   <FilterChipSelect
                     label={"select_a_community"}
+                    showSingleDeselect={false}
                     multiple={false}
                     allOptions={this.state.communitySearchOptions}
                     selectedOptions={
@@ -607,6 +608,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               <div className="col-sm-10">
                 <FilterChipSelect
                   label={"tags"}
+                  showSingleDeselect={false}
                   multiple
                   allOptions={this.props.selectedCommunityTags
                     .filter(t => !t.deleted)

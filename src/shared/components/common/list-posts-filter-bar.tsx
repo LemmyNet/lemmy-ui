@@ -43,9 +43,9 @@ type SearchProps = {
   onTitleOnlyChange: (titleOnly: boolean) => void;
   onUrlOnlyChange: (urlOnly: boolean) => void;
   onCommunitySearch: (val: string) => Promise<void>;
-  onCommunitySelect: (choice: Choice) => void;
+  onCommunitySelect: (choice?: Choice) => void;
   onCreatorSearch: (val: string) => Promise<void>;
-  onCreatorSelect: (choice: Choice) => void;
+  onCreatorSelect: (choice?: Choice) => void;
   onSearch: () => Promise<void>;
 };
 type ListPostsFilterBarProps = {
@@ -213,6 +213,7 @@ export function ListPostsFilterBar({
           <div className="col">
             <FilterChipSelect
               label={"all_communities"}
+              showSingleDeselect
               multiple={false}
               allOptions={search.communitySearchOptions}
               selectedOptions={
@@ -221,12 +222,13 @@ export function ListPostsFilterBar({
                   : []
               }
               onSearch={search.onCommunitySearch}
-              onSelect={val => search.onCommunitySelect(val[0])}
+              onSelect={val => search.onCommunitySelect(val.at(0))}
             />
           </div>
           <div className="col">
             <FilterChipSelect
               label={"all_creators"}
+              showSingleDeselect
               multiple={false}
               allOptions={search.creatorSearchOptions}
               selectedOptions={
@@ -235,7 +237,7 @@ export function ListPostsFilterBar({
                   : []
               }
               onSearch={search.onCreatorSearch}
-              onSelect={val => search.onCreatorSelect(val[0])}
+              onSelect={val => search.onCreatorSelect(val.at(0))}
             />
           </div>
           <form
