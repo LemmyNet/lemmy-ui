@@ -39,18 +39,18 @@ export function ListPersonsFilterBar({
   return (
     <>
       <div className="col">
-        <PersonListingTypeDropdown
-          currentOption={listingType}
-          showLocal={showLocal(siteRes)}
-          onSelect={onListingTypeChange}
-        />
-      </div>
-      <div className="col">
         <PersonSortDropdown
           currentOption={sort}
           onSelect={onSortChange}
 
           showLabel
+        />
+      </div>
+      <div className="col">
+        <PersonListingTypeDropdown
+          currentOption={listingType}
+          showLocal={showLocal(siteRes)}
+          onSelect={onListingTypeChange}
         />
       </div>
       {/* The search-related things */}
