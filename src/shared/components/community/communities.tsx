@@ -7,7 +7,7 @@ import {
 } from "@utils/helpers";
 import type { QueryParams } from "@utils/types";
 import { RouteDataResponse } from "@utils/types";
-import { Component, FormEvent, InfernoNode } from "inferno";
+import { Component, InfernoNode } from "inferno";
 import {
   CommunityResponse,
   CommunitySortType,
@@ -58,7 +58,6 @@ type CommunitiesData = RouteDataResponse<{
 
 interface CommunitiesState {
   listCommunitiesResponse: RequestState<PagedResponse<CommunityView>>;
-  searchText: string;
   isIsomorphic: boolean;
 }
 
@@ -107,7 +106,6 @@ export class Communities extends Component<
   private isoData = setIsoData<CommunitiesData>(this.context);
   state: CommunitiesState = {
     listCommunitiesResponse: EMPTY_REQUEST,
-    searchText: "",
     isIsomorphic: false,
   };
 
@@ -281,7 +279,6 @@ export class Communities extends Component<
                 <Icon icon="shuffle" />
               </button>
             </div>
-            <div className="col">{this.searchForm()}</div>
           </div>
           <div>{this.renderListingsTable()}</div>
           <PaginatorCursor
@@ -291,33 +288,6 @@ export class Communities extends Component<
           />
         </div>
       </div>
-    );
-  }
-
-  searchForm() {
-    return (
-      <form className="d-flex col" onSubmit={e => handleSearchSubmit(this, e)}>
-        <input
-          type="text"
-          id="communities-search"
-          className="form-control"
-          value={this.state.searchText}
-          placeholder={`${I18NextService.i18n.t("search")}...`}
-          onInput={e => handleSearchChange(this, e)}
-          required
-          minLength={3}
-        />
-        <label className="visually-hidden" htmlFor="communities-search">
-          {I18NextService.i18n.t("search")}
-        </label>
-        <button
-          type="submit"
-          className="btn btn-light border-light-subtle ms-1"
-          aria-label={I18NextService.i18n.t("search")}
-        >
-          <Icon icon="search" />
-        </button>
-      </form>
     );
   }
 
@@ -410,23 +380,6 @@ function handleListingTypeChange(i: Communities, val: ListingType) {
     listingType: val,
     cursor: undefined,
   });
-}
-
-function handleSearchChange(
-  i: Communities,
-  event: FormEvent<HTMLInputElement>,
-) {
-  i.setState({ searchText: event.target.value });
-}
-
-function handleSearchSubmit(i: Communities, event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-  const searchParamEncoded = i.state.searchText;
-  const { listingType } = i.props;
-  const context = i.context as RouterContext;
-  context.router.history.push(
-    `/search${getQueryString({ q: searchParamEncoded, type: "communities", listingType })}`,
-  );
 }
 
 async function handleVisitRandomCommunity(i: Communities) {
