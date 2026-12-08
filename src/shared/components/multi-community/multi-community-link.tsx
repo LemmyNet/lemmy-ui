@@ -12,6 +12,7 @@ interface Props {
   useApubName?: boolean;
   muted?: boolean;
   myUserInfo: MyUserInfo | undefined;
+  className?: string;
 }
 
 export class MultiCommunityLink extends Component<Props, never> {
@@ -27,7 +28,13 @@ export class MultiCommunityLink extends Component<Props, never> {
       this.props.realLink,
     );
 
-    const classes = `community-link ${this.props.muted ? "text-muted" : ""}`;
+    const classes = classNames(
+      "community-link",
+      {
+        "text-muted": this.props.muted,
+      },
+      this.props.className,
+    );
 
     return !this.props.realLink ? (
       <Link title={title} className={classes} to={link}>
@@ -42,7 +49,7 @@ export class MultiCommunityLink extends Component<Props, never> {
 
   name(title: string, serverStr?: string) {
     return (
-      <span className="overflow-wrap-unknownwhere">
+      <span className="overflow-wrap-anywhere">
         {title}
         {serverStr && <small className="text-muted">{serverStr}</small>}
       </span>
