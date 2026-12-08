@@ -145,7 +145,8 @@ function getButtonClass(followState?: CommunityFollowerState): string {
   } else {
     variant = "btn-warning border-light-subtle";
   }
-  return `btn btn-sm text-nowrap ${variant}`;
+
+  return classNames("btn btn-sm text-nowrap", variant);
 }
 
 @modalMixin
