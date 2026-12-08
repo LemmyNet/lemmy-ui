@@ -1,5 +1,5 @@
 import { capitalizeFirstLetter } from "@utils/helpers";
-import { formatRelativeDate } from "@utils/date";
+import { formatRelativeDate, formatDate } from "@utils/date";
 import { addMinutes, format, isBefore, parseISO } from "date-fns";
 import { Component } from "inferno";
 import { I18NextService } from "../../services";
@@ -12,11 +12,6 @@ interface MomentTimeProps {
   updated?: string;
   showAgo?: boolean;
   ignoreUpdated?: boolean;
-}
-
-function formatDate(input: string) {
-  const parsed = parseISO(input + "Z");
-  return format(parsed, "PPPPpppp");
 }
 
 @tippyMixin
