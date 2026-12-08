@@ -1,6 +1,6 @@
 import { capitalizeFirstLetter } from "@utils/helpers";
 import { formatRelativeDate, formatDate } from "@utils/date";
-import { addMinutes, format, isBefore, parseISO } from "date-fns";
+import { addMinutes, isBefore } from "date-fns";
 import { Component } from "inferno";
 import { I18NextService } from "../../services";
 import { Icon } from "./icon";
