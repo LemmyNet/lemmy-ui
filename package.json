@@ -143,6 +143,7 @@
     "import-sort-style-module": "^6.0.0",
     "lint-staged": "^17.6.0",
     "markdown-it-cjk-friendly": "^3.0.0",
+    "node-gyp": "^13.1.0",
     "prettier": "^3.9.10",
     "prettier-plugin-import-sort": "^0.0.7",
     "prettier-plugin-organize-imports": "^4.3.0",

@@ -11,6 +11,7 @@ type Props = {
   allOptions: Choice[];
   selectedOptions: string[];
   multiple: boolean;
+  showSingleDeselect: boolean;
   label?: NoOptionI18nKeys;
   className?: string;
   disabled?: boolean;
@@ -31,6 +32,15 @@ export class FilterChipSelect extends Component<Props, State> {
   };
 
   async componentDidMount() {
+    const {
+      allOptions,
+      selectedOptions,
+      showSingleDeselect,
+      label,
+      multiple,
+      onSearch,
+    } = this.props;
+
     // Only load choices on first mount
     const Choices = (await import("choices.js")).default;
     const element = this.selectRef.current;
@@ -39,18 +49,13 @@ export class FilterChipSelect extends Component<Props, State> {
         ? this.props.className.trim().split(/\s+/)
         : [];
       const choices = new Choices(element, {
-        choices: buildChoices(
-          this.props.allOptions,
-          this.props.selectedOptions,
-        ),
-        placeholderValue: this.props.label
-          ? I18NextService.i18n.t(this.props.label)
-          : undefined,
+        choices: buildChoices(allOptions, selectedOptions, showSingleDeselect),
+        placeholderValue: label ? I18NextService.i18n.t(label) : undefined,
         searchPlaceholderValue: I18NextService.i18n.t("search"),
         shouldSort: false,
-        removeItemButton: this.props.multiple,
+        removeItemButton: multiple,
         itemSelectText: "",
-        removeItemIconText: () => (this.props.multiple ? "×" : ""),
+        removeItemIconText: () => (multiple ? "×" : ""),
         noChoicesText: I18NextService.i18n.t("no_results"),
         noResultsText: I18NextService.i18n.t("none_found"),
         classNames: {
@@ -90,13 +95,13 @@ export class FilterChipSelect extends Component<Props, State> {
       this.setState({ choices });
 
       // If its searchable, add the search event
-      if (this.props.onSearch) {
+      if (onSearch) {
         // From MDN: "This feature is not standardized." and the event type is "A generic Event."
         // Not supported in Firefox and Safari
         element.addEventListener("search", (e: CustomEvent) => {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
           const searchText = e.detail.value as string;
-          this.props.onSearch?.(searchText);
+          onSearch?.(searchText);
         });
       }
     }
@@ -113,7 +118,11 @@ export class FilterChipSelect extends Component<Props, State> {
     if (this.state.choices && nextProps.onSearch) {
       this.state.choices.clearChoices(true, true);
       this.state.choices.setChoices(
-        buildChoices(nextProps.allOptions, nextProps.selectedOptions),
+        buildChoices(
+          nextProps.allOptions,
+          nextProps.selectedOptions,
+          nextProps.showSingleDeselect,
+        ),
       );
     }
   }
@@ -137,9 +146,17 @@ export class FilterChipSelect extends Component<Props, State> {
 function buildChoices(
   allOptions: Choice[],
   selectedOptions: string[],
+  showSingleDeselect: boolean,
 ): Choice[] {
   const newChoices = dedupByProperty(allOptions, option => option.value);
   newChoices.forEach(o => (o.selected = selectedOptions.includes(o.value)));
+
+  if (selectedOptions.length > 0 && showSingleDeselect) {
+    newChoices.push({
+      value: "-1",
+      label: I18NextService.i18n.t("clear_selection"),
+    });
+  }
 
   return newChoices;
 }
@@ -152,5 +169,10 @@ function handleSelect(i: FilterChipSelect, e: FormEvent<HTMLSelectElement>) {
     selectedVals.includes(o.value),
   );
 
-  i.props.onSelect(selected);
+  // -1 is a deselect
+  if (selectedVals.at(0) === "-1") {
+    i.props.onSelect([]);
+  } else {
+    i.props.onSelect(selected);
+  }
 }

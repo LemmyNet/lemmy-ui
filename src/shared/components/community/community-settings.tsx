@@ -657,6 +657,7 @@ export class CommunitySettings extends Component<RouteProps, State> {
           <div className="col-12 col-md-4">
             <FilterChipSelect
               label={"appoint_mod"}
+              showSingleDeselect={false}
               multiple={false}
               allOptions={this.state.addModSearchOptions}
               selectedOptions={[]}

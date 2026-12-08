@@ -1,23 +1,21 @@
 import {
-  allRSSUrl,
   commentsToFlatNodes,
   defaultPostListingMode,
+  defaultListingType,
   editComment,
   editPersonNotes,
   editPost,
   enableNsfw,
   handleWarnComment,
   handleWarnPost,
-  localRSSUrl,
   mixedToCommentSortType,
   mixedToPostSortType,
   reportToast,
   setIsoData,
-  showLocal,
-  subscribedRSSUrl,
   updateCommunityBlock,
   updatePersonBlock,
   WithHead,
+  defaultPostSortType,
 } from "@utils/app";
 import {
   getQueryParams,
@@ -81,7 +79,6 @@ import {
   PostId,
   ModEditPost,
 } from "lemmy-js-client";
-import { relTags } from "@utils/config";
 import { PostOrCommentType, InitialFetchRequest } from "@utils/types";
 import { mdToHtml } from "@utils/markdown";
 import { FirstLoadService, I18NextService } from "../../services";
@@ -98,7 +95,6 @@ import { CommentNodes } from "../comment/comment-nodes";
 import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
 import { htmlTags } from "../common/html-tags";
 import { Icon, Spinner } from "../common/icon";
-import { CommentSortDropdown, PostSortDropdown } from "../common/sort-dropdown";
 import { PostListings } from "../post/post-listings";
 import { SiteSidebar } from "./site-sidebar";
 import { PaginatorCursor } from "../common/paginator-cursor";
@@ -113,12 +109,7 @@ import { isBrowser } from "@utils/browser";
 import { DonationDialog } from "./donation-dialog";
 import { nowBoolean } from "@utils/date";
 import { BannedDialog } from "./banned-dialog";
-import { PostListingModeDropdown } from "@components/common/post-listing-mode-dropdown";
-import { ListingTypeDropdown } from "@components/common/listing-type-dropdown";
-import {
-  ExpandChipCheckbox,
-  FilterChipCheckbox,
-} from "@components/common/filter-chip-checkbox";
+import { ExpandChipCheckbox } from "@components/common/filter-chip-checkbox";
 import {
   ALL_TIME_INTERVAL,
   Interval,
@@ -126,9 +117,10 @@ import {
   intervalToQuery,
   intervalToSeconds,
   secondsToLargestInterval,
-  TimeIntervalFilter,
 } from "@components/common/time-interval-filter";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
+import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
+import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { SubscriptionList } from "../common/subscription-list";
 
@@ -151,7 +143,7 @@ interface HomeState {
 }
 
 interface HomeProps {
-  listingType?: ListingType;
+  listingType: ListingType;
   postOrCommentType: PostOrCommentType;
   sort: PostSortType | CommentSortType;
   time: Interval;
@@ -165,41 +157,6 @@ type HomeData = RouteDataResponse<{
   postsRes: PagedResponse<PostView>;
   commentsRes: PagedResponse<CommentView>;
 }>;
-
-function getRss(
-  listingType: ListingType,
-  sort: PostSortType,
-  feedToken: string | undefined,
-) {
-  let rss: string | undefined = undefined;
-
-  const queryString = getQueryString({ sort });
-  switch (listingType) {
-    case "all": {
-      rss = allRSSUrl(queryString);
-      break;
-    }
-    case "local": {
-      rss = localRSSUrl(queryString);
-      break;
-    }
-    case "subscribed": {
-      rss = feedToken ? subscribedRSSUrl(feedToken, queryString) : undefined;
-      break;
-    }
-  }
-
-  return (
-    rss && (
-      <>
-        <a href={rss} rel={relTags} title="RSS">
-          <Icon icon="rss" classes="text-muted small" />
-        </a>
-        <link rel="alternate" type="application/atom+xml" href={rss} />
-      </>
-    )
-  );
-}
 
 function getPostOrCommentTypeFromQuery(type?: string): PostOrCommentType {
   return type ? (type as PostOrCommentType) : "post";
@@ -251,7 +208,6 @@ export function getHomeQueryParams(
   myUserInfo?: MyUserInfo,
 ): HomeProps {
   const local_user = myUserInfo?.local_user_view.local_user;
-  const local_site = siteRes.site_view.local_site;
   return getQueryParams<HomeProps, Fallbacks>(
     {
       sort: getSortTypeFromQuery,
@@ -265,11 +221,8 @@ export function getHomeQueryParams(
     },
     source,
     {
-      sort:
-        local_user?.default_post_sort_type ?? local_site.default_post_sort_type,
-      listingType:
-        local_user?.default_listing_type ??
-        local_site.default_post_listing_type,
+      sort: defaultPostSortType(siteRes, myUserInfo),
+      listingType: defaultListingType(siteRes, myUserInfo),
       time:
         secondsToLargestInterval(local_user?.default_post_time_range_seconds) ??
         ALL_TIME_INTERVAL,
@@ -304,7 +257,10 @@ export class Home extends Component<HomeRouteProps, HomeState> {
     subscribedMultisCollapsed: false,
     isIsomorphic: false,
     markPageAsReadLoading: false,
-    postListingMode: defaultPostListingMode(this.isoData),
+    postListingMode: defaultPostListingMode(
+      this.isoData.siteRes,
+      this.isoData.myUserInfo,
+    ),
     selectButtonsHidden: true,
   };
 
@@ -707,7 +663,8 @@ export class Home extends Component<HomeRouteProps, HomeState> {
             <PostListings
               posts={posts}
               showCommunity
-              multiCommunity={false}
+              showNoPosts
+              showSubscribe
               showCrossPosts="small"
               showMarkRead="dropdown"
               viewOnly={false}
@@ -816,19 +773,18 @@ export class Home extends Component<HomeRouteProps, HomeState> {
 
   get selects() {
     const {
-      listingType,
       postOrCommentType,
+      listingType,
       sort,
       time,
       showHidden,
       showRead,
       hidePostsWithMedia,
     } = this.props;
+    const { siteRes, postListingMode, showSidebarMobile, selectButtonsHidden } =
+      this.state;
+    const myUserInfo = this.isoData.myUserInfo;
 
-    const { showSidebarMobile, selectButtonsHidden } = this.state;
-    const { myUserInfo } = this.isoData;
-
-    const hideTimeSelect = sort === "new" || sort === "old";
     return (
       <div className="mb-3">
         <div className="row row-cols-auto align-items-center g-1 ">
@@ -839,118 +795,62 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               onCheck={show => handleShowSidebarMobile(this, show)}
             />
           </div>
-          {this.props.postOrCommentType === "post" ? (
-            <>
-              <div className="col">
-                <PostSortDropdown
-                  currentOption={mixedToPostSortType(sort)}
-                  onSelect={val => handleSortChange(this, val)}
-                  showLabel
-                />
-              </div>
-            </>
-          ) : (
-            <div className="col">
-              <CommentSortDropdown
-                currentOption={mixedToCommentSortType(sort)}
-                onSelect={val => handleCommentSortChange(this, val)}
-                showLabel
-              />
-            </div>
-          )}
-          {/** TODO add show read posts also **/}
-          <div className="col">
-            <ListingTypeDropdown
-              currentOption={
-                listingType ??
-                this.state.siteRes.site_view.local_site
-                  .default_post_listing_type
-              }
-              showLocal={showLocal(this.isoData)}
-              showSubscribed
-              showSuggested={
-                !!this.isoData.siteRes.site_view.local_site
-                  .suggested_multi_community_id
-              }
-              showLabel
-              myUserInfo={myUserInfo}
-              onSelect={val => handleListingTypeChange(this, val)}
-            />
-          </div>
-          <div className="col">
-            <PostListingModeDropdown
-              currentOption={this.state.postListingMode}
-              onSelect={val => handlePostListingModeChange(this, val)}
-              showLabel
-            />
-          </div>
           <div className="col">
             <PostOrCommentTypeDropdown
               currentOption={postOrCommentType}
               onSelect={val => handlePostOrCommentTypeChange(this, val)}
             />
           </div>
-          {!hideTimeSelect && (
-            <div className="col">
-              <TimeIntervalFilter
-                interval={time}
-                onChange={val => handleTimeChange(this, val)}
-              />
-            </div>
+          {postOrCommentType === "post" && (
+            <ListPostsFilterBar
+              listingType={listingType}
+              listingMode={postListingMode}
+              sort={sort}
+              time={time}
+              siteRes={siteRes}
+              communityView={undefined}
+              communityTagId={undefined}
+              myUserInfo={myUserInfo}
+              showHidden={showHidden || true}
+              showRead={showRead || true}
+              hidePostsWithMedia={hidePostsWithMedia}
+              selectButtonsHidden={selectButtonsHidden}
+              onSortChange={sort => handleSortChange(this, sort)}
+              onListingTypeChange={listingType =>
+                handleListingTypeChange(this, listingType)
+              }
+              onListingModeChange={listingMode =>
+                handlePostListingModeChange(this, listingMode, myUserInfo)
+              }
+              onTimeIntervalChange={time => handleTimeChange(this, time)}
+              onHideSelectButtons={() => handleHideSelectButtons(this)}
+              onShowHiddenChange={hidden =>
+                handleShowHiddenChange(this, hidden)
+              }
+              onHideReadChange={hideRead =>
+                handleHideReadChange(this, hideRead)
+              }
+              onHidePostsWithMediaChange={hidePostsWithMedia =>
+                handleHidePostsWithMediaChange(this, hidePostsWithMedia)
+              }
+              onCommunityTagIdChange={() => {}}
+            />
           )}
-          <div className="col">
-            {getRss(
-              listingType ??
-                this.state.siteRes.site_view.local_site
-                  .default_post_listing_type,
-              sort,
-              myUserInfo?.my_feed_token,
-            )}
-          </div>
-          {myUserInfo && (
-            <button
-              className="col btn btn-ghost"
-              aria-label={I18NextService.i18n.t(
-                selectButtonsHidden ? "expand" : "collapse",
-              )}
-              onClick={_ => handleHideSelectButtons(this)}
-            >
-              <Icon icon={`chevrons-${selectButtonsHidden ? "down" : "up"}`} />
-            </button>
+          {postOrCommentType === "comment" && (
+            <ListCommentsFilterBar
+              listingType={listingType}
+              sort={mixedToCommentSortType(sort)}
+              time={time}
+              siteRes={siteRes}
+              myUserInfo={myUserInfo}
+              onSortChange={sort => handleCommentSortChange(this, sort)}
+              onListingTypeChange={listingType =>
+                handleListingTypeChange(this, listingType)
+              }
+              onTimeIntervalChange={time => handleTimeChange(this, time)}
+            />
           )}
         </div>
-        {postOrCommentType === "post" && myUserInfo && !selectButtonsHidden && (
-          <div className="row row-cols-auto g-3 mt-1">
-            <div className="col mt-0">
-              <FilterChipCheckbox
-                option={"show_hidden_posts"}
-                isChecked={showHidden ?? false}
-                onCheck={hidden => handleShowHiddenChange(this, hidden)}
-              />
-            </div>
-            <div className="col mt-0">
-              <FilterChipCheckbox
-                option={"hide_read_posts"}
-                isChecked={!(showRead ?? false)}
-                onCheck={hideRead => handleHideReadChange(this, hideRead)}
-              />
-            </div>
-            <div
-              className="col mt-0"
-              data-tippy-content={I18NextService.i18n.t(
-                "hide_memes_description",
-              )}
-            >
-              <FilterChipCheckbox
-                option={"hide_memes"}
-                isChecked={hidePostsWithMedia ?? false}
-                onCheck={hidePostsWithMedia =>
-                  handlePostsWithMediaChange(this, hidePostsWithMedia)
-                }
-              />
-            </div>
-          </div>
-        )}
       </div>
     );
   }
@@ -1133,7 +1033,7 @@ function handleListingTypeChange(i: Home, val: ListingType) {
 async function handlePostListingModeChange(
   i: Home,
   val: PostListingMode,
-  myUserInfo?: MyUserInfo,
+  myUserInfo: MyUserInfo | undefined,
 ) {
   i.setState({ postListingMode: val });
 
@@ -1163,7 +1063,7 @@ function handleHideReadChange(i: Home, hideRead: boolean) {
   });
 }
 
-function handlePostsWithMediaChange(i: Home, hidePostsWithMedia: boolean) {
+function handleHidePostsWithMediaChange(i: Home, hidePostsWithMedia: boolean) {
   i.updateUrl({
     hidePostsWithMedia,
     cursor: undefined,

@@ -421,7 +421,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                   </div>
                   <PostListings
                     showCommunity
-                    multiCommunity={false}
+                    showNoPosts={false}
+                    showSubscribe={false}
                     viewOnly
                     showMarkRead="hide"
                     posts={this.props.crossPosts}
@@ -546,6 +547,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 <div>
                   <FilterChipSelect
                     label={"select_a_community"}
+                    showSingleDeselect={false}
                     multiple={false}
                     allOptions={this.state.communitySearchOptions}
                     selectedOptions={
@@ -605,6 +607,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               <div>
                 <FilterChipSelect
                   label={"tags"}
+                  showSingleDeselect={false}
                   multiple
                   allOptions={this.props.selectedCommunityTags
                     .filter(t => !t.deleted)
@@ -701,7 +704,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               </div>
               <PostListings
                 showCommunity
-                multiCommunity={false}
+                showNoPosts={false}
+                showSubscribe={false}
                 viewOnly
                 showMarkRead="hide"
                 posts={suggestedPosts}
