@@ -69,6 +69,8 @@ import { Icon, Spinner } from "./common/icon";
 import { PostListing } from "./post/post-listing";
 import { CommentNode } from "./comment/comment-node";
 import { PaginatorCursor } from "./common/paginator-cursor";
+import { MultiCommunityListItem } from "./multi-community/multi-community-list-item";
+import { CommunityListItem } from "./community/community-list-item";
 
 type ResAndFilterData =
   | PostData
@@ -609,32 +611,34 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     } else if (data.type_ === "communities") {
       const communities =
         data.res.state === "success" ? data.res.data.items : [];
-      // TODO replace this with the newer communities and multi-communities when those are done
-      return communities.map(c => (
-        <div>
-          <CommunityLink
-            community={c.community}
-            myUserInfo={myUserInfo}
-            muted={false}
-          />
-          <CommunityBadges
-            className="ms-2 d-inline-flex"
-            community={c.community}
-            lessBadges
-          />
-        </div>
-      ));
+      return (
+        <ul className="list-group list-group-flush">
+          {communities.map(cv => (
+            <CommunityListItem
+              key={cv.community.id}
+              communityView={cv}
+              myUserInfo={myUserInfo}
+              loading={undefined}
+              onFollow={() => {}}
+            />
+          ))}
+        </ul>
+      );
     } else if (data.type_ === "multi_communities") {
       const multis = data.res.state === "success" ? data.res.data.items : [];
-      // TODO replace this with the newer communities and multi-communities when those are done
-      return multis.map(m => (
-        <div>
-          <MultiCommunityLink
-            multiCommunity={m.multi}
-            myUserInfo={myUserInfo}
-          />
-        </div>
-      ));
+      return (
+        <ul className="list-group list-group-flush">
+          {multis.map(v => (
+            <MultiCommunityListItem
+              key={v.multi.id}
+              multiCommunityView={v}
+              myUserInfo={myUserInfo}
+              loading={undefined}
+              onFollow={() => {}}
+            />
+          ))}
+        </ul>
+      );
     } else if (data.type_ === "users") {
       const users = data.res.state === "success" ? data.res.data.items : [];
       return users.map(u => (

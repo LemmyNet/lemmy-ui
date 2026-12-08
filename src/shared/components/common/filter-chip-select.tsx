@@ -7,6 +7,7 @@ import { I18NextService } from "@services/I18NextService";
 import { createRef, RefObject } from "inferno";
 
 type Props = {
+  id?: string;
   allOptions: Choice[];
   selectedOptions: string[];
   multiple: boolean;
@@ -44,45 +45,29 @@ export class FilterChipSelect extends Component<Props, State> {
     const Choices = (await import("choices.js")).default;
     const element = this.selectRef.current;
     if (element) {
+      const extraOuterClasses = this.props.className?.trim()
+        ? this.props.className.trim().split(/\s+/)
+        : [];
       const choices = new Choices(element, {
         choices: buildChoices(allOptions, selectedOptions, showSingleDeselect),
         placeholderValue: label ? I18NextService.i18n.t(label) : undefined,
+        searchPlaceholderValue: I18NextService.i18n.t("search"),
         shouldSort: false,
-        removeItemButton: true,
+        removeItemButton: multiple,
         itemSelectText: "",
-        // I'd like to use this instead of a dropdown deselect, but there's no way to update after first mount.
-        removeItemIconText: () => (multiple ? "x" : ""),
+        removeItemIconText: () => (multiple ? "×" : ""),
         noChoicesText: I18NextService.i18n.t("no_results"),
         noResultsText: I18NextService.i18n.t("none_found"),
         classNames: {
-          containerOuter: [
-            "choices",
-            "z-3",
-            // "w-auto",
-            // "d-inline-block",
-          ],
-          containerInner: [
-            // "choices__inner",
-            "form-select",
-            "form-select-sm",
-            "bg-light",
-            "border-light-subtle",
-            "no-caret",
-            // These classes ended up not working
-            // "btn",
-            // "btn-light",
-            // "btn-sm",
-            // "border-light-subtle",
-            // "w-auto",
-            // "d-inline-block",
-          ],
-          input: ["choices__input", "bg-light"],
+          containerOuter: ["choices", ...extraOuterClasses],
+          containerInner: ["choices__inner"],
+          input: ["choices__input"],
           inputCloned: ["choices__input--cloned"],
           list: ["choices__list"],
           listItems: ["choices__list--multiple"],
-          listSingle: ["choices__list--single", "p-0"],
+          listSingle: ["choices__list--single"],
           listDropdown: ["choices__list--dropdown"],
-          item: ["choices__item", "bg-light"],
+          item: ["choices__item"],
           itemSelectable: ["choices__item--selectable"],
           itemDisabled: ["choices__item--disabled"],
           itemChoice: ["choices__item--choice"],
@@ -90,10 +75,10 @@ export class FilterChipSelect extends Component<Props, State> {
           placeholder: ["choices__placeholder", "opacity-100"],
           group: ["choices__group"],
           groupHeading: ["choices__heading"],
-          button: ["btn", "btn-sm"],
+          button: ["choices__button"],
           activeState: ["is-active"],
           focusState: ["is-focused"],
-          openState: ["is-open", "p-absolute"],
+          openState: ["is-open"],
           disabledState: ["is-disabled"],
           highlightedState: ["is-highlighted"],
           selectedState: ["is-selected"],
@@ -122,6 +107,10 @@ export class FilterChipSelect extends Component<Props, State> {
     }
   }
 
+  componentWillUnmount() {
+    this.state.choices?.destroy();
+  }
+
   componentWillReceiveProps(
     nextProps: Readonly<{ children?: InfernoNode } & Props>,
   ) {
@@ -141,7 +130,7 @@ export class FilterChipSelect extends Component<Props, State> {
   render() {
     return (
       <select
-        id={this.state.id}
+        id={this.props.id ?? this.state.id}
         ref={this.selectRef}
         multiple={this.props.multiple}
         disabled={this.props.disabled}
