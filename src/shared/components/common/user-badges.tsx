@@ -6,7 +6,7 @@ import { MyUserInfo, Person, PersonActions } from "lemmy-js-client";
 import { isWeekOld } from "@utils/date";
 import { numToSI } from "@utils/helpers";
 import { Icon } from "./icon";
-import { badgeClasses } from "@components/common/badges";
+import { BADGE_CLASSES } from "@components/common/badges";
 
 interface UserBadgesProps {
   isBanned?: boolean;
@@ -31,7 +31,7 @@ export function RoleLabelPill({
 }) {
   return (
     <span
-      className={classes ?? badgeClasses}
+      className={classes ?? BADGE_CLASSES}
       aria-label={tooltip}
       data-tippy-content={tooltip}
     >
@@ -160,7 +160,7 @@ export class UserBadges extends Component<UserBadgesProps> {
               <RoleLabelPill
                 label={personNote}
                 tooltip={I18NextService.i18n.t("note_for_user")}
-                classes={classNames(badgeClasses, "text-wrap")}
+                classes={classNames(BADGE_CLASSES, "text-wrap")}
               />
             </span>
           )}
