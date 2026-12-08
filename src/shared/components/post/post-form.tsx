@@ -383,10 +383,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
             <div className="mb-3">
               {!this.props.localSite.image_upload_disabled && (
                 <>
-                  <label
-                    htmlFor="file-upload"
-                    className={"form-label"}
-                  >
+                  <label htmlFor="file-upload" className={"form-label"}>
                     {capitalizeFirstLetter(I18NextService.i18n.t("image"))}
                     <Icon icon="image" classes="icon-inline ms-1" />
                   </label>
@@ -471,10 +468,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
             </div>
             {url && isMedia(url) && (
               <div className="mb-3">
-                <label
-                  className="form-label"
-                  htmlFor="post-alt-text"
-                >
+                <label className="form-label" htmlFor="post-alt-text">
                   {I18NextService.i18n.t("column_alttext")}
                 </label>
                 <div>
@@ -493,10 +487,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
             )}
             {!isImage(url || "") && (
               <div className="mb-3">
-                <label
-                  className="form-label"
-                  htmlFor="post-custom-thumbnail"
-                >
+                <label className="form-label" htmlFor="post-custom-thumbnail">
                   {I18NextService.i18n.t("custom_thumbnail_url")}
                 </label>
                 <div>
@@ -534,25 +525,22 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 />
               </div>
             </div>
-<div className="mb-3">
+            <div className="mb-3">
               <label className="form-label">
-          {I18NextService.i18n.t("language")}
-        </label>
-        <LanguageSelect
+                {I18NextService.i18n.t("language")}
+              </label>
+              <LanguageSelect
                 allLanguages={this.props.allLanguages}
                 siteLanguages={this.props.siteLanguages}
                 selectedLanguageIds={selectedLangs}
                 multiple={false}
                 onChange={val => handleLanguageChange(this, val)}
                 myUserInfo={this.props.myUserInfo}
-        />
-      </div>
+              />
+            </div>
             {!this.props.post_view && (
               <div className="mb-3">
-                <label
-                  className="form-label"
-                  htmlFor="post-community"
-                >
+                <label className="form-label" htmlFor="post-community">
                   {I18NextService.i18n.t("community")}
                 </label>
                 <div>
@@ -593,10 +581,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           (!this.props.post_view ||
             this.state.form.scheduled_publish_time_at) && (
             <div className="mb-3">
-              <label
-                className="form-label"
-                htmlFor="post-schedule"
-              >
+              <label className="form-label" htmlFor="post-schedule">
                 {I18NextService.i18n.t("scheduled_publish_time")}
               </label>
               <div>
@@ -648,7 +633,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           onInput={e => handleHoneyPotChange(this, e)}
         />
         <div className="mb-3">
-        <button
+          <button
             disabled={!this.state.form.community_id || this.props.loading}
             type="submit"
             className="btn btn-light border-light-subtle me-2"
@@ -670,8 +655,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               {I18NextService.i18n.t("cancel")}
             </button>
           )}
-      </div>
-    </form>
+        </div>
+      </form>
     );
   }
 
