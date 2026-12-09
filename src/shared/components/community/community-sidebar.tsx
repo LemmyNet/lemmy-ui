@@ -61,7 +61,6 @@ interface SidebarState {
   showReportModal: boolean;
   reportLoading: boolean;
   reportError?: string;
-  searchText: string;
   notifications: CommunityNotificationsMode;
 }
 
@@ -70,7 +69,6 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
   state: SidebarState = {
     showReportModal: false,
     reportLoading: false,
-    searchText: "",
     notifications:
       this.props.communityView?.community_actions?.notifications ??
       "replies_and_mentions",
@@ -187,6 +185,34 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                       />
                     </>
                   )}
+                  {canViewCommunity_ && (
+                    <div className="d-block">
+                      <CommunityNotificationsDropdown
+                        currentOption={this.state.notifications}
+                        onSelect={val => handleNotificationChange(this, val)}
+                        className="btn btn-light border-light-subtle d-block w-100 text-wrap"
+                      />
+                    </div>
+                  )}
+                  {!this.props.myUserInfo && (
+                    <div className="alert alert-info mb-0" role="alert">
+                      <T
+                        i18nKey="community_not_logged_in_alert"
+                        interpolation={{
+                          community: name,
+                          instance: hostname(ap_id),
+                        }}
+                      >
+                        #<code className="user-select-all">#</code>#
+                      </T>
+                    </div>
+                  )}
+                  <button
+                    className="btn btn-light border-light-subtle d-block w-100"
+                    onClick={() => handleShowReportModal(this)}
+                  >
+                    {I18NextService.i18n.t("report_community")}
+                  </button>
 
                   <CommunityReportModal
                     onSubmit={reason => handleSubmitReport(this, reason)}
