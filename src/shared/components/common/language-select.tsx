@@ -5,8 +5,6 @@ import { Icon } from "./icon";
 import { FilterChipSelect } from "./filter-chip-select";
 
 type LanguageSelectProps = {
-  id?: string;
-  className?: string;
   allLanguages?: Language[];
   siteLanguages?: number[];
   selectedLanguageIds?: number[];
@@ -21,8 +19,6 @@ type LanguageSelectProps = {
 };
 
 export function LanguageSelect({
-  id,
-  className,
   allLanguages,
   siteLanguages,
   selectedLanguageIds,
@@ -61,8 +57,6 @@ export function LanguageSelect({
         </div>
       )}
       <FilterChipSelect
-        id={id}
-        className={className}
         label={title}
         multiple={multiple}
         showSingleDeselect={false}
