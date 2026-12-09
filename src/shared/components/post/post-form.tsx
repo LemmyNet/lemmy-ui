@@ -551,7 +551,6 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
             {I18NextService.i18n.t("language")}
           </label>
           <LanguageSelect
-            id="post-language"
             allLanguages={this.props.allLanguages}
             siteLanguages={this.props.siteLanguages}
             selectedLanguageIds={selectedLangs}
