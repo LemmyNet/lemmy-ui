@@ -432,7 +432,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           type="file"
           accept="image/*,video/*"
           name="file"
-          className="form-control"
+          className="form-control form-control-sm"
           disabled={userNotLoggedInOrBanned(this.props.myUserInfo)}
           onChange={e => handleImageUpload(this, e)}
         />
