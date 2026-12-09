@@ -596,7 +596,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 value={this.state.form.scheduled_publish_time_at}
                 min={unixTimeToLocalDateStr(Date.now())}
                 id="post-schedule"
-                className="form-control"
+                className="form-control form-control-sm"
                 onInput={e => handlePostScheduleChange(this, e)}
               />
             </div>
