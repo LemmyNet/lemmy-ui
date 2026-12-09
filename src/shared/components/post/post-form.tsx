@@ -306,11 +306,11 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         )}
         {this.editorType === "creator" && (
           <>
-            <div className="mb-3 row">
-              <label className="col-sm-2 col-form-label" htmlFor="post-title">
+            <div className="mb-3">
+              <label className="form-label" htmlFor="post-title">
                 {I18NextService.i18n.t("title")}
               </label>
-              <div className="col-sm-10">
+              <div>
                 <textarea
                   value={this.state.form.name}
                   id="post-title"
@@ -332,11 +332,11 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 {this.renderSuggestedPosts()}
               </div>
             </div>
-            <div className="mb-3 row">
-              <label className="col-sm-2 col-form-label" htmlFor="post-url">
+            <div className="mb-3">
+              <label className="form-label" htmlFor="post-url">
                 {I18NextService.i18n.t("url")}
               </label>
-              <div className="col-sm-10">
+              <div>
                 <input
                   type="url"
                   placeholder={I18NextService.i18n.t("optional")}
@@ -380,23 +380,20 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 )}
               </div>
             </div>
-            <div className="mb-3 row">
+            <div className="mb-3">
               {!this.props.localSite.image_upload_disabled && (
                 <>
-                  <label
-                    htmlFor="file-upload"
-                    className={"col-sm-2 col-form-label"}
-                  >
+                  <label htmlFor="file-upload" className={"form-label"}>
                     {capitalizeFirstLetter(I18NextService.i18n.t("image"))}
                     <Icon icon="image" classes="icon-inline ms-1" />
                   </label>
-                  <div className="col-sm-10">
+                  <div>
                     <input
                       id="file-upload"
                       type="file"
                       accept="image/*,video/*"
                       name="file"
-                      className="small col-sm-10 form-control"
+                      className="small form-control"
                       disabled={userNotLoggedInOrBanned(this.props.myUserInfo)}
                       onChange={e => handleImageUpload(this, e)}
                     />
@@ -424,7 +421,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                   </div>
                   <PostListings
                     showCommunity
-                    multiCommunity={false}
+                    showNoPosts={false}
+                    showSubscribe={false}
                     viewOnly
                     showMarkRead="hide"
                     posts={this.props.crossPosts}
@@ -470,14 +468,11 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               )}
             </div>
             {url && isMedia(url) && (
-              <div className="mb-3 row">
-                <label
-                  className="col-sm-2 col-form-label"
-                  htmlFor="post-alt-text"
-                >
+              <div className="mb-3">
+                <label className="form-label" htmlFor="post-alt-text">
                   {I18NextService.i18n.t("column_alttext")}
                 </label>
-                <div className="col-sm-10">
+                <div>
                   <input
                     autoComplete="false"
                     name="alt_text"
@@ -492,14 +487,11 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               </div>
             )}
             {!isImage(url || "") && (
-              <div className="mb-3 row">
-                <label
-                  className="col-sm-2 col-form-label"
-                  htmlFor="post-custom-thumbnail"
-                >
+              <div className="mb-3">
+                <label className="form-label" htmlFor="post-custom-thumbnail">
                   {I18NextService.i18n.t("custom_thumbnail_url")}
                 </label>
-                <div className="col-sm-10">
+                <div>
                   <input
                     type="url"
                     id="post-custom-thumbnail"
@@ -511,11 +503,11 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 </div>
               </div>
             )}
-            <div className="mb-3 row">
-              <label className="col-sm-2 col-form-label">
+            <div className="mb-3">
+              <label className="form-label">
                 {I18NextService.i18n.t("body")}
               </label>
-              <div className="col-sm-10">
+              <div>
                 <MarkdownTextArea
                   typeAndId={{
                     type_: "post",
@@ -534,25 +526,28 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 />
               </div>
             </div>
-            <LanguageSelect
-              allLanguages={this.props.allLanguages}
-              siteLanguages={this.props.siteLanguages}
-              selectedLanguageIds={selectedLangs}
-              multiple={false}
-              onChange={val => handleLanguageChange(this, val)}
-              myUserInfo={this.props.myUserInfo}
-            />
+            <div className="mb-3">
+              <label className="form-label">
+                {I18NextService.i18n.t("language")}
+              </label>
+              <LanguageSelect
+                allLanguages={this.props.allLanguages}
+                siteLanguages={this.props.siteLanguages}
+                selectedLanguageIds={selectedLangs}
+                multiple={false}
+                onChange={val => handleLanguageChange(this, val)}
+                myUserInfo={this.props.myUserInfo}
+              />
+            </div>
             {!this.props.post_view && (
-              <div className="mb-3 row align-items-center">
-                <label
-                  className="col-sm-2 col-form-label"
-                  htmlFor="post-community"
-                >
+              <div className="mb-3">
+                <label className="form-label" htmlFor="post-community">
                   {I18NextService.i18n.t("community")}
                 </label>
-                <div className="col-sm-10">
+                <div>
                   <FilterChipSelect
                     label={"select_a_community"}
+                    showSingleDeselect={false}
                     multiple={false}
                     allOptions={this.state.communitySearchOptions}
                     selectedOptions={
@@ -587,14 +582,11 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         {this.editorType === "creator" &&
           (!this.props.post_view ||
             this.state.form.scheduled_publish_time_at) && (
-            <div className="mb-3 row">
-              <label
-                className="col-sm-2 col-form-label"
-                htmlFor="post-schedule"
-              >
+            <div className="mb-3">
+              <label className="form-label" htmlFor="post-schedule">
                 {I18NextService.i18n.t("scheduled_publish_time")}
               </label>
-              <div className="col-sm-10">
+              <div>
                 <input
                   type="datetime-local"
                   value={this.state.form.scheduled_publish_time_at}
@@ -608,13 +600,14 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           )}
         {this.props.selectedCommunityTags &&
           this.props.selectedCommunityTags.length > 0 && (
-            <div className="mb-3 row">
-              <label className="col-sm-2 col-form-label" htmlFor="post-tags">
+            <div className="mb-3">
+              <label className="form-label" htmlFor="post-tags">
                 {I18NextService.i18n.t("tags")}
               </label>
-              <div className="col-sm-10">
+              <div>
                 <FilterChipSelect
                   label={"tags"}
+                  showSingleDeselect={false}
                   multiple
                   allOptions={this.props.selectedCommunityTags
                     .filter(t => !t.deleted)
@@ -642,31 +635,29 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           value={this.state.form.honeypot}
           onInput={e => handleHoneyPotChange(this, e)}
         />
-        <div className="mb-3 row">
-          <div className="col-sm-10">
-            <button
-              disabled={!this.state.form.community_id || this.props.loading}
-              type="submit"
-              className="btn btn-light border-light-subtle me-2"
-            >
-              {this.props.loading ? (
-                <Spinner />
-              ) : this.props.post_view ? (
-                capitalizeFirstLetter(I18NextService.i18n.t("save"))
-              ) : (
-                capitalizeFirstLetter(I18NextService.i18n.t("create"))
-              )}
-            </button>
-            {this.props.post_view && (
-              <button
-                type="button"
-                className="btn btn-light border-light-subtle"
-                onClick={() => handleCancel(this)}
-              >
-                {I18NextService.i18n.t("cancel")}
-              </button>
+        <div className="mb-3">
+          <button
+            disabled={!this.state.form.community_id || this.props.loading}
+            type="submit"
+            className="btn btn-light border-light-subtle me-2"
+          >
+            {this.props.loading ? (
+              <Spinner />
+            ) : this.props.post_view ? (
+              capitalizeFirstLetter(I18NextService.i18n.t("save"))
+            ) : (
+              capitalizeFirstLetter(I18NextService.i18n.t("create"))
             )}
-          </div>
+          </button>
+          {this.props.post_view && (
+            <button
+              type="button"
+              className="btn btn-light border-light-subtle"
+              onClick={() => handleCancel(this)}
+            >
+              {I18NextService.i18n.t("cancel")}
+            </button>
+          )}
         </div>
       </form>
     );
@@ -713,7 +704,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               </div>
               <PostListings
                 showCommunity
-                multiCommunity={false}
+                showNoPosts={false}
+                showSubscribe={false}
                 viewOnly
                 showMarkRead="hide"
                 posts={suggestedPosts}

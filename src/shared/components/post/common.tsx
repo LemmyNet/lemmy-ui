@@ -6,7 +6,7 @@ import { PersonListing } from "@components/person/person-listing";
 import { I18NextService } from "@services/index";
 import { linkTarget, setIsoData } from "@utils/app";
 import { relTags, torrentHelpUrl } from "@utils/config";
-import { formatRelativeDate } from "@utils/date";
+import { formatRelativeDate, formatDate } from "@utils/date";
 import { httpFrontendUrl } from "@utils/env";
 import { mdToHtmlInline } from "@utils/markdown";
 import { isMagnetLink, extractMagnetLinkDownloadName } from "@utils/media";
@@ -71,7 +71,10 @@ export function PostBadges({ post, tags, allLanguages }: PostBadgesProps) {
         </span>
       )}{" "}
       {post.scheduled_publish_time_at && (
-        <span className="me-1 badge text-bg-light">
+        <span
+          className="me-1 badge text-bg-light"
+          data-tippy-content={formatDate(post.scheduled_publish_time_at)}
+        >
           {I18NextService.i18n.t("publish_in_time", {
             time: formatRelativeDate(post.scheduled_publish_time_at, true),
           })}

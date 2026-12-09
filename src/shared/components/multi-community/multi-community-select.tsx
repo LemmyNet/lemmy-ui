@@ -36,6 +36,7 @@ export class MultiCommunitySelect extends Component<Props, State> {
       <FilterChipSelect
         label={"suggested_multi_community"}
         multiple={false}
+        showSingleDeselect
         allOptions={this.state.multiCommunitySearchOptions}
         selectedOptions={[(this.props.value ?? 0).toString()]}
         onSelect={choice => handleMultiCommunitySelect(this, choice)}
