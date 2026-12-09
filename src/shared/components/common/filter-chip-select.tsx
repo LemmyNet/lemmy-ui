@@ -11,6 +11,7 @@ type Props = {
   allOptions: Choice[];
   selectedOptions: string[];
   multiple: boolean;
+  showSingleDeselect: boolean;
   label?: NoOptionI18nKeys;
   className?: string;
   disabled?: boolean;
@@ -31,6 +32,15 @@ export class FilterChipSelect extends Component<Props, State> {
   };
 
   async componentDidMount() {
+    const {
+      allOptions,
+      selectedOptions,
+      showSingleDeselect,
+      label,
+      multiple,
+      onSearch,
+    } = this.props;
+
     // Only load choices on first mount
     const Choices = (await import("choices.js")).default;
     const element = this.selectRef.current;
@@ -39,48 +49,25 @@ export class FilterChipSelect extends Component<Props, State> {
         ? this.props.className.trim().split(/\s+/)
         : [];
       const choices = new Choices(element, {
-        choices: buildChoices(
-          this.props.allOptions,
-          this.props.selectedOptions,
-        ),
-        placeholderValue: this.props.label
-          ? I18NextService.i18n.t(this.props.label)
-          : undefined,
+        choices: buildChoices(allOptions, selectedOptions, showSingleDeselect),
+        placeholderValue: label ? I18NextService.i18n.t(label) : undefined,
+        searchPlaceholderValue: I18NextService.i18n.t("search"),
         shouldSort: false,
-        removeItemButton: true,
+        removeItemButton: multiple,
         itemSelectText: "",
-        removeItemIconText: () => (this.props.multiple ? `x` : ""),
+        removeItemIconText: () => (multiple ? "×" : ""),
         noChoicesText: I18NextService.i18n.t("no_results"),
         noResultsText: I18NextService.i18n.t("none_found"),
         classNames: {
-          containerOuter: [
-            "choices",
-            // "w-auto",
-            // "d-inline-block",
-            ...extraOuterClasses,
-          ],
-          containerInner: [
-            // "choices__inner",
-            "form-select",
-            "form-select-sm",
-            "bg-light",
-            "border-light-subtle",
-            "no-caret",
-            // These classes ended up not working
-            // "btn",
-            // "btn-light",
-            // "btn-sm",
-            // "border-light-subtle",
-            // "w-auto",
-            // "d-inline-block",
-          ],
-          input: ["choices__input", "bg-light"],
+          containerOuter: ["choices", ...extraOuterClasses],
+          containerInner: ["choices__inner"],
+          input: ["choices__input"],
           inputCloned: ["choices__input--cloned"],
           list: ["choices__list"],
           listItems: ["choices__list--multiple"],
-          listSingle: ["choices__list--single", "p-0"],
+          listSingle: ["choices__list--single"],
           listDropdown: ["choices__list--dropdown"],
-          item: ["choices__item", "bg-light"],
+          item: ["choices__item"],
           itemSelectable: ["choices__item--selectable"],
           itemDisabled: ["choices__item--disabled"],
           itemChoice: ["choices__item--choice"],
@@ -88,10 +75,10 @@ export class FilterChipSelect extends Component<Props, State> {
           placeholder: ["choices__placeholder", "opacity-100"],
           group: ["choices__group"],
           groupHeading: ["choices__heading"],
-          button: ["btn", "btn-sm"],
+          button: ["choices__button"],
           activeState: ["is-active"],
           focusState: ["is-focused"],
-          openState: ["is-open", "p-absolute"],
+          openState: ["is-open"],
           disabledState: ["is-disabled"],
           highlightedState: ["is-highlighted"],
           selectedState: ["is-selected"],
@@ -108,16 +95,20 @@ export class FilterChipSelect extends Component<Props, State> {
       this.setState({ choices });
 
       // If its searchable, add the search event
-      if (this.props.onSearch) {
+      if (onSearch) {
         // From MDN: "This feature is not standardized." and the event type is "A generic Event."
         // Not supported in Firefox and Safari
         element.addEventListener("search", (e: CustomEvent) => {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
           const searchText = e.detail.value as string;
-          this.props.onSearch?.(searchText);
+          onSearch?.(searchText);
         });
       }
     }
+  }
+
+  componentWillUnmount() {
+    this.state.choices?.destroy();
   }
 
   componentWillReceiveProps(
@@ -127,7 +118,11 @@ export class FilterChipSelect extends Component<Props, State> {
     if (this.state.choices && nextProps.onSearch) {
       this.state.choices.clearChoices(true, true);
       this.state.choices.setChoices(
-        buildChoices(nextProps.allOptions, nextProps.selectedOptions),
+        buildChoices(
+          nextProps.allOptions,
+          nextProps.selectedOptions,
+          nextProps.showSingleDeselect,
+        ),
       );
     }
   }
@@ -151,9 +146,17 @@ export class FilterChipSelect extends Component<Props, State> {
 function buildChoices(
   allOptions: Choice[],
   selectedOptions: string[],
+  showSingleDeselect: boolean,
 ): Choice[] {
   const newChoices = dedupByProperty(allOptions, option => option.value);
   newChoices.forEach(o => (o.selected = selectedOptions.includes(o.value)));
+
+  if (selectedOptions.length > 0 && showSingleDeselect) {
+    newChoices.push({
+      value: "-1",
+      label: I18NextService.i18n.t("clear_selection"),
+    });
+  }
 
   return newChoices;
 }
@@ -166,5 +169,10 @@ function handleSelect(i: FilterChipSelect, e: FormEvent<HTMLSelectElement>) {
     selectedVals.includes(o.value),
   );
 
-  i.props.onSelect(selected);
+  // -1 is a deselect
+  if (selectedVals.at(0) === "-1") {
+    i.props.onSelect([]);
+  } else {
+    i.props.onSelect(selected);
+  }
 }

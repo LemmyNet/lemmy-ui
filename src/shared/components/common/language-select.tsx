@@ -65,6 +65,7 @@ export function LanguageSelect({
         className={className}
         label={title}
         multiple={multiple}
+        showSingleDeselect={false}
         allOptions={filteredLangs}
         selectedOptions={selectedOptions}
         disabled={disabled}

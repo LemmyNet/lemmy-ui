@@ -146,6 +146,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
         new Viewer(i, {
           url: (image: { src: string }) => viewerJsFullSizeImageUrl(image),
           toolbar: false,
+          navigation: true,
         }),
       );
     });

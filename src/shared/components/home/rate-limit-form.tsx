@@ -14,6 +14,7 @@ const rateLimitTypes = [
   "comment",
   "search",
   "import_user_settings",
+  "resend_verification_email",
 ] as const;
 
 export type RateLimitType = (typeof rateLimitTypes)[number];

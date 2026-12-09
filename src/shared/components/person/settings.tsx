@@ -47,7 +47,13 @@ import {
   UserSettingsBackup,
   LowBandwidthMode,
 } from "lemmy-js-client";
-import { matrixUrl, fetchLimit, relTags } from "@utils/config";
+import {
+  matrixUrl,
+  fetchLimit,
+  relTags,
+  displayNameMinLength,
+  displayNameMaxLength,
+} from "@utils/config";
 import { FirstLoadService, UserService } from "../../services";
 import {
   EMPTY_REQUEST,
@@ -173,6 +179,7 @@ const Filter = ({
     <div className="col-md-8">
       <FilterChipSelect
         multiple={false}
+        showSingleDeselect={false}
         allOptions={options}
         selectedOptions={[]}
         onSearch={onSearch}
@@ -885,8 +892,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               value={this.state.saveUserSettingsForm.display_name}
               onInput={e => handleDisplayNameChange(this, e)}
               pattern="^(?!@)(.+)$"
-              minLength={3}
-              maxLength={50}
+              minLength={displayNameMinLength}
+              maxLength={displayNameMaxLength}
             />
           </div>
         </div>
@@ -923,7 +930,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               placeholder={I18NextService.i18n.t("optional")}
               value={this.state.saveUserSettingsForm.email}
               onInput={e => handleEmailChange(this, e)}
-              minLength={3}
+              minLength={displayNameMinLength}
             />
           </div>
         </div>
@@ -1234,7 +1241,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   }
 
   sortingAndFilteringCard() {
-    const myUserInfo = this.isoData.myUserInfo;
+    const { siteRes, myUserInfo } = this.isoData;
 
     return (
       <>
@@ -1250,11 +1257,10 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               currentOption={
                 this.state.saveUserSettingsForm.default_listing_type ?? "local"
               }
-              showLocal={showLocal(this.isoData)}
+              showLocal={showLocal(siteRes)}
               showSubscribed
               showSuggested={
-                !!this.isoData.siteRes.site_view.local_site
-                  .suggested_multi_community_id
+                !!siteRes.site_view.local_site.suggested_multi_community_id
               }
               myUserInfo={myUserInfo}
               showLabel={false}
@@ -1511,11 +1517,11 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   }
 
   totpSection() {
+    const myUserInfo = this.isoData.myUserInfo;
     const totpEnabled =
-      !!this.isoData.myUserInfo?.local_user_view.local_user.totp_2fa_enabled;
+      !!myUserInfo?.local_user_view.local_user.totp_2fa_enabled;
     const { generateTotpRes } = this.state;
     const totpActionStr = totpEnabled ? "disable_totp" : "enable_totp";
-    const myUserInfo = this.isoData.myUserInfo;
 
     return (
       <>

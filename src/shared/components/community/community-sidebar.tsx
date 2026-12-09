@@ -1,6 +1,6 @@
-import { getQueryString, hostname } from "@utils/helpers";
+import { hostname } from "@utils/helpers";
 import { amAdmin, amMod } from "@utils/roles";
-import { Component, FormEvent } from "inferno";
+import { Component } from "inferno";
 import { T } from "inferno-i18next-dess";
 import { NoOptionI18nKeys } from "i18next";
 import {
@@ -32,7 +32,6 @@ import { canViewCommunity, reportToast } from "@utils/app";
 import { CreatePostButton } from "@components/common/content-actions/create-item-buttons";
 import ModActionFormModal from "@components/common/modal/mod-action-form-modal";
 import { Link } from "inferno-router";
-import { RouterContext } from "inferno-router";
 
 interface SidebarProps {
   communityView: CommunityView;
@@ -62,7 +61,6 @@ interface SidebarState {
   showReportModal: boolean;
   reportLoading: boolean;
   reportError?: string;
-  searchText: string;
   notifications: CommunityNotificationsMode;
 }
 
@@ -71,7 +69,6 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
   state: SidebarState = {
     showReportModal: false,
     reportLoading: false,
-    searchText: "",
     notifications:
       this.props.communityView?.community_actions?.notifications ??
       "replies_and_mentions",
@@ -193,39 +190,13 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                   <>
                     {this.props.myUserInfo && this.blockCommunity()}
                     {canViewCommunity_ && (
-                      <>
-                        <div className="d-block">
-                          <CommunityNotificationsDropdown
-                            currentOption={this.state.notifications}
-                            onSelect={val =>
-                              handleNotificationChange(this, val)
-                            }
-                            className="btn btn-light border-light-subtle d-block w-100 text-wrap"
-                          />
-                        </div>
-                        <form
-                          className="d-flex"
-                          onSubmit={e => handleSearchSubmit(this, e)}
-                        >
-                          <input
-                            name="q"
-                            type="search"
-                            className="form-control flex-initial"
-                            placeholder={`${I18NextService.i18n.t("search")}...`}
-                            aria-label={I18NextService.i18n.t("search")}
-                            onInput={e => handleSearchChange(this, e)}
-                            required
-                            minLength={1}
-                          />
-                          <button
-                            type="submit"
-                            className="btn btn-outline-secondary ms-1"
-                            aria-label={I18NextService.i18n.t("search")}
-                          >
-                            <Icon icon="search" />
-                          </button>
-                        </form>
-                      </>
+                      <div className="d-block">
+                        <CommunityNotificationsDropdown
+                          currentOption={this.state.notifications}
+                          onSelect={val => handleNotificationChange(this, val)}
+                          className="btn btn-light border-light-subtle d-block w-100 text-wrap"
+                        />
+                      </div>
                     )}
                   </>
                   {!this.props.myUserInfo && (
@@ -420,25 +391,6 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
         this.props.communityView.community.local)
     );
   }
-}
-
-function handleSearchChange(
-  i: CommunitySidebar,
-  event: FormEvent<HTMLInputElement>,
-) {
-  i.setState({ searchText: event.target.value });
-}
-
-function handleSearchSubmit(
-  i: CommunitySidebar,
-  event: FormEvent<HTMLFormElement>,
-) {
-  event.preventDefault();
-  const searchParamEncoded = i.state.searchText;
-  const context = i.context as RouterContext;
-  context.router.history.push(
-    `/search${getQueryString({ q: searchParamEncoded, communityId: i.props.communityView.community.id.toString() })}`,
-  );
 }
 
 function handleShowReportModal(i: CommunitySidebar) {

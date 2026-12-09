@@ -43,9 +43,11 @@ import {
 import {
   archiveTodayUrl,
   ghostArchiveUrl,
+  displayNameMinLength,
   postMarkdownFieldCharacterLimit,
   relTags,
   webArchiveUrl,
+  postTitleMaxLength,
 } from "@utils/config";
 import { PostFormParams } from "@utils/types";
 import { I18NextService } from "../../services";
@@ -71,8 +73,6 @@ import { communityTagName } from "@components/community/community-tag";
 import { FilterChipSelect } from "@components/common/filter-chip-select";
 import { PostName } from "./common";
 import { NoOptionI18nKeys } from "i18next";
-
-const MAX_POST_TITLE_LENGTH = 200;
 
 interface PostFormProps {
   post_view?: PostView; // If a post is given, that means this is an edit
@@ -322,8 +322,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 }`}
                 required
                 rows={1}
-                minLength={3}
-                maxLength={MAX_POST_TITLE_LENGTH}
+                minLength={displayNameMinLength}
+                maxLength={postTitleMaxLength}
                 ref={this.postTitleRef}
               />
               {!validTitle(this.state.form.name) && (
@@ -426,7 +426,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 </div>
                 <PostListings
                   showCommunity
-                  multiCommunity={false}
+                  showNoPosts={false}
+                  showSubscribe={false}
                   viewOnly
                   showMarkRead="hide"
                   posts={this.props.crossPosts}
@@ -543,7 +544,6 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                 </label>
                 <LanguageSelect
                   id="post-language"
-                  className="mb-0"
                   allLanguages={this.props.allLanguages}
                   siteLanguages={this.props.siteLanguages}
                   selectedLanguageIds={selectedLangs}
@@ -563,7 +563,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
                   <FilterChipSelect
                     id="post-community"
                     label={"select_a_community"}
-                    className="mb-0"
+                    showSingleDeselect={false}
                     multiple={false}
                     allOptions={this.state.communitySearchOptions}
                     selectedOptions={
@@ -580,20 +580,6 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               )}
             </div>
           </>
-        )}
-        {this.props.enableNsfw && !this.props.isNsfwCommunity && (
-          <div className="form-check mb-2">
-            <input
-              className="form-check-input"
-              id="post-nsfw"
-              type="checkbox"
-              checked={this.state.form.nsfw}
-              onChange={e => handlePostNsfwChange(this, e)}
-            />
-            <label className="form-check-label small" htmlFor="post-nsfw">
-              {I18NextService.i18n.t("nsfw")}
-            </label>
-          </div>
         )}
         {this.editorType === "creator" &&
           (!this.props.post_view ||
@@ -627,7 +613,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               <FilterChipSelect
                 id="post-tags"
                 label={"tags"}
-                className="mb-0"
+                showSingleDeselect={false}
                 multiple
                 allOptions={this.props.selectedCommunityTags
                   .filter(t => !t.deleted)
@@ -644,6 +630,20 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               />
             </div>
           )}
+        {this.props.enableNsfw && !this.props.isNsfwCommunity && (
+          <div className="form-check mb-2">
+            <input
+              className="form-check-input"
+              id="post-nsfw"
+              type="checkbox"
+              checked={this.state.form.nsfw}
+              onChange={e => handlePostNsfwChange(this, e)}
+            />
+            <label className="form-check-label small" htmlFor="post-nsfw">
+              {I18NextService.i18n.t("nsfw")}
+            </label>
+          </div>
+        )}
         <input
           tabIndex={-1}
           autoComplete="false"
@@ -723,7 +723,8 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               </div>
               <PostListings
                 showCommunity
-                multiCommunity={false}
+                showNoPosts={false}
+                showSubscribe={false}
                 viewOnly
                 showMarkRead="hide"
                 posts={suggestedPosts}
@@ -931,7 +932,7 @@ async function handleCopySuggestedTitle(i: PostForm, suggestedTitle?: string) {
   if (suggestedTitle) {
     i.setState(
       s => (
-        (s.form.name = suggestedTitle?.substring(0, MAX_POST_TITLE_LENGTH)),
+        (s.form.name = suggestedTitle?.substring(0, postTitleMaxLength)),
         s
       ),
     );

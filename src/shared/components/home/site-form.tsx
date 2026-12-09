@@ -45,6 +45,12 @@ import {
   FilterOption,
 } from "@components/common/filter-chip-dropdown";
 import { Separator } from "@components/common/separators";
+import {
+  actorNameMaxLength,
+  actorNameMinLength,
+  displayNameMinLength,
+  validActorRegexPattern,
+} from "@utils/config";
 
 interface SiteFormProps {
   showLocal?: boolean;
@@ -180,8 +186,9 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
               value={this.state.siteForm.name}
               onInput={e => handleSiteNameChange(this, e)}
               required
-              minLength={3}
-              maxLength={20}
+              minLength={actorNameMinLength}
+              maxLength={actorNameMaxLength}
+              pattern={validActorRegexPattern}
             />
           </div>
         </div>
@@ -360,7 +367,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
               className="form-control"
               value={this.state.siteForm.slur_filter_regex}
               onInput={e => handleSiteSlurFilterRegex(this, e)}
-              minLength={3}
+              minLength={displayNameMinLength}
             />
           </div>
         </div>
@@ -564,7 +571,7 @@ export class SiteForm extends Component<SiteFormProps, SiteFormState> {
                   className="form-control"
                   value={this.state.siteForm.image_proxy_bypass_domains}
                   onInput={e => handleImageProxyBypassDomains(this, e)}
-                  minLength={3}
+                  minLength={displayNameMinLength}
                 />
               </div>
             </div>
