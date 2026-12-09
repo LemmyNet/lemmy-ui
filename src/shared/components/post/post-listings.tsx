@@ -97,6 +97,7 @@ export class PostListings extends Component<PostListingsProps, never> {
       <div className="post-listings">
         {this.posts.length > 0 ? (
           <div
+            key={this.props.postListingMode}
             className={
               this.props.postListingMode !== "list"
                 ? "row post-listings-grid"
