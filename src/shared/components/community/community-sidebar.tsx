@@ -1,6 +1,6 @@
-import { getQueryString, hostname } from "@utils/helpers";
+import { hostname } from "@utils/helpers";
 import { amAdmin, amMod } from "@utils/roles";
-import { Component, FormEvent } from "inferno";
+import { Component } from "inferno";
 import { T } from "inferno-i18next-dess";
 import { NoOptionI18nKeys } from "i18next";
 import {
@@ -32,8 +32,6 @@ import { canViewCommunity, reportToast } from "@utils/app";
 import { CreatePostButton } from "@components/common/content-actions/create-item-buttons";
 import ModActionFormModal from "@components/common/modal/mod-action-form-modal";
 import { Link } from "inferno-router";
-import { RouterContext } from "inferno-router";
-import { displayNameMinLength } from "@utils/config";
 
 interface SidebarProps {
   communityView: CommunityView;
@@ -143,7 +141,6 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                         <CreatePostButton
                           communityView={communityView}
                           myUserInfo={myUserInfo}
-                          className="btn btn-sm btn-light border-light-subtle d-block w-100 text-nowrap"
                         />
                       )}
                     </>
@@ -152,35 +149,10 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                     <CommunityNotificationsDropdown
                       currentOption={this.state.notifications}
                       onSelect={val => handleNotificationChange(this, val)}
-                      className="btn btn-sm btn-light border-light-subtle d-block w-100 text-nowrap"
-                      menuClassName="w-100 small py-1"
-                      itemClassName="small py-1"
+                      className="w-100"
                     />
                   )}
                   {this.moreActionsDropdown()}
-                  {canViewCommunity_ && (
-                    <form onSubmit={e => handleSearchSubmit(this, e)}>
-                      <div className="position-relative">
-                        <input
-                          name="q"
-                          type="search"
-                          className="form-control form-control-sm pe-5"
-                          placeholder={`${I18NextService.i18n.t("search")}...`}
-                          aria-label={I18NextService.i18n.t("search")}
-                          onInput={e => handleSearchChange(this, e)}
-                          required
-                          minLength={displayNameMinLength}
-                        />
-                        <button
-                          type="submit"
-                          className="btn btn-sm text-secondary position-absolute top-50 end-0 translate-middle-y me-1 border-0 d-flex align-items-center"
-                          aria-label={I18NextService.i18n.t("search")}
-                        >
-                          <Icon icon="search" />
-                        </button>
-                      </div>
-                    </form>
-                  )}
                   {!this.props.myUserInfo && (
                     <div className="alert alert-info mb-0" role="alert">
                       <T
@@ -473,25 +445,6 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
         this.props.communityView.community.local)
     );
   }
-}
-
-function handleSearchChange(
-  i: CommunitySidebar,
-  event: FormEvent<HTMLInputElement>,
-) {
-  i.setState({ searchText: event.target.value });
-}
-
-function handleSearchSubmit(
-  i: CommunitySidebar,
-  event: FormEvent<HTMLFormElement>,
-) {
-  event.preventDefault();
-  const searchParamEncoded = i.state.searchText;
-  const context = i.context as RouterContext;
-  context.router.history.push(
-    `/search${getQueryString({ q: searchParamEncoded, communityId: i.props.communityView.community.id.toString() })}`,
-  );
 }
 
 function handleShowReportModal(i: CommunitySidebar) {

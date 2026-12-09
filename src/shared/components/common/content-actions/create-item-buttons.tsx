@@ -13,7 +13,7 @@ export function CrossPostButton(props: CrossPostParams): InfernoNode {
   const label = I18NextService.i18n.t("cross_post");
   return (
     <Link
-      className="btn border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+      className="btn btn-sm border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
       to={{
         pathname: "/create_post",
         state: props,
@@ -31,15 +31,13 @@ export function CrossPostButton(props: CrossPostParams): InfernoNode {
 type CreatePostButtonProps = {
   communityView?: CommunityView;
   myUserInfo: MyUserInfo | undefined;
-  className?: string;
 };
 export function CreatePostButton({
   communityView,
   myUserInfo,
-  className,
 }: CreatePostButtonProps) {
   const classes = classNames(
-    className ?? "btn btn-light border-light-subtle d-block w-100",
+    "btn btn-sm btn-light border-light-subtle d-block w-100",
     {
       "no-click":
         communityView?.community.deleted ||
@@ -63,19 +61,12 @@ export function CreatePostButton({
 type CreateCommunityButtonProps = {
   localSite?: LocalSite;
   myUserInfo: MyUserInfo | undefined;
-  blockButton: boolean;
-  className?: string;
 };
 export function CreateCommunityButton({
   localSite,
   myUserInfo,
-  blockButton,
-  className,
 }: CreateCommunityButtonProps) {
-  const defaultClasses = blockButton
-    ? "btn btn-light border-light-subtle d-block w-100"
-    : "btn btn-sm btn-light border-light-subtle";
-  const classes = classNames(className ?? defaultClasses, {
+  const classes = classNames("btn btn-sm btn-light border-light-subtle", {
     "no-click": !(localSite && canCreateCommunity(localSite, myUserInfo)),
   });
 
@@ -88,18 +79,11 @@ export function CreateCommunityButton({
 
 type CreateMultiCommunityButtonProps = {
   myUserInfo: MyUserInfo | undefined;
-  blockButton: boolean;
-  className?: string;
 };
 export function CreateMultiCommunityButton({
   myUserInfo,
-  blockButton,
-  className,
 }: CreateMultiCommunityButtonProps) {
-  const defaultClasses = blockButton
-    ? "btn btn-light border-light-subtle d-block w-100"
-    : "btn btn-sm btn-light border-light-subtle";
-  const classes = classNames(className ?? defaultClasses, {
+  const classes = classNames("btn btn-sm btn-light border-light-subtle", {
     "no-click": userNotLoggedInOrBanned(myUserInfo),
   });
 

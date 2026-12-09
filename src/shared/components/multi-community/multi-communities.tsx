@@ -1,18 +1,12 @@
-import {
-  editMultiCommunity,
-  setIsoData,
-  showLocal,
-  WithHead,
-} from "@utils/app";
+import { editMultiCommunity, setIsoData, WithHead } from "@utils/app";
 import {
   getQueryParams,
   getQueryString,
   resourcesSettled,
-  numToSI,
 } from "@utils/helpers";
-import type { QueryParams } from "@utils/types";
-import { RouteDataResponse } from "@utils/types";
-import { Component, FormEvent, InfernoNode } from "inferno";
+import type { ItemIdAndRes, QueryParams } from "@utils/types";
+import { itemLoading, RouteDataResponse } from "@utils/types";
+import { Component, InfernoNode } from "inferno";
 import {
   LemmyHttp,
   ListMultiCommunities,
@@ -36,21 +30,23 @@ import {
   wrapClient,
 } from "@services/HttpService";
 import { htmlTags } from "@components/common/html-tags";
-import { Icon, Spinner } from "@components/common/icon";
-import { MultiCommunitiesSortDropdown } from "@components/common/sort-dropdown";
-import { SubscribeButton } from "@components/common/subscribe-button";
-import { displayNameMinLength, multiCommunityLimit } from "@utils/config";
+import { Spinner } from "@components/common/icon";
+import { multiCommunityLimit } from "@utils/config";
 import { getHttpBaseInternal } from "@utils/env";
 import { IRoutePropsWithFetch } from "@utils/routes";
 import { RouteComponentProps, RouterContext } from "inferno-router";
 import { scrollMixin } from "../mixins/scroll-mixin";
 import { isBrowser } from "@utils/browser";
 import { PaginatorCursor } from "@components/common/paginator-cursor";
-import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
-import { MultiCommunityLink } from "./multi-community-link";
-import { MultiCommunityListingTypeDropdown } from "@components/common/multi-community-listing-type-dropdown";
 import { CreateMultiCommunityButton } from "@components/common/content-actions/create-item-buttons";
-import { Separator } from "@components/common/separators";
+import { ListMultiCommunitiesFilterBar } from "@components/common/list-multi-communities-filter-bar";
+import {
+  Interval,
+  intervalFromQuery,
+  intervalToQuery,
+  intervalToSeconds,
+} from "@components/common/time-interval-filter";
+import { MultiCommunityListItem } from "./multi-community-list-item";
 
 type MultiCommunitiesData = RouteDataResponse<{
   listMultiCommunitiesRes: PagedResponse<MultiCommunityView>;
@@ -58,13 +54,14 @@ type MultiCommunitiesData = RouteDataResponse<{
 
 interface State {
   listMultiCommunitiesRes: RequestState<PagedResponse<MultiCommunityView>>;
-  searchText: string;
   isIsomorphic: boolean;
+  followRequest?: ItemIdAndRes<MultiCommunityId, MultiCommunityResponse>;
 }
 
 interface Props {
   listingType: MultiCommunityListingType;
   sort: MultiCommunitySortType;
+  time: Interval;
   cursor?: PaginationCursor;
 }
 
@@ -83,6 +80,7 @@ export function getMultiCommunitiesQueryParams(source?: string): Props {
     {
       listingType: getListingTypeFromQuery,
       sort: getSortTypeFromQuery,
+      time: intervalFromQuery,
       cursor: (cursor?: string) => cursor,
     },
     source,
@@ -102,7 +100,6 @@ export class MultiCommunities extends Component<RouteProps, State> {
   private isoData = setIsoData<MultiCommunitiesData>(this.context);
   state: State = {
     listMultiCommunitiesRes: EMPTY_REQUEST,
-    searchText: "",
     isIsomorphic: false,
   };
 
@@ -141,11 +138,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
     }`;
   }
 
-  renderListingsTable(): InfernoNode | void {
-    const nameCols = "col-6 col-md-6 col-lg-9";
-    // 3 of these: subscribers, communities, subscribe
-    const countCols = "col-6 col-md-2 col-lg-1";
-
+  renderListings(): InfernoNode | void {
     switch (this.state.listMultiCommunitiesRes.state) {
       case "loading":
         return (
@@ -154,63 +147,32 @@ export class MultiCommunities extends Component<RouteProps, State> {
           </h5>
         );
       case "success": {
+        const loadingId = this.state.followRequest
+          ? itemLoading(this.state.followRequest)
+          : undefined;
         return (
-          <div id="community_table">
-            <div className="d-none d-md-block">
-              <div className="row">
-                <div className={`${nameCols} fw-bold text-truncate`}>
-                  {I18NextService.i18n.t("name")}
-                </div>
-                <div className={`${countCols} fw-bold text-truncate`}>
-                  {I18NextService.i18n.t("subscribers")}
-                </div>
-                <div className={`${countCols} fw-bold text-truncate`}>
-                  {I18NextService.i18n.t("communities")}
-                </div>
-              </div>
-              <TableHr />
-            </div>
+          <ul className="list-group list-group-flush">
             {this.state.listMultiCommunitiesRes.data.items.map(v => (
-              <>
-                <div className="row">
-                  <ResponsiveTableRowHeader title={"name"} />
-                  <div className={nameCols}>
-                    <MultiCommunityLink
-                      multiCommunity={v.multi}
-                      myUserInfo={this.isoData.myUserInfo}
-                    />
-                  </div>
-                  <ResponsiveTableRowHeader title={"subscribers"} />
-                  <div className={countCols}>
-                    {numToSI(v.multi.subscribers)}
-                  </div>
-                  <ResponsiveTableRowHeader title={"communities"} />
-                  <div className={countCols}>
-                    {numToSI(v.multi.communities)}
-                  </div>
-                  <div className={countCols}>
-                    <SubscribeButton
-                      followState={v.follow_state}
-                      apId={v.multi.ap_id}
-                      onFollow={() => handleFollow(this, v.multi.id, true)}
-                      onUnFollow={() => handleFollow(this, v.multi.id, false)}
-                      showRemoteFetch={!this.isoData.myUserInfo}
-                    />
-                  </div>
-                </div>
-                <Separator />
-              </>
+              <MultiCommunityListItem
+                key={v.multi.id}
+                multiCommunityView={v}
+                myUserInfo={this.isoData.myUserInfo}
+                loading={loadingId === v.multi.id}
+                onFollow={(multiCommunityId, follow) =>
+                  handleFollow(this, multiCommunityId, follow)
+                }
+              />
             ))}
-          </div>
+          </ul>
         );
       }
     }
   }
 
   render() {
-    const { listingType, sort } = this.props;
+    const { listingType, sort, time } = this.props;
     const myUserInfo = this.isoData.myUserInfo;
-
+    const siteRes = this.isoData.siteRes;
     htmlTags({
       head: this.props.head,
       title: this.documentTitle,
@@ -220,34 +182,33 @@ export class MultiCommunities extends Component<RouteProps, State> {
     return (
       <div className="multi-communities container-lg">
         <div>
-          <h1 className="h4 mb-4">
-            {I18NextService.i18n.t("multi_communities")}
-          </h1>
-          <div className="row row-cols-auto align-items-center g-3 mb-2">
-            <div className="col">
-              <MultiCommunityListingTypeDropdown
-                currentOption={listingType}
-                showLocal={showLocal(this.isoData)}
-                showSubscribed
-                onSelect={val => handleListingTypeChange(this, val)}
-              />
-            </div>
-            <div className="col">
-              <MultiCommunitiesSortDropdown
-                currentOption={sort}
-                onSelect={val => handleSortChange(this, val)}
-                showLabel
-              />
-            </div>
-            <div className="col me-auto">
-              <CreateMultiCommunityButton
-                myUserInfo={myUserInfo}
-                blockButton={false}
-              />
-            </div>
-            <div className="col">{this.searchForm()}</div>
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h1 className="h4 mb-0">
+              {I18NextService.i18n.t("multi_communities")}
+            </h1>
+            <CreateMultiCommunityButton
+              myUserInfo={myUserInfo}
+              blockButton={false}
+            />
           </div>
-          <div>{this.renderListingsTable()}</div>
+
+          <div className="row align-items-center g-2 mb-3">
+            <div className="col-12 col-md-auto d-flex flex-wrap align-items-center gap-2">
+              <ListMultiCommunitiesFilterBar
+                listingType={listingType}
+                sort={sort}
+                time={time}
+                siteRes={siteRes}
+                onSortChange={sort => handleSortChange(this, sort)}
+                onListingTypeChange={listingType =>
+                  handleListingTypeChange(this, listingType)
+                }
+                onTimeIntervalChange={time => handleTimeChange(this, time)}
+              />
+            </div>
+          </div>
+
+          <div>{this.renderListings()}</div>
           <PaginatorCursor
             current={this.props.cursor}
             resource={this.state.listMultiCommunitiesRes}
@@ -258,39 +219,13 @@ export class MultiCommunities extends Component<RouteProps, State> {
     );
   }
 
-  searchForm() {
-    return (
-      <form className="d-flex col" onSubmit={e => handleSearchSubmit(this, e)}>
-        <input
-          type="text"
-          id="communities-search"
-          className="form-control"
-          value={this.state.searchText}
-          placeholder={`${I18NextService.i18n.t("search")}...`}
-          onInput={e => handleSearchChange(this, e)}
-          required
-          minLength={displayNameMinLength}
-        />
-        <label className="visually-hidden" htmlFor="communities-search">
-          {I18NextService.i18n.t("search")}
-        </label>
-        <button
-          type="submit"
-          className="btn btn-light border-light-subtle ms-1"
-          aria-label={I18NextService.i18n.t("search")}
-        >
-          <Icon icon="search" />
-        </button>
-      </form>
-    );
-  }
-
   updateUrl(props: Partial<Props>) {
-    const { listingType, sort, cursor } = { ...this.props, ...props };
+    const { listingType, sort, time, cursor } = { ...this.props, ...props };
 
     const queryParams: QueryParams<Props> = {
       listingType: listingType,
       sort: sort,
+      time: intervalToQuery(time),
       cursor,
     };
 
@@ -299,7 +234,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
 
   static fetchInitialData = async ({
     headers,
-    query: { listingType, sort, cursor },
+    query: { listingType, sort, time, cursor },
   }: InitialFetchRequest<PathProps, Props>): Promise<MultiCommunitiesData> => {
     const client = wrapClient(
       new LemmyHttp(getHttpBaseInternal(), { headers }),
@@ -308,6 +243,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
     const form: ListMultiCommunities = {
       type_: listingType,
       sort,
+      time_range_seconds: intervalToSeconds(time),
       limit: multiCommunityLimit,
       page_cursor: cursor,
     };
@@ -318,13 +254,14 @@ export class MultiCommunities extends Component<RouteProps, State> {
   };
 
   fetchToken?: symbol;
-  async refetch({ listingType, sort, cursor }: Props) {
+  async refetch({ listingType, sort, time, cursor }: Props) {
     const token = (this.fetchToken = Symbol());
     this.setState({ listMultiCommunitiesRes: LOADING_REQUEST });
     const listMultiCommunitiesRes =
       await HttpService.client.listMultiCommunities({
         type_: listingType,
         sort: sort,
+        time_range_seconds: intervalToSeconds(time),
         limit: multiCommunityLimit,
         page_cursor: cursor,
       });
@@ -357,6 +294,10 @@ function handleSortChange(i: MultiCommunities, val: MultiCommunitySortType) {
   i.updateUrl({ sort: val, cursor: undefined });
 }
 
+function handleTimeChange(i: MultiCommunities, val: Interval) {
+  i.updateUrl({ time: val, cursor: undefined });
+}
+
 function handleListingTypeChange(
   i: MultiCommunities,
   val: MultiCommunityListingType,
@@ -367,34 +308,18 @@ function handleListingTypeChange(
   });
 }
 
-function handleSearchChange(
-  i: MultiCommunities,
-  event: FormEvent<HTMLInputElement>,
-) {
-  i.setState({ searchText: event.target.value });
-}
-
-function handleSearchSubmit(
-  i: MultiCommunities,
-  event: FormEvent<HTMLFormElement>,
-) {
-  event.preventDefault();
-  const searchParamEncoded = i.state.searchText;
-  const { listingType } = i.props;
-  const context = i.context as RouterContext;
-  context.router.history.push(
-    `/search${getQueryString({ q: searchParamEncoded, type: "multi_communities", listingType })}`,
-  );
-}
-
 async function handleFollow(
   i: MultiCommunities,
   multi_community_id: MultiCommunityId,
   follow: boolean,
 ) {
+  i.setState({
+    followRequest: { id: multi_community_id, res: LOADING_REQUEST },
+  });
   const res = await HttpService.client.followMultiCommunity({
     multi_community_id,
     follow,
   });
+  i.setState({ followRequest: undefined });
   i.findAndUpdateMultiCommunity(res);
 }
