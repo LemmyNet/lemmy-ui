@@ -2,6 +2,7 @@ import { Component } from "inferno";
 import { I18NextService } from "../../services";
 import { PaginationCursor } from "lemmy-js-client";
 import { RequestState } from "@services/HttpService";
+import classNames from "classnames";
 
 interface PaginatedResource {
   next_page?: PaginationCursor;
@@ -66,7 +67,9 @@ export class PaginatorCursor extends Component<PaginatorCursorProps, never> {
         </button>
         <button
           type="button"
-          className="btn btn-sm btn-light border-light-subtle ms-2"
+          className={classNames("btn btn-sm btn-light border-light-subtle", {
+            "ms-2": this.prevPage,
+          })}
           disabled={isLoading || !this.nextPage}
           onClick={() => handleNext(this)}
         >

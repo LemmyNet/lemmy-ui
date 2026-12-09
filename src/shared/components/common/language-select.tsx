@@ -59,6 +59,7 @@ export function LanguageSelect({
       <FilterChipSelect
         label={title}
         multiple={multiple}
+        showSingleDeselect={false}
         allOptions={filteredLangs}
         selectedOptions={selectedOptions}
         disabled={disabled}

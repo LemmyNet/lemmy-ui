@@ -144,7 +144,9 @@ export class MarkdownTextArea extends Component<
           autosize.update(textarea);
         });
 
-        handleInsertInitialQuote(this);
+        if (this.props.typeAndId.type_ === "comment") {
+          handleInsertInitialQuote(this);
+        }
 
         if (this.props.focus) {
           textarea.focus();

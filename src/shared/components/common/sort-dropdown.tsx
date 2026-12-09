@@ -5,6 +5,7 @@ import {
   CommentSortType,
   CommunitySortType,
   MultiCommunitySortType,
+  PersonSortType,
   PostSortType,
 } from "lemmy-js-client";
 import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
@@ -136,6 +137,32 @@ export function MultiCommunitiesSortDropdown({
     >
       <SortingHelp />
     </FilterChipDropdown>
+  );
+}
+
+const personSortOptions: FilterOption<PersonSortType>[] = [
+  { i18n: "new", value: "new" },
+  { i18n: "old", value: "old" },
+  { i18n: "post_score", value: "post_score" },
+  { i18n: "comment_score", value: "comment_score" },
+];
+export function PersonSortDropdown({
+  currentOption,
+  onSelect,
+  showLabel,
+  className,
+}: SortDropdownProps<PersonSortType>) {
+  return (
+    <div className="d-flex align-items-center">
+      <FilterChipDropdown
+        label={showLabel ? "sort" : undefined}
+        allOptions={personSortOptions}
+        currentOption={personSortOptions.find(t => t.value === currentOption)}
+        onSelect={onSelect}
+        className={className}
+      />
+      <SortingHelp />
+    </div>
   );
 }
 
