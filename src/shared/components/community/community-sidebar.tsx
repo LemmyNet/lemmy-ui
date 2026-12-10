@@ -127,6 +127,8 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                         followState={
                           communityView.community_actions?.follow_state
                         }
+
+                        visibility={community.visibility}
                         apId={community.ap_id}
                         onFollow={() => handleFollow(this, true)}
                         onUnFollow={() => handleFollow(this, false)}
