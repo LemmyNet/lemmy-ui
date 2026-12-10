@@ -122,6 +122,8 @@ import {
   FilterOption,
 } from "@components/common/filter-chip-dropdown";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
+import { BADGE_CLASSES } from "@components/common/badges";
+import classNames from "classnames";
 
 type ProfileData = RouteDataResponse<{
   personRes: GetPersonDetailsResponse;
@@ -1060,13 +1062,13 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
               )}
               <div>
                 <ul className="list-inline mb-2">
-                  <li className="list-inline-item badge text-bg-light">
+                  <li className={classNames("list-inline-item", BADGE_CLASSES)}>
                     {I18NextService.i18n.t("number_of_posts", {
                       count: Number(pv.person.post_count),
                       formattedCount: numToSI(pv.person.post_count),
                     })}
                   </li>
-                  <li className="list-inline-item badge text-bg-light">
+                  <li className={classNames("list-inline-item", BADGE_CLASSES)}>
                     {I18NextService.i18n.t("number_of_comments", {
                       count: Number(pv.person.comment_count),
                       formattedCount: numToSI(pv.person.comment_count),

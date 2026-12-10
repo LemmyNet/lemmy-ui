@@ -282,7 +282,7 @@ export class MarkdownTextArea extends Component<
                   id={this.state.id}
                   ref={this.textAreaRef}
                   className={classNames(
-                    "form-control border-0 rounded-top-0 rounded-bottom",
+                    "form-control form-control-sm border-0 rounded-top-0 rounded-bottom",
                     {
                       "d-none": this.state.previewMode,
                     },

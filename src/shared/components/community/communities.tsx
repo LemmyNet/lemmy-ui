@@ -202,7 +202,6 @@ export class Communities extends Component<
               <CreateCommunityButton
                 localSite={localSite}
                 myUserInfo={myUserInfo}
-                blockButton={false}
               />
               <button
                 type="button"

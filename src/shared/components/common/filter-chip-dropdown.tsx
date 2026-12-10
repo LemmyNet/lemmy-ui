@@ -1,9 +1,7 @@
 import { I18NextService } from "@services/index";
-import { randomStr } from "@utils/helpers";
 import classNames from "classnames";
 import { NoOptionI18nKeys } from "i18next";
-import { RefObject } from "inferno";
-import { InfernoNode } from "inferno";
+import { InfernoNode, RefObject } from "inferno";
 import { Icon } from "./icon";
 
 export type FilterOption<T extends string> = {
@@ -40,7 +38,6 @@ export function FilterChipDropdown<T extends string>({
   autoClose,
   noCurrentText = "",
 }: FilterChipDropdownProps<T>) {
-  const id = randomStr();
   const labelTitle = label ? `${I18NextService.i18n.t(label)}: ` : "";
   const buttonTitle =
     labelTitle +
@@ -51,9 +48,10 @@ export function FilterChipDropdown<T extends string>({
       <div className="btn-group d-block">
         <button
           ref={buttonRef}
-          className={classNames("dropdown-toggle", className, {
-            "btn btn-sm btn-light border-light-subtle": className === undefined,
-          })}
+          className={classNames(
+            "dropdown-toggle btn btn-sm btn-light border-light-subtle",
+            className,
+          )}
           type="button"
           aria-expanded={false}
           data-bs-toggle="dropdown"
@@ -63,31 +61,39 @@ export function FilterChipDropdown<T extends string>({
           {buttonTitle}
         </button>
 
-        <ul className="dropdown-menu">
-          {allOptions.map(opt => (
-            <li>
-              <button
-                className={classNames(
-                  "dropdown-item",
-                  opt.bgColor && `bg-${opt.bgColor}`,
-                  {
-                    "fw-bold": currentOption?.value === opt.value,
-                  },
-                )}
-                id={`${id}-${opt.value}`}
-                value={opt.value}
-                type="button"
-                role="option"
-                aria-selected={currentOption?.value === opt.value}
-                onClick={() => onSelect(opt.value)}
-              >
-                {filterOptioni18nStr(opt)}
-              </button>
-            </li>
-          ))}
+        <ul className="dropdown-menu shadow-sm">
+          {allOptions.map(opt => {
+            const isSelected = currentOption?.value === opt.value;
+            return (
+              <li key={opt.value}>
+                <button
+                  className={classNames(
+                    "dropdown-item small d-flex align-items-center justify-content-between gap-2",
+                    opt.bgColor && `text-bg-${opt.bgColor}`,
+                    {
+                      "fw-semibold": isSelected,
+                    },
+                  )}
+                  value={opt.value}
+                  type="button"
+                  aria-current={isSelected ? "true" : undefined}
+                  onClick={() => onSelect(opt.value)}
+                >
+                  <span>{filterOptioni18nStr(opt)}</span>
+                  {isSelected && (
+                    <span className="flex-shrink-0 text-xs" aria-hidden="true">
+                      <Icon icon="check" />
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
           {children && (
             <>
-              <div className="dropdown-divider" />
+              <li>
+                <hr className="dropdown-divider my-1" />
+              </li>
               <li>{children}</li>
             </>
           )}
