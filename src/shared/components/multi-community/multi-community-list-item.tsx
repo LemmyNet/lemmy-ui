@@ -37,6 +37,7 @@ export function MultiCommunityListItem({
         <div className="flex-shrink-0">
           <SubscribeButton
             followState={follow_state}
+            visibility={undefined}
             apId={multi.ap_id}
             onFollow={() => onFollow(multi.id, true)}
             onUnFollow={() => onFollow(multi.id, false)}
