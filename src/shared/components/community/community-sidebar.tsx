@@ -18,7 +18,7 @@ import {
 } from "lemmy-js-client";
 import { mdToHtml } from "@utils/markdown";
 import { HttpService, I18NextService } from "../../services";
-import { CommunityBadges, getBadgeClass } from "../common/badges";
+import { CommunityBadges } from "../common/badges";
 import { BannerIconHeader } from "../common/banner-icon-header";
 import { Icon } from "../common/icon";
 import { SubscribeButton } from "../common/subscribe-button";
@@ -152,7 +152,10 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                   )}
                   {this.moreActionsDropdown()}
                   {!this.props.myUserInfo && (
-                    <div className="alert alert-info mb-0" role="alert">
+                    <div
+                      className="alert alert-info p-2 small lh-sm mb-0"
+                      role="alert"
+                    >
                       <T
                         i18nKey="community_not_logged_in_alert"
                         interpolation={{
@@ -160,7 +163,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                           instance: hostname(ap_id),
                         }}
                       >
-                        #<code className="user-select-all">#</code>#
+                        #<code className="user-select-all text-break">#</code>#
                       </T>
                     </div>
                   )}
@@ -185,34 +188,6 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                       />
                     </>
                   )}
-                  {canViewCommunity_ && (
-                    <div className="d-block">
-                      <CommunityNotificationsDropdown
-                        currentOption={this.state.notifications}
-                        onSelect={val => handleNotificationChange(this, val)}
-                        className="btn btn-light border-light-subtle d-block w-100 text-wrap"
-                      />
-                    </div>
-                  )}
-                  {!this.props.myUserInfo && (
-                    <div className="alert alert-info mb-0" role="alert">
-                      <T
-                        i18nKey="community_not_logged_in_alert"
-                        interpolation={{
-                          community: name,
-                          instance: hostname(ap_id),
-                        }}
-                      >
-                        #<code className="user-select-all">#</code>#
-                      </T>
-                    </div>
-                  )}
-                  <button
-                    className="btn btn-light border-light-subtle d-block w-100"
-                    onClick={() => handleShowReportModal(this)}
-                  >
-                    {I18NextService.i18n.t("report_community")}
-                  </button>
 
                   <CommunityReportModal
                     onSubmit={reason => handleSubmitReport(this, reason)}
@@ -261,7 +236,6 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                 />
                 <CommunityBadges
                   community={communityView.community}
-                  badgeClassNames={getBadgeClass(true)}
                   className="mt-1"
                 />
                 {this.mods()}
