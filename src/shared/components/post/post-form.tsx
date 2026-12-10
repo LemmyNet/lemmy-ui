@@ -73,8 +73,7 @@ import { communityTagName } from "@components/community/community-tag";
 import { FilterChipSelect } from "@components/common/filter-chip-select";
 import { PostName } from "./common";
 import { NoOptionI18nKeys } from "i18next";
-
-const FIELD_LABEL_CLASS = "form-label small fw-medium mb-1";
+import classNames from "classnames";
 
 interface PostFormProps {
   post_view?: PostView; // If a post is given, that means this is an edit
@@ -332,16 +331,16 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
   renderTitleField(): InfernoNode {
     return (
       <div className="mb-2">
-        <label className={FIELD_LABEL_CLASS} htmlFor="post-title">
+        <label className="form-label" htmlFor="post-title">
           {I18NextService.i18n.t("title")}
         </label>
         <textarea
           value={this.state.form.name}
           id="post-title"
           onInput={e => handlePostNameChange(this, e)}
-          className={`form-control ${
-            !validTitle(this.state.form.name) ? "is-invalid" : ""
-          }`}
+          className={classNames("form-control form-control-sm", {
+            "is-invalid": !validTitle(this.state.form.name),
+          })}
           required
           rows={1}
           minLength={displayNameMinLength}
@@ -359,18 +358,19 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
   }
 
   renderUrlField(): InfernoNode {
+    const ARCHIVE_LINK_CLASS = "text-muted text-xs fw-bold";
     const url = this.state.form.url;
 
     return (
       <div className="mb-2">
-        <label className={FIELD_LABEL_CLASS} htmlFor="post-url">
+        <label className="form-label" htmlFor="post-url">
           {I18NextService.i18n.t("url")}
         </label>
         <input
           type="url"
           placeholder={I18NextService.i18n.t("optional")}
           id="post-url"
-          className="form-control"
+          className="form-control form-control-sm"
           value={url}
           onInput={e => handlePostUrlChange(this, e)}
           onPaste={e => handleImageUploadPaste(this, e)}
@@ -389,21 +389,21 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
           <div className="mt-1 d-flex flex-wrap gap-2">
             <a
               href={`${webArchiveUrl}/save/${encodeURIComponent(url)}`}
-              className="text-muted text-xs fw-bold"
+              className={ARCHIVE_LINK_CLASS}
               rel={relTags}
             >
               archive.org {I18NextService.i18n.t("archive_link")}
             </a>
             <a
               href={`${ghostArchiveUrl}/search${getQueryString({ term: url })}`}
-              className="text-muted text-xs fw-bold"
+              className={ARCHIVE_LINK_CLASS}
               rel={relTags}
             >
               ghostarchive.org {I18NextService.i18n.t("archive_link")}
             </a>
             <a
               href={`${archiveTodayUrl}/${getQueryString({ run: "1", url })}`}
-              className="text-muted text-xs fw-bold"
+              className={ARCHIVE_LINK_CLASS}
               rel={relTags}
             >
               archive.today {I18NextService.i18n.t("archive_link")}
@@ -414,58 +414,55 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
     );
   }
 
-  renderImageField(): InfernoNode | null {
-    if (this.props.localSite.image_upload_disabled) {
-      return null;
-    }
-
+  renderImageField(): InfernoNode {
     const url = this.state.form.url;
 
     return (
-      <div className="mb-2">
-        <label htmlFor="file-upload" className={FIELD_LABEL_CLASS}>
-          {capitalizeFirstLetter(I18NextService.i18n.t("image"))}
-          <Icon icon="image" classes="icon-inline ms-1" />
-        </label>
-        <input
-          id="file-upload"
-          type="file"
-          accept="image/*,video/*"
-          name="file"
-          className="form-control form-control-sm"
-          disabled={userNotLoggedInOrBanned(this.props.myUserInfo)}
-          onChange={e => handleImageUpload(this, e)}
-        />
-        {this.state.imageLoading && <Spinner />}
-        {url && isImage(url) && (
-          <img src={url} className="img-fluid mt-2" alt="" />
-        )}
-        {this.state.uploadedImage && (
-          <button
-            type="button"
-            className="btn btn-danger btn-sm mt-2"
-            onClick={() => handleImageDelete(this)}
-          >
-            <Icon icon="x" classes="icon-inline me-1" />
-            {capitalizeFirstLetter(I18NextService.i18n.t("delete"))}
-          </button>
-        )}
-      </div>
+      !this.props.localSite.image_upload_disabled && (
+        <div className="mb-2">
+          <label htmlFor="file-upload" className="form-label">
+            {capitalizeFirstLetter(I18NextService.i18n.t("image"))}
+            <Icon icon="image" classes="icon-inline ms-1" />
+          </label>
+          <input
+            id="file-upload"
+            type="file"
+            accept="image/*,video/*"
+            name="file"
+            className="form-control form-control-sm"
+            disabled={userNotLoggedInOrBanned(this.props.myUserInfo)}
+            onChange={e => handleImageUpload(this, e)}
+          />
+          {this.state.imageLoading && <Spinner />}
+          {url && isImage(url) && (
+            <img src={url} className="img-fluid mt-2" alt="" />
+          )}
+          {this.state.uploadedImage && (
+            <button
+              type="button"
+              className="btn btn-danger btn-sm mt-2"
+              onClick={() => handleImageDelete(this)}
+            >
+              <Icon icon="x" classes="icon-inline me-1" />
+              {capitalizeFirstLetter(I18NextService.i18n.t("delete"))}
+            </button>
+          )}
+        </div>
+      )
     );
   }
 
-  renderCrossPosts(): InfernoNode | null {
-    if (!this.props.crossPosts || this.props.crossPosts.length === 0) {
-      return null;
-    }
-
+  renderCrossPosts(): InfernoNode {
     return (
-      <div className="mb-2">
-        <div className="mt-1 mb-1 text-muted text-xs fw-bold">
-          {I18NextService.i18n.t("cross_posts")}
+      this.props.crossPosts &&
+      this.props.crossPosts.length > 0 && (
+        <div className="mb-2">
+          <div className="mt-1 mb-1 text-muted text-xs fw-bold">
+            {I18NextService.i18n.t("cross_posts")}
+          </div>
+          {this.renderReadOnlyPosts(this.props.crossPosts)}
         </div>
-        {this.renderReadOnlyPosts(this.props.crossPosts)}
-      </div>
+      )
     );
   }
 
@@ -476,7 +473,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
       <>
         {url && isMedia(url) && (
           <div className="mb-2">
-            <label className={FIELD_LABEL_CLASS} htmlFor="post-alt-text">
+            <label className="form-label" htmlFor="post-alt-text">
               {I18NextService.i18n.t("column_alttext")}
             </label>
             <input
@@ -484,7 +481,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
               name="alt_text"
               placeholder={I18NextService.i18n.t("optional")}
               type="text"
-              className="form-control"
+              className="form-control form-control-sm"
               id="post-alt-text"
               value={this.state.form.alt_text}
               onInput={e => handleAltTextChange(this, e)}
@@ -493,17 +490,14 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         )}
         {!isImage(url || "") && (
           <div className="mb-2">
-            <label
-              className={FIELD_LABEL_CLASS}
-              htmlFor="post-custom-thumbnail"
-            >
+            <label className="form-label" htmlFor="post-custom-thumbnail">
               {I18NextService.i18n.t("custom_thumbnail_url")}
             </label>
             <input
               type="url"
               id="post-custom-thumbnail"
               placeholder={I18NextService.i18n.t("optional")}
-              className="form-control"
+              className="form-control form-control-sm"
               value={this.state.form.custom_thumbnail}
               onInput={e => handleCustomThumbnailChange(this, e)}
             />
@@ -516,7 +510,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
   renderBodyField(): InfernoNode {
     return (
       <div className="mb-2">
-        <label className={FIELD_LABEL_CLASS} htmlFor="post-body">
+        <label className="form-label" htmlFor="post-body">
           {I18NextService.i18n.t("body")}
         </label>
         <MarkdownTextArea
@@ -547,7 +541,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
     return (
       <div className="row g-2 mb-2">
         <div className="col-12 col-md">
-          <label className={FIELD_LABEL_CLASS} htmlFor="post-language">
+          <label className="form-label" htmlFor="post-language">
             {I18NextService.i18n.t("language")}
           </label>
           <LanguageSelect
@@ -561,7 +555,7 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         </div>
         {!this.props.post_view && (
           <div className="col-12 col-md">
-            <label className={FIELD_LABEL_CLASS} htmlFor="post-community">
+            <label className="form-label" htmlFor="post-community">
               {I18NextService.i18n.t("community")}
             </label>
             <FilterChipSelect
@@ -584,79 +578,74 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
     );
   }
 
-  renderScheduleField(): InfernoNode | null {
-    if (this.props.post_view && !this.state.form.scheduled_publish_time_at) {
-      return null;
-    }
-
+  renderScheduleField(): InfernoNode {
     return (
-      <div className="mb-2">
-        <label className={FIELD_LABEL_CLASS} htmlFor="post-schedule">
-          {I18NextService.i18n.t("scheduled_publish_time")}
-        </label>
-        <input
-          type="datetime-local"
-          value={this.state.form.scheduled_publish_time_at}
-          min={unixTimeToLocalDateStr(Date.now())}
-          id="post-schedule"
-          className="form-control form-control-sm"
-          onInput={e => handlePostScheduleChange(this, e)}
-        />
-      </div>
+      (!this.props.post_view || this.state.form.scheduled_publish_time_at) && (
+        <div className="mb-2">
+          <label className="form-label" htmlFor="post-schedule">
+            {I18NextService.i18n.t("scheduled_publish_time")}
+          </label>
+          <input
+            type="datetime-local"
+            value={this.state.form.scheduled_publish_time_at}
+            min={unixTimeToLocalDateStr(Date.now())}
+            id="post-schedule"
+            className="form-control form-control-sm"
+            onInput={e => handlePostScheduleChange(this, e)}
+          />
+        </div>
+      )
     );
   }
 
-  renderTagsField(): InfernoNode | null {
-    if (
-      !this.props.selectedCommunityTags ||
-      this.props.selectedCommunityTags.length === 0
-    ) {
-      return null;
-    }
-
+  renderTagsField(): InfernoNode {
     return (
-      <div className="mb-2">
-        <label className={FIELD_LABEL_CLASS} htmlFor="post-tags">
-          {I18NextService.i18n.t("tags")}
-        </label>
-        <FilterChipSelect
-          id="post-tags"
-          label={"tags"}
-          showSingleDeselect={false}
-          multiple
-          allOptions={this.props.selectedCommunityTags
-            .filter(t => !t.deleted)
-            .map(tag => {
-              return {
-                value: tag.id.toString(),
-                label: communityTagName(tag),
-              };
-            })}
-          selectedOptions={(this.state.form.tags ?? []).map(t => t.toString())}
-          onSelect={choices => handleTagsChange(this, choices)}
-        />
-      </div>
+      this.props.selectedCommunityTags &&
+      this.props.selectedCommunityTags.length > 0 && (
+        <div className="mb-2">
+          <label className="form-label" htmlFor="post-tags">
+            {I18NextService.i18n.t("tags")}
+          </label>
+          <FilterChipSelect
+            id="post-tags"
+            label={"tags"}
+            showSingleDeselect={false}
+            multiple
+            allOptions={this.props.selectedCommunityTags
+              .filter(t => !t.deleted)
+              .map(tag => {
+                return {
+                  value: tag.id.toString(),
+                  label: communityTagName(tag),
+                };
+              })}
+            selectedOptions={(this.state.form.tags ?? []).map(t =>
+              t.toString(),
+            )}
+            onSelect={choices => handleTagsChange(this, choices)}
+          />
+        </div>
+      )
     );
   }
 
-  renderNsfwField(): InfernoNode | null {
-    if (!this.props.enableNsfw || this.props.isNsfwCommunity) {
-      return null;
-    }
-
+  renderNsfwField(): InfernoNode {
     return (
-      <div className="form-check mb-2">
-        <input
-          className="form-check-input"
-          id="post-nsfw"
-          type="checkbox"
-          checked={this.state.form.nsfw}
-          onChange={e => handlePostNsfwChange(this, e)}
-        />
-        <label className="form-check-label small" htmlFor="post-nsfw">
-          {I18NextService.i18n.t("nsfw")}
-        </label>
-      </div>
+      this.props.enableNsfw &&
+      !this.props.isNsfwCommunity && (
+        <div className="form-check mb-2">
+          <input
+            className="form-check-input"
+            id="post-nsfw"
+            type="checkbox"
+            checked={this.state.form.nsfw}
+            onChange={e => handlePostNsfwChange(this, e)}
+          />
+          <label className="form-check-label" htmlFor="post-nsfw">
+            {I18NextService.i18n.t("nsfw")}
+          </label>
+        </div>
+      )
     );
   }
 
