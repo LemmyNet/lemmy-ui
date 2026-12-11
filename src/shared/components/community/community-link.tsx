@@ -109,7 +109,7 @@ export function CommunitySettingsLink({
   community,
 }: CommunitySettingLinkProps) {
   const classes = classNames(
-    "btn btn-light border-light-subtle d-block mb-2 w-100",
+    "btn btn-sm btn-light border-light-subtle d-block w-100",
     {
       "no-click": community.removed,
     },

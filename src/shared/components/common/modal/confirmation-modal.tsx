@@ -53,7 +53,7 @@ export default class ConfirmationModal extends Component<
         id="confirmModal"
         tabIndex={-1}
         aria-hidden
-        aria-labelledby="#confirmationModalTitle"
+        aria-labelledby="confirmationModalTitle"
         data-bs-backdrop="static"
         ref={this.modalDivRef}
       >
@@ -80,7 +80,7 @@ export default class ConfirmationModal extends Component<
             <footer className="modal-footer">
               <button
                 type="button"
-                className="btn btn-success"
+                className="btn btn-sm btn-success px-3"
                 onClick={() => handleYes(this)}
                 ref={this.yesButtonRef}
                 disabled={loading}
@@ -89,7 +89,7 @@ export default class ConfirmationModal extends Component<
               </button>
               <button
                 type="button"
-                className="btn btn-danger"
+                className="btn btn-sm btn-danger px-3"
                 onClick={onNo}
                 disabled={loading}
               >

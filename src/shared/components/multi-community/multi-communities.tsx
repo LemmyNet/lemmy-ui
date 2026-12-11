@@ -186,10 +186,7 @@ export class MultiCommunities extends Component<RouteProps, State> {
             <h1 className="h4 mb-0">
               {I18NextService.i18n.t("multi_communities")}
             </h1>
-            <CreateMultiCommunityButton
-              myUserInfo={myUserInfo}
-              blockButton={false}
-            />
+            <CreateMultiCommunityButton myUserInfo={myUserInfo} />
           </div>
 
           <div className="row align-items-center g-2 mb-3">

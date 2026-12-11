@@ -39,7 +39,7 @@ interface SiteSidebarState {
   collapsed: boolean;
 }
 
-const compactButtonClass =
+const COMPACT_BUTTON_CLASS =
   "btn btn-sm btn-light border-light-subtle d-block w-100 text-nowrap";
 
 @tippyMixin
@@ -107,21 +107,12 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
         )}
         {!this.props.hideButtons && (
           <div className="d-flex flex-column gap-2">
-            <CreatePostButton
-              myUserInfo={myUserInfo}
-              className={compactButtonClass}
-            />
+            <CreatePostButton myUserInfo={myUserInfo} />
             <CreateCommunityButton
               localSite={this.props.localSite}
               myUserInfo={myUserInfo}
-              blockButton
-              className={compactButtonClass}
             />
-            <CreateMultiCommunityButton
-              myUserInfo={myUserInfo}
-              blockButton
-              className={compactButtonClass}
-            />
+            <CreateMultiCommunityButton myUserInfo={myUserInfo} />
             {this.secondaryActions}
           </div>
         )}
@@ -145,61 +136,59 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
 
     if (!amAdmin(myUserInfo)) {
       return (
-        <Link className={compactButtonClass} to="/modlog">
+        <Link className={COMPACT_BUTTON_CLASS} to="/modlog">
           {I18NextService.i18n.t("modlog")}
         </Link>
       );
+    } else {
+      return (
+        <div className="dropdown">
+          <button
+            className={classNames(COMPACT_BUTTON_CLASS, "dropdown-toggle")}
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            {I18NextService.i18n.t("more")}
+          </button>
+          <ul className="dropdown-menu dropdown-menu-end w-100 shadow-sm">
+            <li>
+              <Link className="dropdown-item small" to="/modlog">
+                {I18NextService.i18n.t("modlog")}
+              </Link>
+            </li>
+            <li>
+              <Link className="dropdown-item small" to="/admin">
+                {I18NextService.i18n.t("settings")}
+              </Link>
+            </li>
+          </ul>
+        </div>
+      );
     }
-
-    return (
-      <div className="dropdown">
-        <button
-          className={classNames(compactButtonClass, "dropdown-toggle")}
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
-          {I18NextService.i18n.t("more")}
-        </button>
-        <ul className="dropdown-menu dropdown-menu-end w-100 py-1">
-          <li>
-            <Link className="dropdown-item py-1 small" to="/modlog">
-              {I18NextService.i18n.t("modlog")}
-            </Link>
-          </li>
-          <li>
-            <Link className="dropdown-item py-1 small" to="/admin">
-              {I18NextService.i18n.t("settings")}
-            </Link>
-          </li>
-        </ul>
-      </div>
-    );
   }
 
   admins(admins: PersonView[]) {
-    if (!admins.length) {
-      return null;
-    }
-
     return (
-      <div className="small">
-        <div className="text-body-emphasis fw-semibold mb-1 text-capitalize">
-          {I18NextService.i18n.t("admins")}
+      admins.length > 0 && (
+        <div className="small">
+          <div className="text-body-emphasis fw-semibold mb-1 text-capitalize">
+            {I18NextService.i18n.t("admins")}
+          </div>
+          <div className="d-flex flex-wrap column-gap-2 row-gap-1 align-items-center">
+            {admins.map(av => (
+              <span key={av.person.id}>
+                <PersonListing
+                  person={av.person}
+                  banned={av.banned}
+                  myUserInfo={this.props.myUserInfo}
+                  muted={false}
+                />
+              </span>
+            ))}
+          </div>
         </div>
-        <div className="d-flex flex-wrap column-gap-2 row-gap-1 align-items-center">
-          {admins.map(av => (
-            <span key={av.person.id}>
-              <PersonListing
-                person={av.person}
-                banned={av.banned}
-                myUserInfo={this.props.myUserInfo}
-                muted={false}
-              />
-            </span>
-          ))}
-        </div>
-      </div>
+      )
     );
   }
 

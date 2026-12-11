@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { hostname } from "@utils/helpers";
 import { amAdmin, amMod } from "@utils/roles";
 import { Component } from "inferno";
@@ -22,7 +23,7 @@ import { CommunityBadges } from "../common/badges";
 import { BannerIconHeader } from "../common/banner-icon-header";
 import { Icon } from "../common/icon";
 import { SubscribeButton } from "../common/subscribe-button";
-import { CommunityLink, CommunitySettingsLink } from "./community-link";
+import { CommunityLink, communityLink } from "./community-link";
 import { PersonListing } from "../person/person-listing";
 import { tippyMixin } from "../mixins/tippy-mixin";
 import CommunityReportModal from "@components/common/modal/community-report-modal";
@@ -234,10 +235,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                   allLanguages={this.props.allLanguages}
                   languageIds={this.props.siteLanguages}
                 />
-                <CommunityBadges
-                  community={communityView.community}
-                  className="mt-1"
-                />
+                <CommunityBadges community={communityView.community} />
                 {this.mods()}
               </div>
             </section>
@@ -295,30 +293,29 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
   }
 
   mods() {
-    if (!this.props.moderators.length) {
-      return;
-    }
-
     return (
-      <div className="small">
-        <div className="text-body-emphasis fw-semibold text-capitalize">
-          {I18NextService.i18n.t("mods")}
+      this.props.moderators.length > 0 && (
+        <div className="small">
+          <div className="text-body-emphasis fw-semibold text-capitalize">
+            {I18NextService.i18n.t("mods")}
+          </div>
+          <div className="d-flex flex-wrap row-gap-1 column-gap-2 align-items-center">
+            {this.props.moderators.map(mod => (
+              <span key={mod.moderator.id}>
+                <PersonListing
+                  person={mod.moderator}
+                  banned={false}
+                  myUserInfo={this.props.myUserInfo}
+                  muted={false}
+                />
+              </span>
+            ))}
+          </div>
         </div>
-        <div className="d-flex flex-wrap row-gap-1 column-gap-2 align-items-center">
-          {this.props.moderators.map(mod => (
-            <span key={mod.moderator.id}>
-              <PersonListing
-                person={mod.moderator}
-                banned={false}
-                myUserInfo={this.props.myUserInfo}
-                muted={false}
-              />
-            </span>
-          ))}
-        </div>
-      </div>
+      )
     );
   }
+
   moreActionsDropdown() {
     const { communityView, myUserInfo } = this.props;
     const { community } = communityView;
@@ -333,10 +330,10 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
         >
           {I18NextService.i18n.t("more")}
         </button>
-        <ul className="dropdown-menu dropdown-menu-end w-100 py-1">
+        <ul className="dropdown-menu dropdown-menu-end w-100 shadow-sm">
           <li>
             <Link
-              className="dropdown-item py-1 small"
+              className="dropdown-item small"
               to={`/modlog?communityId=${community.id}`}
             >
               {I18NextService.i18n.t("modlog")}
@@ -344,10 +341,14 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
           </li>
           {this.amModOrAdminAndLocal() && (
             <li>
-              <CommunitySettingsLink
-                community={community}
-                className="dropdown-item py-1 small"
-              />
+              <Link
+                className={classNames("dropdown-item small", {
+                  "no-click": community.removed,
+                })}
+                to={`${communityLink(community).link}/settings`}
+              >
+                {I18NextService.i18n.t("settings")}
+              </Link>
             </li>
           )}
           {amAdmin(myUserInfo) && (
@@ -355,7 +356,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               <li>
                 <button
                   type="button"
-                  className="dropdown-item py-1 small"
+                  className="dropdown-item small"
                   onClick={() => handleShowRemoveDialog(this)}
                 >
                   {I18NextService.i18n.t(
@@ -366,7 +367,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               <li>
                 <button
                   type="button"
-                  className="dropdown-item py-1 small"
+                  className="dropdown-item small"
                   onClick={() => handleShowPurgeDialog(this)}
                 >
                   {I18NextService.i18n.t("purge_community")}
@@ -378,7 +379,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
           <li>
             <button
               type="button"
-              className="dropdown-item py-1 small"
+              className="dropdown-item small"
               onClick={() => handleShowReportModal(this)}
             >
               {I18NextService.i18n.t("report_community")}
@@ -393,22 +394,20 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
     const { community_actions: { follow_state: subscribed, blocked_at } = {} } =
       this.props.communityView;
 
-    if (subscribed) {
-      return null;
-    }
-
     return (
-      <li>
-        <button
-          type="button"
-          className="dropdown-item text-danger py-1 small"
-          onClick={() => handleBlock(this)}
-        >
-          {I18NextService.i18n.t(
-            blocked_at ? "unblock_community" : "block_community",
-          )}
-        </button>
-      </li>
+      !subscribed && (
+        <li>
+          <button
+            type="button"
+            className="dropdown-item text-danger small"
+            onClick={() => handleBlock(this)}
+          >
+            {I18NextService.i18n.t(
+              blocked_at ? "unblock_community" : "block_community",
+            )}
+          </button>
+        </li>
+      )
     );
   }
 
