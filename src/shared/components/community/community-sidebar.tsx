@@ -142,7 +142,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                     </>
                   )}
                   <Link
-                    className="btn btn-light border-light-subtle d-block w-100"
+                    className="btn btn-sm btn-light border-light-subtle d-block w-100"
                     to={`/modlog?communityId=${community.id}`}
                   >
                     {I18NextService.i18n.t("modlog")}
@@ -153,7 +153,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                   {amAdmin(myUserInfo) && (
                     <>
                       <button
-                        className="btn btn-light border-light-subtle d-block w-100"
+                        className="btn btn-sm btn-light border-light-subtle d-block w-100"
                         onClick={() => handleShowRemoveDialog(this)}
                       >
                         {I18NextService.i18n.t(
@@ -171,7 +171,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                         loading={false}
                       />
                       <button
-                        className="btn btn-light border-light-subtle d-block w-100"
+                        className="btn btn-sm btn-light border-light-subtle d-block w-100"
                         onClick={() => handleShowPurgeDialog(this)}
                         aria-label={I18NextService.i18n.t("purge_community")}
                       >
@@ -213,7 +213,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
                     </div>
                   )}
                   <button
-                    className="btn btn-light border-light-subtle d-block w-100"
+                    className="btn btn-sm btn-light border-light-subtle d-block w-100"
                     onClick={() => handleShowReportModal(this)}
                   >
                     {I18NextService.i18n.t("report_community")}
@@ -347,7 +347,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
     return (
       !subscribed && (
         <button
-          className="btn btn-danger d-block w-100"
+          className="btn btn-sm btn-danger d-block w-100"
           onClick={() => handleBlock(this)}
         >
           {I18NextService.i18n.t(

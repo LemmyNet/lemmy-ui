@@ -80,21 +80,30 @@ class PasswordInput extends Component<PasswordInputProps, PasswordInputState> {
       state: { show },
     } = this;
 
+    const toggleLabel = I18NextService.i18n.t(
+      show ? "hide_password" : "show_password",
+    );
+
     return (
       <>
         <div className={classNames("row", className)}>
           {label && (
-            <label className="col-sm-2 col-form-label" htmlFor={id}>
+            <label
+              className="col-sm-2 col-form-label col-form-label-sm"
+              htmlFor={id}
+            >
               {label}
             </label>
           )}
           <div className={`col-sm-${label ? 10 : 12}`}>
-            <div className="input-group">
+            <div className="input-group input-group-sm">
               <input
+                id={id}
                 type={show ? "text" : "password"}
                 className="form-control"
-                aria-describedby={id}
                 autoComplete={isNew ? "new-password" : "current-password"}
+                spellCheck={false}
+                autoCapitalize="off"
                 onInput={onInput}
                 value={value}
                 required={required !== false}
@@ -104,20 +113,16 @@ class PasswordInput extends Component<PasswordInputProps, PasswordInputState> {
               <button
                 className="btn btn-light border-light-subtle"
                 type="button"
-                id={id}
                 onClick={() => handleToggleShow(this)}
-                aria-label={I18NextService.i18n.t(
-                  `${show ? "show" : "hide"}_password`,
-                )}
-                data-tippy-content={I18NextService.i18n.t(
-                  `${show ? "show" : "hide"}_password`,
-                )}
+                aria-label={toggleLabel}
+                aria-pressed={show}
+                data-tippy-content={toggleLabel}
               >
                 <Icon icon={`eye${show ? "-slash" : ""}`} inline />
               </button>
             </div>
             {showStrength && value && (
-              <div className={this.passwordColorClass}>
+              <div className={classNames("small", this.passwordColorClass)}>
                 {I18NextService.i18n.t(this.passwordStrength ?? "very_weak")}
               </div>
             )}

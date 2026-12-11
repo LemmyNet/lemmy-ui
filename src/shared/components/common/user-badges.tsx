@@ -6,6 +6,7 @@ import { MyUserInfo, Person, PersonActions } from "lemmy-js-client";
 import { isWeekOld } from "@utils/date";
 import { numToSI } from "@utils/helpers";
 import { Icon } from "./icon";
+import { BADGE_CLASSES } from "@components/common/badges";
 
 interface UserBadgesProps {
   isBanned?: boolean;
@@ -30,7 +31,7 @@ export function RoleLabelPill({
 }) {
   return (
     <span
-      className={`badge ${classes ?? "text-bg-light"}`}
+      className={classes ?? BADGE_CLASSES}
       aria-label={tooltip}
       data-tippy-content={tooltip}
     >
@@ -98,7 +99,7 @@ export class UserBadges extends Component<UserBadgesProps> {
               <RoleLabelPill
                 label={I18NextService.i18n.t("banned")}
                 tooltip={I18NextService.i18n.t("banned")}
-                classes="badge text-bg-danger"
+                classes="badge rounded-pill text-bg-danger"
               />
             </span>
           )}
@@ -107,7 +108,7 @@ export class UserBadges extends Component<UserBadgesProps> {
               <RoleLabelPill
                 label={I18NextService.i18n.t("banned_from_community_badge")}
                 tooltip={I18NextService.i18n.t("banned_from_community_badge")}
-                classes="badge text-bg-danger"
+                classes="badge rounded-pill text-bg-danger"
               />
             </span>
           )}
@@ -159,7 +160,7 @@ export class UserBadges extends Component<UserBadgesProps> {
               <RoleLabelPill
                 label={personNote}
                 tooltip={I18NextService.i18n.t("note_for_user")}
-                classes={"text-bg-light text-wrap"}
+                classes={classNames(BADGE_CLASSES, "text-wrap")}
               />
             </span>
           )}
@@ -168,7 +169,6 @@ export class UserBadges extends Component<UserBadgesProps> {
               <RoleLabelPill
                 label={"🌱"}
                 tooltip={I18NextService.i18n.t("new_account_label")}
-                classes={"text-bg-light text-wrap"}
               />
             </span>
           )}
@@ -180,7 +180,6 @@ export class UserBadges extends Component<UserBadgesProps> {
                     count: Number(this.props.creator.post_count),
                     formattedCount: numToSI(this.props.creator.post_count),
                   })}
-                  classes="list-inline-item badge text-bg-light"
                 />
               </span>
               <span className="col-auto">
@@ -189,7 +188,6 @@ export class UserBadges extends Component<UserBadgesProps> {
                     count: Number(this.props.creator.comment_count),
                     formattedCount: numToSI(this.props.creator.comment_count),
                   })}
-                  classes="list-inline-item badge text-bg-light"
                 />
               </span>
             </>
