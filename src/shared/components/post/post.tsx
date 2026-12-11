@@ -612,7 +612,6 @@ export class Post extends Component<PostRouteProps, PostState> {
               <PostListing
                 postView={res.post_view}
                 crossPosts={res.cross_posts}
-                communityTags={res.community_view.tags}
                 showCrossPosts="expanded"
                 showBody="full"
                 showCommunity
@@ -630,14 +629,21 @@ export class Post extends Component<PostRouteProps, PostState> {
                 muteCommunityName={false}
                 mutePersonName={false}
                 hideAvatar={false}
-                editLoading={this.state.editPostRes.state === "loading"}
+                edit={{
+                  loading: this.state.editPostRes.state === "loading",
+                  communityTags: res.community_view.tags,
+                  onEdit: form => {
+                    void handlePostEdit(this, form);
+                  },
+                  onModEdit: form => {
+                    void handlePostModEdit(this, form);
+                  },
+                }}
                 voteLoading={this.state.votePostRes.state === "loading"}
                 onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
                 onBlockCommunity={form =>
                   handleBlockCommunity(this, form, myUserInfo)
                 }
-                onPostEdit={form => handlePostEdit(this, form)}
-                onPostModEdit={form => handlePostModEdit(this, form)}
                 onPostVote={form => handlePostVote(this, form)}
                 onPostReport={form => handlePostReport(form)}
                 onLockPost={form => handleLockPost(this, form)}

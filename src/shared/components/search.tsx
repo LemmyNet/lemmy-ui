@@ -534,8 +534,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           muteCommunityName={false}
           hideAvatar={false}
           // All of these are unused, since its view only
-          onPostEdit={() => {}}
-          onPostModEdit={() => {}}
           onPostVote={() => {}}
           onPostReport={() => {}}
           onBlockPerson={() => {}}
@@ -681,7 +679,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
             showBody={"preview"}
             hideImage={false}
             disableAutoMarkAsRead={false}
-            editLoading={false}
             markReadLoading={false}
             topBorder={false}
             voteLoading={false}
@@ -689,8 +686,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
             muteCommunityName={false}
             hideAvatar={false}
             // All of these are unused, since its view only
-            onPostEdit={() => {}}
-            onPostModEdit={() => {}}
             onPostVote={() => {}}
             onPostReport={() => {}}
             onBlockPerson={() => {}}
@@ -713,7 +708,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
             onPersonNote={() => {}}
             onScrollIntoCommentsClick={() => {}}
             crossPosts={[]}
-            communityTags={[]}
           />
         );
       } else if (resolve?.type_ === "comment") {

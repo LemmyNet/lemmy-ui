@@ -748,8 +748,6 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
         mutePersonName
         hideAvatar
         // All of these are unused, since its view only
-        onPostEdit={() => {}}
-        onPostModEdit={() => {}}
         onPostVote={() => {}}
         onPostReport={() => {}}
         onBlockPerson={() => {}}

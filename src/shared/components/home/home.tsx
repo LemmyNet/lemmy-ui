@@ -44,7 +44,6 @@ import {
   DeletePost,
   DistinguishComment,
   EditComment,
-  EditPost,
   FeaturePost,
   GetComments,
   CommentView,
@@ -77,7 +76,6 @@ import {
   PaginationCursor,
   CommentId,
   PostId,
-  ModEditPost,
 } from "lemmy-js-client";
 import { PostOrCommentType, InitialFetchRequest } from "@utils/types";
 import { mdToHtml } from "@utils/markdown";
@@ -681,8 +679,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               hideAvatar
               onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
               onBlockCommunity={form => handleBlockCommunity(form, myUserInfo)}
-              onPostEdit={form => handlePostEdit(this, form)}
-              onPostModEdit={form => handlePostModEdit(this, form)}
               onPostVote={form => handlePostVote(this, form)}
               onPostReport={form => handlePostReport(form)}
               onLockPost={form => handleLockPost(this, form)}
@@ -1243,18 +1239,6 @@ async function handleCommentVote(i: Home, form: CreateCommentLike) {
   i.setState({ voteCommentRes: { id: form.comment_id, res } });
 
   i.findAndUpdateComment(res);
-}
-
-async function handlePostEdit(i: Home, form: EditPost) {
-  const res = await HttpService.client.editPost(form);
-  i.findAndUpdatePost(res);
-  return res;
-}
-
-async function handlePostModEdit(i: Home, form: ModEditPost) {
-  const res = await HttpService.client.modEditPost(form);
-  i.findAndUpdatePost(res);
-  return res;
 }
 
 async function handlePostVote(i: Home, form: CreatePostLike) {
