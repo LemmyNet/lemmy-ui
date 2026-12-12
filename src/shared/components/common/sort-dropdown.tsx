@@ -160,8 +160,9 @@ export function PersonSortDropdown({
         currentOption={personSortOptions.find(t => t.value === currentOption)}
         onSelect={onSelect}
         className={className}
-      />
-      <SortingHelp />
+      >
+        <SortingHelp />
+      </FilterChipDropdown>
     </div>
   );
 }
