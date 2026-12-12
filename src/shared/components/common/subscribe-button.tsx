@@ -2,7 +2,11 @@ import { getQueryString, validInstanceTLD } from "@utils/helpers";
 import classNames from "classnames";
 import { NoOptionI18nKeys } from "i18next";
 import { Component, FormEvent, MouseEventHandler, createRef } from "inferno";
-import { CommunityFollowerState, DbUrl } from "lemmy-js-client";
+import {
+  CommunityFollowerState,
+  CommunityVisibility,
+  DbUrl,
+} from "lemmy-js-client";
 import { I18NextService } from "../../services";
 import { VERSION } from "../../version";
 import { Icon, Spinner } from "./icon";
@@ -11,6 +15,8 @@ import { modalMixin } from "../mixins/modal-mixin";
 
 interface SubscribeButtonProps {
   followState: CommunityFollowerState | undefined;
+  // This can be undefined, because multi-communities don't have visibility
+  visibility: CommunityVisibility | undefined;
   apId: DbUrl;
   onFollow: MouseEventHandler;
   onUnFollow: MouseEventHandler;
@@ -32,6 +38,7 @@ interface RemoteFetchModalState {
 
 export function SubscribeButton({
   followState,
+  visibility,
   apId,
   onFollow,
   onUnFollow,
@@ -41,6 +48,9 @@ export function SubscribeButton({
   showRemoteFetch,
 }: SubscribeButtonProps) {
   const buttonClass = getButtonClass(followState);
+  const buttonTitle = I18NextService.i18n.t(
+    followStateKey(followState, visibility),
+  );
 
   if (showRemoteFetch) {
     return (
@@ -51,7 +61,7 @@ export function SubscribeButton({
           data-bs-toggle="modal"
           data-bs-target={`#${modalId}`}
         >
-          {I18NextService.i18n.t("subscribe")}
+          {buttonTitle}
         </button>
         <RemoteFetchModal apId={apId} modalId={modalId} />
       </>
@@ -70,7 +80,7 @@ export function SubscribeButton({
         {followState === "accepted" && (
           <Icon icon="check" classes="icon-inline me-1" />
         )}
-        {I18NextService.i18n.t(followStateKey(followState))}
+        {buttonTitle}
       </span>
       {loading && (
         <span className="position-absolute top-50 start-50 translate-middle d-inline-flex">
@@ -83,10 +93,15 @@ export function SubscribeButton({
 
 function followStateKey(
   followState?: CommunityFollowerState,
+  visibility?: CommunityVisibility,
 ): NoOptionI18nKeys {
   switch (followState) {
     case undefined: {
-      return "subscribe";
+      if (visibility === "private" || visibility === "local_only_private") {
+        return "request_to_join";
+      } else {
+        return "subscribe";
+      }
     }
     case "accepted": {
       return "joined";
