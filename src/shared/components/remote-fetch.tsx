@@ -212,6 +212,7 @@ export class RemoteFetch extends Component<
                 )}
                 <SubscribeButton
                   followState={communityView.community_actions?.follow_state}
+                  visibility={communityView.community.visibility}
                   apId={communityView.community.ap_id}
                   onFollow={() => handleToggleFollow(this, true)}
                   onUnFollow={() => handleToggleFollow(this, false)}
