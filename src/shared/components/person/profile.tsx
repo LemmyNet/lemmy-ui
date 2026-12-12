@@ -53,7 +53,6 @@ import {
   DeletePost,
   DistinguishComment,
   EditComment,
-  EditPost,
   FeaturePost,
   GetPersonDetailsResponse,
   GetSiteResponse,
@@ -86,7 +85,6 @@ import {
   PaginationCursor,
   CommentId,
   PostId,
-  ModEditPost,
   HidePost,
 } from "lemmy-js-client";
 import { fetchLimit, relTags } from "@utils/config";
@@ -746,8 +744,6 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
                     onBanPerson={form => handleBanPerson(this, form)}
                     onCreateComment={form => handleCreateComment(this, form)}
                     onEditComment={form => handleEditComment(this, form)}
-                    onPostEdit={form => handlePostEdit(this, form)}
-                    onPostModEdit={form => handlePostModEdit(this, form)}
                     onPostVote={form => handlePostVote(this, form)}
                     onPostReport={form => handlePostReport(form)}
                     onLockPost={form => handleLockPost(this, form)}
@@ -1672,18 +1668,6 @@ async function handlePostVote(i: Profile, form: CreatePostLike) {
   i.setState({ votePostRes: { id: form.post_id, res: LOADING_REQUEST } });
   const res = await HttpService.client.likePost(form);
   i.setState({ votePostRes: { id: form.post_id, res } });
-  i.findAndUpdatePost(res);
-  return res;
-}
-
-async function handlePostEdit(i: Profile, form: EditPost) {
-  const res = await HttpService.client.editPost(form);
-  i.findAndUpdatePost(res);
-  return res;
-}
-
-async function handlePostModEdit(i: Profile, form: ModEditPost) {
-  const res = await HttpService.client.modEditPost(form);
   i.findAndUpdatePost(res);
   return res;
 }
