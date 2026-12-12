@@ -35,8 +35,9 @@ export function CommunityVisibilityDropdown({
         currentOption={options.find(t => t.value === currentOption)}
         onSelect={onSelect}
         className={className}
-      />
-      <VisibilityHelp />
+      >
+        <VisibilityHelp />
+      </FilterChipDropdown>
     </div>
   );
 }
@@ -44,12 +45,12 @@ export function CommunityVisibilityDropdown({
 function VisibilityHelp() {
   return (
     <a
-      className="visibility-select-icon text-muted ms-2"
+      className="dropdown-item text-xs d-flex align-items-center justify-content-between gap-2"
       href={communityVisibilityHelpUrl}
       rel={relTags}
-      title={I18NextService.i18n.t("community_visibility_help")}
     >
-      <Icon icon="help-circle" classes="icon-inline" />
+      <span>{I18NextService.i18n.t("community_visibility_help")}</span>
+      <Icon icon="help-circle" classes="icon-inline flex-shrink-0" />
     </a>
   );
 }
