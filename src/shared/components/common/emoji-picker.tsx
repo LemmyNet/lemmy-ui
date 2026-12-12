@@ -2,11 +2,10 @@ import { Component } from "inferno";
 import { I18NextService } from "../../services";
 import { EmojiMart } from "./emoji-mart";
 import { Icon } from "./icon";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { EmojiEvent } from "@utils/markdown";
 
 interface EmojiPickerProps {
-  onEmojiClick?(event: EmojiEvent);
+  onEmojiClick?: (event: EmojiEvent) => void;
   disabled?: boolean;
 }
 
@@ -14,7 +13,6 @@ interface EmojiPickerState {
   showPicker: boolean;
 }
 
-@tippyMixin
 export class EmojiPicker extends Component<EmojiPickerProps, EmojiPickerState> {
   private emptyState: EmojiPickerState = {
     showPicker: false,
@@ -30,8 +28,7 @@ export class EmojiPicker extends Component<EmojiPickerProps, EmojiPickerState> {
     return (
       <span className="emoji-picker">
         <button
-          className="btn btn-sm btn-link rounded-0 text-muted"
-          data-tippy-content={I18NextService.i18n.t("emoji")}
+          className="btn btn-sm btn-link rounded-0 text-muted hint--bottom"
           aria-label={I18NextService.i18n.t("emoji")}
           disabled={this.props.disabled}
           onClick={e => this.togglePicker(this, e)}

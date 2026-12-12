@@ -2,7 +2,6 @@ import { debounce, hostname } from "@utils/helpers";
 import { Component } from "inferno";
 import { MultiCommunityId, MultiCommunityView } from "lemmy-js-client";
 import { searchMultiCommunities } from "@utils/app";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { Choice } from "@utils/types";
 import { isBrowser } from "@utils/browser";
 import { FilterChipSelect } from "@components/common/filter-chip-select";
@@ -18,7 +17,6 @@ interface State {
   multiCommunitySearchLoading: boolean;
 }
 
-@tippyMixin
 export class MultiCommunitySelect extends Component<Props, State> {
   state: State = {
     multiCommunitySearchOptions: [],

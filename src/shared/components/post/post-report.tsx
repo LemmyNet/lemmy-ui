@@ -12,7 +12,6 @@ import {
 import { I18NextService } from "../../services";
 import { PersonListing } from "../person/person-listing";
 import { PostListing } from "./post-listing";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import ActionButton from "@components/common/content-actions/action-button";
 import {
   BanFromCommunityData,
@@ -40,7 +39,6 @@ interface PostReportState {
   showResolveReportDialog: boolean;
 }
 
-@tippyMixin
 export class PostReport extends Component<PostReportProps, PostReportState> {
   state: PostReportState = {
     showRemovePostDialog: false,

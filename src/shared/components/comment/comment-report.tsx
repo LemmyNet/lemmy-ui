@@ -12,7 +12,6 @@ import {
 import { I18NextService } from "../../services";
 import { PersonListing } from "../person/person-listing";
 import { CommentNode } from "./comment-node";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import ActionButton from "@components/common/content-actions/action-button";
 import {
   BanFromCommunityData,
@@ -39,7 +38,6 @@ interface CommentReportState {
   showResolveReportDialog: boolean;
 }
 
-@tippyMixin
 export class CommentReport extends Component<
   CommentReportProps,
   CommentReportState

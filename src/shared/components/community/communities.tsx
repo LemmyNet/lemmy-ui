@@ -205,13 +205,10 @@ export class Communities extends Component<
               />
               <button
                 type="button"
-                className="btn btn-sm btn-light border-light-subtle"
+                className="btn btn-sm btn-light border-light-subtle hint--bottom"
                 onClick={() => handleVisitRandomCommunity(this)}
                 aria-label={I18NextService.i18n.t("visit_random_community")}
                 title={I18NextService.i18n.t("visit_random_community")}
-                data-tippy-content={I18NextService.i18n.t(
-                  "visit_random_community",
-                )}
               >
                 <Icon icon="shuffle" />
               </button>

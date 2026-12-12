@@ -22,7 +22,6 @@ import {
   setupTribute,
 } from "@utils/markdown";
 import { HttpService, I18NextService } from "@services/index";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { userNotLoggedInOrBanned, pictrsDeleteToast, toast } from "@utils/app";
 import { EmojiPicker } from "./emoji-picker";
 import { Icon, Spinner } from "./icon";
@@ -115,7 +114,6 @@ interface MarkdownTextAreaState {
   lastAutoIndent: string;
 }
 
-@tippyMixin
 export class MarkdownTextArea extends Component<
   MarkdownTextAreaProps,
   MarkdownTextAreaState
@@ -219,9 +217,6 @@ export class MarkdownTextArea extends Component<
                         className={classNames("mb-0", {
                           pointer: this.props.myUserInfo,
                         })}
-                        data-tippy-content={I18NextService.i18n.t(
-                          "upload_image",
-                        )}
                       >
                         {this.state.imageUploadStatus ? (
                           <Spinner />
@@ -425,7 +420,6 @@ export class MarkdownTextArea extends Component<
     return (
       <button
         className="btn btn-sm btn-link rounded-0 text-muted"
-        data-tippy-content={I18NextService.i18n.t(type)}
         aria-label={I18NextService.i18n.t(type)}
         onClick={e => {
           e.preventDefault();

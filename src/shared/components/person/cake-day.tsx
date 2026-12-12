@@ -1,28 +1,23 @@
-import { Component } from "inferno";
 import { I18NextService } from "../../services";
 import { Icon } from "../common/icon";
-import { tippyMixin } from "../mixins/tippy-mixin";
 
-interface CakeDayProps {
+type CakeDayProps = {
   creatorName: string;
+};
+
+export function CakeDay({ creatorName }: CakeDayProps) {
+  return (
+    <div
+      className="cake-day mx-2 d-inline-block unselectable pointer hint--bottom"
+      aria-label={cakeDayTooltip(creatorName)}
+    >
+      <Icon icon="cake" classes="icon-inline" />
+    </div>
+  );
 }
 
-@tippyMixin
-export class CakeDay extends Component<CakeDayProps, never> {
-  render() {
-    return (
-      <div
-        className="cake-day mx-2 d-inline-block unselectable pointer"
-        data-tippy-content={this.cakeDayTippy()}
-      >
-        <Icon icon="cake" classes="icon-inline" />
-      </div>
-    );
-  }
-
-  cakeDayTippy(): string {
-    return I18NextService.i18n.t("cake_day_info", {
-      creator_name: this.props.creatorName,
-    });
-  }
+function cakeDayTooltip(creatorName: string): string {
+  return I18NextService.i18n.t("cake_day_info", {
+    creator_name: creatorName,
+  });
 }

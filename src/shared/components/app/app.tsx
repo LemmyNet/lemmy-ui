@@ -14,7 +14,6 @@ import "./styles.scss";
 import { Theme } from "./theme";
 import AnonymousGuard from "../common/anonymous-guard";
 import AdultConsentModal from "../common/modal/adult-consent-modal";
-import { destroyTippy, setupTippy } from "@utils/tippy";
 import { Locale, setDefaultOptions } from "date-fns";
 import { i18n } from "i18next";
 import { setupEmojiDataModel } from "@utils/markdown";
@@ -49,12 +48,7 @@ export default class App extends Component<AppProps, object> {
   }
 
   async componentDidMount() {
-    setupTippy(this.rootRef);
     await setupEmojiDataModel();
-  }
-
-  componentWillUnmount() {
-    destroyTippy();
   }
 
   routes = routes.map(

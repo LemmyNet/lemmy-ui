@@ -211,7 +211,7 @@ export function CommentsButton({
       })}
       title={title}
       to={`/post/${postView.post.id}?scrollToComments=true`}
-      data-tippy-content={title}
+      aria-label={title}
       onClick={onScrollIntoCommentsClick}
     >
       {type_ === "icon" && <Icon icon="message-square" classes="me-1" inline />}
@@ -243,13 +243,8 @@ function PostMarkReadButton({
 }: PostMarkReadButtonProps) {
   return (
     <button
-      className="btn btn-sm border-light-subtle btn-animate text-muted"
+      className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
       onClick={() => onMarkRead({ post_id: post.id, read: !read })}
-      data-tippy-content={
-        read
-          ? I18NextService.i18n.t("mark_as_unread")
-          : I18NextService.i18n.t("mark_as_read")
-      }
       aria-label={
         read
           ? I18NextService.i18n.t("mark_as_unread")

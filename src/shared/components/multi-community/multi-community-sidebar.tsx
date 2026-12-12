@@ -6,7 +6,6 @@ import {
 } from "lemmy-js-client";
 import { I18NextService } from "../../services";
 import { PersonListing } from "../person/person-listing";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import {
   MultiCommunityLink,
   MultiCommunitySettingsLink,
@@ -22,7 +21,6 @@ interface Props {
   onFollow: (form: FollowMultiCommunity) => void;
 }
 
-@tippyMixin
 export class MultiCommunitySidebar extends Component<Props, never> {
   render() {
     return <div className="multi-community-sidebar">{this.sidebar()}</div>;

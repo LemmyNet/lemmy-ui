@@ -20,7 +20,6 @@ import { Icon } from "../common/icon";
 import { PictrsImage } from "../common/pictrs-image";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { Subscription } from "rxjs";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { NoOptionI18nKeys } from "i18next";
 import { Separator } from "@components/common/separators";
 
@@ -48,7 +47,6 @@ interface NotificationBadgeLinkProps {
   onClick: () => void;
 }
 
-@tippyMixin
 export class Navbar extends Component<NavbarProps, NavbarState> {
   unreadNotifsCountSubscription?: Subscription;
   unreadReportCountSubscription?: Subscription;

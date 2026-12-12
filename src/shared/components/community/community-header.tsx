@@ -23,13 +23,12 @@ export class CommunityHeader extends Component<CommunityHeaderProps> {
         )}
         <div>
           <h1
-            className="h4 mb-0 overflow-wrap-anywhere d-inline"
-            data-tippy-content={
+            className="h4 mb-0 overflow-wrap-anywhere d-inline hint--bottom"
+            aria-label={
               community?.posting_restricted_to_mods
                 ? I18NextService.i18n.t("community_locked")
                 : undefined
             }
-            data-tippy-placement={"bottom"}
           >
             {title}
           </h1>

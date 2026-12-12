@@ -14,7 +14,6 @@ import { LocalSiteBadges } from "../common/badges";
 import { BannerIconHeader } from "../common/banner-icon-header";
 import { Icon } from "../common/icon";
 import { PersonListing } from "../person/person-listing";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { LanguageList } from "@components/common/language-list";
 import {
   CreateCommunityButton,
@@ -39,7 +38,6 @@ interface SiteSidebarState {
   collapsed: boolean;
 }
 
-@tippyMixin
 export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   state: SiteSidebarState = {
     collapsed: false,
@@ -73,14 +71,9 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
         {!this.props.isMobile && (
           <button
             type="button"
-            className="btn btn-sm"
+            className="btn btn-sm hint--bottom"
             onClick={() => this.handleCollapseSidebar(this)}
             aria-label={
-              this.state.collapsed
-                ? I18NextService.i18n.t("expand")
-                : I18NextService.i18n.t("collapse")
-            }
-            data-tippy-content={
               this.state.collapsed
                 ? I18NextService.i18n.t("expand")
                 : I18NextService.i18n.t("collapse")
@@ -174,8 +167,8 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
             {I18NextService.i18n.t("active_plugins")}:
           </li>
           {plugins.map(p => (
-            <li className="list-inline-item">
-              <a href={p.url} data-tippy-content={p.description}>
+            <li className="list-inline-item hint--bottom">
+              <a href={p.url} aria-label={p.description}>
                 {p.name}
               </a>
             </li>
