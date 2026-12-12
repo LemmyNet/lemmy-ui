@@ -33,7 +33,7 @@ import { canViewCommunity, reportToast } from "@utils/app";
 import { CreatePostButton } from "@components/common/content-actions/create-item-buttons";
 import ModActionFormModal from "@components/common/modal/mod-action-form-modal";
 import { Link } from "inferno-router";
-import { COMPACT_BUTTON_CLASS } from "@constants/index";
+import { COMPACT_BUTTON_CLASS } from "@constants";
 interface SidebarProps {
   communityView: CommunityView;
   moderators: CommunityModeratorView[];

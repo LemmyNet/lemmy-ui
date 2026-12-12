@@ -23,7 +23,7 @@ import {
 } from "@components/common/content-actions/create-item-buttons";
 import { Link } from "inferno-router";
 import { amAdmin } from "@utils/roles";
-import { COMPACT_BUTTON_CLASS } from "@constants/index";
+import { COMPACT_BUTTON_CLASS } from "@constants";
 
 interface SiteSidebarProps {
   site: Site;
