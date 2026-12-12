@@ -11,6 +11,7 @@ export const helpGuideUrl = `${joinLemmyUrl}/docs/en/users/01-getting-started.ht
 export const markdownHelpUrl = `${joinLemmyUrl}/docs/en/users/02-media.html`;
 export const torrentHelpUrl = `${markdownHelpUrl}#torrents`;
 export const sortingHelpUrl = `${joinLemmyUrl}/docs/en/users/03-votes-and-ranking.html`;
+export const communityVisibilityHelpUrl = `${joinLemmyUrl}/docs/en/users/04-moderation.html#community-visibility`;
 export const archiveTodayUrl = "https://archive.today";
 export const ghostArchiveUrl = "https://ghostarchive.org";
 export const webArchiveUrl = "https://web.archive.org";

@@ -1,5 +1,8 @@
 import { CommunityVisibility } from "lemmy-js-client";
 import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
+import { Icon } from "./icon";
+import { communityVisibilityHelpUrl, relTags } from "@utils/config";
+import { I18NextService } from "@services/I18NextService";
 
 const options: FilterOption<CommunityVisibility>[] = [
   { value: "public", i18n: "community_visibility_public" },
@@ -26,11 +29,28 @@ export function CommunityVisibilityDropdown({
   className,
 }: CommunityVisibilityDropdownProps) {
   return (
-    <FilterChipDropdown
-      allOptions={options}
-      currentOption={options.find(t => t.value === currentOption)}
-      onSelect={onSelect}
-      className={className}
-    />
+    <div className="d-flex align-items-center">
+      <FilterChipDropdown
+        allOptions={options}
+        currentOption={options.find(t => t.value === currentOption)}
+        onSelect={onSelect}
+        className={className}
+      >
+        <VisibilityHelp />
+      </FilterChipDropdown>
+    </div>
+  );
+}
+
+function VisibilityHelp() {
+  return (
+    <a
+      className="dropdown-item text-xs d-flex align-items-center justify-content-between gap-2"
+      href={communityVisibilityHelpUrl}
+      rel={relTags}
+    >
+      <span>{I18NextService.i18n.t("community_visibility_help")}</span>
+      <Icon icon="help-circle" classes="icon-inline flex-shrink-0" />
+    </a>
   );
 }
