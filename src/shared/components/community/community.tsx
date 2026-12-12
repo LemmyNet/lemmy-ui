@@ -664,7 +664,11 @@ export class Community extends Component<CommunityRouteProps, State> {
           followLoading={this.state.followCommunityRes.state === "loading"}
         />
         {!res.community_view.community.local && res.site && (
-          <SiteSidebar site={res.site} myUserInfo={this.isoData.myUserInfo} />
+          <SiteSidebar
+            site={res.site}
+            myUserInfo={this.isoData.myUserInfo}
+            hideButtons
+          />
         )}
       </>
     );
