@@ -607,3 +607,8 @@ em-emoji-picker {
   left: 85%;
   box-shadow: 0 0 0 2px var(--bs-body-bg);
 }
+
+/* Hide Edge's built-in password reveal icon to avoid a duplicate toggle */
+input[type="password"]::-ms-reveal {
+  display: none;
+}

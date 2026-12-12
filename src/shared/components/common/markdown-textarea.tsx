@@ -58,6 +58,10 @@ type TypeAndId = {
 
 interface MarkdownTextAreaProps {
   /**
+   * Optional ID for the textarea when an external label uses htmlFor
+   */
+  id?: string;
+  /**
    * A type and ID, necessary for saving / retrieving drafts
    */
   typeAndId: TypeAndId;
@@ -173,6 +177,7 @@ export class MarkdownTextArea extends Component<
 
   render() {
     const languageId = this.state.languageId;
+    const textareaId = this.props.id ?? this.state.id;
     const fileUploadRef = createRef<HTMLInputElement>();
     return createElement(
       this.props.renderAsDiv ? "div" : "form",
@@ -210,7 +215,7 @@ export class MarkdownTextArea extends Component<
                   {!this.props.imageUploadDisabled && (
                     <>
                       <label
-                        htmlFor={`file-upload-${this.state.id}`}
+                        htmlFor={`file-upload-${textareaId}`}
                         className={classNames("mb-0", {
                           pointer: this.props.myUserInfo,
                         })}
@@ -234,7 +239,7 @@ export class MarkdownTextArea extends Component<
                         )}
                       </label>
                       <input
-                        id={`file-upload-${this.state.id}`}
+                        id={`file-upload-${textareaId}`}
                         ref={fileUploadRef}
                         type="file"
                         accept="image/*,video/*"
@@ -279,10 +284,10 @@ export class MarkdownTextArea extends Component<
               )}
               <div>
                 <textarea
-                  id={this.state.id}
+                  id={textareaId}
                   ref={this.textAreaRef}
                   className={classNames(
-                    "form-control border-0 rounded-top-0 rounded-bottom",
+                    "form-control form-control-sm border-0 rounded-top-0 rounded-bottom",
                     {
                       "d-none": this.state.previewMode,
                     },
@@ -325,9 +330,11 @@ export class MarkdownTextArea extends Component<
                     />
                   )}
               </div>
-              <label className="visually-hidden" htmlFor={this.state.id}>
-                {I18NextService.i18n.t("body")}
-              </label>
+              {!this.props.id && (
+                <label className="visually-hidden" htmlFor={textareaId}>
+                  {I18NextService.i18n.t("body")}
+                </label>
+              )}
             </div>
           </div>
         </div>

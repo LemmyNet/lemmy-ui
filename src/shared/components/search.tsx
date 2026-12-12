@@ -59,7 +59,6 @@ import { CommentNodes } from "./comment/comment-nodes";
 import { ListCommentsFilterBar } from "./common/list-comments-filter-bar";
 import { ListCommunitiesFilterBar } from "./common/list-communities-filter-bar";
 import { CommunityLink } from "./community/community-link";
-import { CommunityBadges } from "./common/badges";
 import { ListMultiCommunitiesFilterBar } from "./common/list-multi-communities-filter-bar";
 import { MultiCommunityLink } from "./multi-community/multi-community-link";
 import { ListPersonsFilterBar } from "./common/list-persons-filter-bar";
@@ -771,11 +770,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               community={resolve.community}
               myUserInfo={myUserInfo}
               muted={false}
-            />
-            <CommunityBadges
-              className="ms-2 d-inline-flex"
-              community={resolve.community}
-              lessBadges
             />
           </div>
         );

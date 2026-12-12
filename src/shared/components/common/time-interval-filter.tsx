@@ -1,7 +1,6 @@
 import { Component } from "inferno";
 import { I18NextService } from "../../services";
 import { NoOptionI18nKeys } from "i18next";
-import classNames from "classnames";
 import { createRef } from "inferno";
 import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
 
@@ -120,23 +119,33 @@ export class TimeIntervalFilter extends Component<Props, State> {
           formattedCount: num,
         })}
       >
-        <div className={classNames("dropdown-header")}>
+        <div className="dropdown-header small py-1">
           {I18NextService.i18n.t("custom_time")}
         </div>
         <div className="dropdown-item-text">
-          <form method="dialog" className="input-group flex-nowrap">
+          <form
+            className="input-group input-group-sm flex-nowrap"
+            onSubmit={e => {
+              e.preventDefault();
+              handleIntervalChange(this, customInterval);
+            }}
+          >
             <input
               type="number"
+              min={0}
               className="form-control form-control-sm border-light-subtle interval-filter-input"
               aria-label={I18NextService.i18n.t("time_interval")}
-              onInput={e =>
-                this.setState({
-                  customInterval: {
-                    num: Number(e.target.value),
-                    unit: customInterval.unit,
-                  },
-                })
-              }
+              onInput={e => {
+                const nextNum = Number(e.target.value);
+                if (!Number.isNaN(nextNum) && nextNum >= 0) {
+                  this.setState({
+                    customInterval: {
+                      num: nextNum,
+                      unit: customInterval.unit,
+                    },
+                  });
+                }
+              }}
               value={customInterval.num}
             />
             <FilterChipDropdown
@@ -152,11 +161,7 @@ export class TimeIntervalFilter extends Component<Props, State> {
                 })
               }
             />
-            <button
-              type="submit"
-              className="btn btn-sm btn-primary border-light-subtle"
-              onClick={() => handleIntervalChange(this, customInterval)}
-            >
+            <button type="submit" className="btn btn-sm btn-primary">
               {I18NextService.i18n.t("update")}
             </button>
           </form>
@@ -167,7 +172,7 @@ export class TimeIntervalFilter extends Component<Props, State> {
 }
 
 function handleIntervalChange(i: TimeIntervalFilter, interval: Interval) {
-  if (i.buttonRef.current?.getAttribute("aria-expanded")) {
+  if (i.buttonRef.current?.getAttribute("aria-expanded") === "true") {
     i.buttonRef.current?.click();
   }
   i.setState({ customInterval: undefined });

@@ -252,7 +252,7 @@ export default class ContentActionDropdown extends Component<
                 {/* Links / fedilinks */}
                 <li>
                   <Link
-                    className="btn btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+                    className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
                     to={link}
                     title={linkTitle}
                   >
@@ -262,7 +262,7 @@ export default class ContentActionDropdown extends Component<
                 </li>
                 <li>
                   <a
-                    className="btn btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+                    className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
                     title={I18NextService.i18n.t("fedilink")}
                     href={apId}
                     target={linkTarget(this.props.myUserInfo)}
@@ -394,7 +394,7 @@ export default class ContentActionDropdown extends Component<
                     {type === "comment" && (
                       <li>
                         <Link
-                          className="btn btn-light border-light-subtle btn-sm d-flex align-items-center rounded-0 dropdown-item"
+                          className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
                           to={`/create_private_message/${creator.id}`}
                           title={I18NextService.i18n.t("message")}
                           aria-label={I18NextService.i18n.t("message")}
@@ -515,7 +515,7 @@ export default class ContentActionDropdown extends Component<
                   )}
                 <li>
                   <Link
-                    className="btn btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+                    className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
                     to={`/modlog?userId=${creator.id}`}
                     title={modHistoryUserTranslation}
                     aria-label={modHistoryUserTranslation}
@@ -527,7 +527,7 @@ export default class ContentActionDropdown extends Component<
                 </li>
                 <li>
                   <Link
-                    className="btn btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+                    className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
                     to={modHistoryItemLink}
                     title={modHistoryItemTranslation}
                     aria-label={modHistoryItemTranslation}
