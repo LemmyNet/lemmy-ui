@@ -22,10 +22,6 @@ export class LanguageList extends Component<
     expanded: false,
   };
 
-  handleToggle = () => {
-    this.setState({ expanded: !this.state.expanded });
-  };
-
   render() {
     const { allLanguages, languageIds } = this.props;
     const { expanded } = this.state;
@@ -68,7 +64,7 @@ export class LanguageList extends Component<
                 type="button"
                 className="btn btn-sm btn-light border-light-subtle"
                 aria-expanded={expanded}
-                onClick={this.handleToggle}
+                onClick={() => handleToggle(this)}
               >
                 {toggleButtonLabel}
               </button>
@@ -78,6 +74,10 @@ export class LanguageList extends Component<
       )
     );
   }
+}
+
+function handleToggle(i: LanguageList) {
+  i.setState({ expanded: !i.state.expanded });
 }
 
 export function languageName(l: Language): string {

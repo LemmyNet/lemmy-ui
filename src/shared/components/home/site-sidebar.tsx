@@ -23,6 +23,7 @@ import {
 } from "@components/common/content-actions/create-item-buttons";
 import { Link } from "inferno-router";
 import { amAdmin } from "@utils/roles";
+import { COMPACT_BUTTON_CLASS } from "@constants/index";
 
 interface SiteSidebarProps {
   site: Site;
@@ -38,9 +39,6 @@ interface SiteSidebarProps {
 interface SiteSidebarState {
   collapsed: boolean;
 }
-
-const COMPACT_BUTTON_CLASS =
-  "btn btn-sm btn-light border-light-subtle d-block w-100 text-nowrap";
 
 @tippyMixin
 export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
