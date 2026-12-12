@@ -276,13 +276,7 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
             <div
               className={classNames({ "ms-2": this.props.viewType === "tree" })}
             >
-              {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
-              <div
-                className="row text-muted small"
-                onClick={event => handleCommentCollapse(this, event)}
-                aria-label={this.expandText}
-                role="group"
-              >
+              <div className="row text-muted small">
                 <div className="col flex-grow-1">
                   <CommentHeader
                     node={this.props.node}
@@ -296,8 +290,19 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
                     allLanguages={this.props.allLanguages}
                     myUserInfo={this.props.myUserInfo}
                   />
+                  <button
+                    className="btn btn-sm"
+                    onClick={event => handleCommentCollapse(this, event)}
+                    aria-label={this.expandText}
+                  >
+                    <Icon
+                      icon={
+                        this.state.collapsed ? "chevrons-down" : "chevrons-up"
+                      }
+                      classes="icon-inline text-muted"
+                    />
+                  </button>
                 </div>
-
                 <div className="col-auto">
                   <MomentTime
                     published={published_at}
