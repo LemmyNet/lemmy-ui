@@ -632,11 +632,11 @@ export class Post extends Component<PostRouteProps, PostState> {
                 edit={{
                   loading: this.state.editPostRes.state === "loading",
                   communityTags: res.community_view.tags,
-                  onEdit: form => {
-                    void handlePostEdit(this, form);
+                  onEdit: async form => {
+                    await handlePostEdit(this, form);
                   },
-                  onModEdit: form => {
-                    void handlePostModEdit(this, form);
+                  onModEdit: async form => {
+                    await handlePostModEdit(this, form);
                   },
                 }}
                 voteLoading={this.state.votePostRes.state === "loading"}

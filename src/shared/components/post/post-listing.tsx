@@ -50,8 +50,8 @@ type PostListingState = {
 type PostEditProps = {
   loading: boolean;
   communityTags: CommunityTag[];
-  onEdit: (form: EditPost) => void;
-  onModEdit: (form: ModEditPost) => void;
+  onEdit: (form: EditPost) => Promise<void>;
+  onModEdit: (form: ModEditPost) => Promise<void>;
 };
 
 type PostListingProps = {
