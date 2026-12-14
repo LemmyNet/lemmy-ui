@@ -22,7 +22,7 @@ export function MomentTime({
     return (
       <span
         data-hint={createdAndModifiedTimes(published, updated)}
-        className="moment-time fst-italic hint--bottom"
+        className="moment-time fst-italic hint--bottom hint--newline"
       >
         <Icon icon="edit-2" classes="icon-inline me-1" />
         {formatRelativeDate(updatedTime, showAgo)}

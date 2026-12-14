@@ -15,7 +15,7 @@ export function CommunityTag({ tag, useName }: CommunityTagProps) {
 
   return (
     <span
-      className={`badge text-bg-${colorClass} hint--bottom`}
+      className={`badge text-bg-${colorClass} hint--bottom hint--medium`}
       aria-label={tooltip}
     >
       {label}

@@ -613,8 +613,10 @@ input[type="password"]::-ms-reveal {
   display: none;
 }
 
-/* Allows newlines in hint.css hints */
-[class*="hint--"]::after {
+/* Allows newlines in hint.css hints
+ * Shouldn't be used for most hints, as it messes up sizing
+ */
+.hint--newline::after {
   white-space: pre;
   line-height: 1.4;
 }
