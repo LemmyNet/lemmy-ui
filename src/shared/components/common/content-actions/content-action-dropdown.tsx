@@ -47,7 +47,7 @@ interface ContentActionDropdownPropsBase {
   viewSource: boolean;
   myUserInfo: MyUserInfo | undefined;
   onSave: () => void;
-  onEdit: () => void;
+  onEdit?: () => void;
   onDelete: () => void;
   // TODO These should be pushing up the specific forms, rather than bare reasons.
   onReport: (reason: string) => void;
@@ -362,16 +362,18 @@ export default class ContentActionDropdown extends Component<
                   (this.amCreator &&
                     !userNotLoggedInOrBanned(this.props.myUserInfo))) && (
                   <>
-                    <li>
-                      <ActionButton
-                        icon="edit"
-                        label={I18NextService.i18n.t(
-                          this.amCreator ? "edit" : "edit_as_mod",
-                        )}
-                        noLoading
-                        onClick={onEdit}
-                      />
-                    </li>
+                    {onEdit && (
+                      <li>
+                        <ActionButton
+                          icon="edit"
+                          label={I18NextService.i18n.t(
+                            this.amCreator ? "edit" : "edit_as_mod",
+                          )}
+                          noLoading
+                          onClick={onEdit}
+                        />
+                      </li>
+                    )}
                     {this.amCreator && (
                       <li>
                         <ActionButton

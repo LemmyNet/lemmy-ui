@@ -85,7 +85,6 @@ export class PostReport extends Component<PostReportProps, PostReportState> {
           viewOnly
           allLanguages={[]}
           siteLanguages={[]}
-          communityTags={[]}
           hideImage
           topBorder={false}
           myUserInfo={this.props.myUserInfo}
@@ -95,15 +94,12 @@ export class PostReport extends Component<PostReportProps, PostReportState> {
           showBody={"full"}
           showMarkRead="hide"
           disableAutoMarkAsRead={false}
-          editLoading={false}
           markReadLoading={false}
           voteLoading={false}
           mutePersonName={false}
           muteCommunityName={false}
           hideAvatar={false}
           // All of these are unused, since its view only
-          onPostEdit={() => {}}
-          onPostModEdit={() => {}}
           onPostVote={() => {}}
           onPostReport={() => {}}
           onBlockPerson={() => {}}

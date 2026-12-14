@@ -14,7 +14,6 @@ import {
   DeletePost,
   DistinguishComment,
   EditComment,
-  EditPost,
   FeaturePost,
   GetComments,
   Language,
@@ -38,7 +37,6 @@ import {
   BlockCommunity,
   CommentId,
   PostId,
-  ModEditPost,
   CreateCommentWarning,
   CreatePostWarning,
   HidePost,
@@ -80,8 +78,6 @@ interface PersonDetailsProps {
   onCommentReport: (form: CreateCommentReport) => void;
   onPurgePerson: (form: PurgePerson) => void;
   onPurgeComment: (form: PurgeComment) => void;
-  onPostEdit: (form: EditPost) => void;
-  onPostModEdit: (form: ModEditPost) => void;
   onPostVote: (form: CreatePostLike) => void;
   onPostReport: (form: CreatePostReport) => void;
   onLockPost: (form: LockPost) => void;
@@ -157,7 +153,6 @@ export class PersonDetails extends Component<PersonDetailsProps, never> {
             postView={i}
             showCrossPosts="show_separately"
             admins={this.props.admins}
-            communityTags={[]}
             postListingMode="small_card"
             showCommunity
             topBorder
@@ -166,7 +161,6 @@ export class PersonDetails extends Component<PersonDetailsProps, never> {
             hideImage={false}
             viewOnly={false}
             disableAutoMarkAsRead={false}
-            editLoading={false}
             markReadLoading={false}
             mutePersonName
             muteCommunityName={false}
@@ -178,8 +172,6 @@ export class PersonDetails extends Component<PersonDetailsProps, never> {
             siteLanguages={this.props.siteLanguages}
             myUserInfo={this.props.myUserInfo}
             localSite={this.props.localSite}
-            onPostEdit={this.props.onPostEdit}
-            onPostModEdit={this.props.onPostModEdit}
             onPostVote={this.props.onPostVote}
             onPostReport={this.props.onPostReport}
             onBlockPerson={this.props.onBlockPerson}
