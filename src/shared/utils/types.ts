@@ -89,6 +89,7 @@ export interface CommentNodeI<T> {
   comment_view: T;
   children: Array<CommentNodeI<T>>;
   depth: number;
+  replyDraft?: string;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { capitalizeFirstLetter } from "@utils/helpers";
+import { capitalizeFirstLetter, getQueryString } from "@utils/helpers";
 import { Component } from "inferno";
 import { T } from "inferno-i18next-dess";
 import { Link, RouterContext } from "inferno-router";
@@ -23,6 +23,7 @@ interface CommentFormProps {
   edit?: boolean;
   disabled?: boolean;
   focus?: boolean;
+  hideNavigationWarnings?: boolean;
   allLanguages: Language[];
   siteLanguages: number[];
   containerClass?: string;
@@ -35,17 +36,6 @@ interface CommentFormProps {
 }
 
 export class CommentForm extends Component<CommentFormProps, never> {
-  get authDraftFragment(): string {
-    if (!this.props.draft) return "";
-
-    const { pathname, search, hash } = (this.context as RouterContext).router
-      .history.location;
-    const params = new URLSearchParams({
-      commentDraftReturn: pathname + search + hash,
-    });
-    return `#${params}`;
-  }
-
   render() {
     const initialContent =
       this.props.edit && typeof this.props.node !== "number"
@@ -83,6 +73,7 @@ export class CommentForm extends Component<CommentFormProps, never> {
             replyType={typeof this.props.node !== "number"}
             focus={this.props.focus}
             disabled={disabled}
+            hideNavigationWarnings={this.props.hideNavigationWarnings}
             onSubmit={(content, languageId) =>
               handleCommentSubmit(this, content, languageId)
             }
@@ -99,16 +90,10 @@ export class CommentForm extends Component<CommentFormProps, never> {
             <Icon icon="alert-triangle" classes="icon-inline me-2" />
             <T i18nKey="must_login" className="d-inline">
               #
-              <Link
-                className="alert-link"
-                to={`/login${this.authDraftFragment}`}
-              >
+              <Link className="alert-link" to={getLoginUrl(this)}>
                 #
               </Link>
-              <Link
-                className="alert-link"
-                to={`/signup${this.authDraftFragment}`}
-              >
+              <Link className="alert-link" to="/signup">
                 #
               </Link>
             </T>
@@ -160,4 +145,12 @@ function handleCommentSubmit(
       language_id,
     });
   }
+}
+
+function getLoginUrl(i: CommentForm): string {
+  if (!i.props.draft) return "/login";
+
+  const { pathname, search } = (i.context as RouterContext).router.history
+    .location;
+  return `/login${getQueryString({ prev: pathname + search })}`;
 }

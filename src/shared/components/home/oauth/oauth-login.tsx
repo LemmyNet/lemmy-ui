@@ -3,10 +3,7 @@ import { Component } from "inferno";
 import { PublicOAuthProvider } from "lemmy-js-client";
 import { v4 as uuidv4 } from "uuid";
 
-type OAuthLoginProps = {
-  oauth_providers: PublicOAuthProvider[];
-  prev?: string;
-};
+type OAuthLoginProps = { oauth_providers: PublicOAuthProvider[] };
 
 export class OAuthLogin extends Component<OAuthLoginProps, object> {
   render() {
@@ -23,13 +20,7 @@ export class OAuthLogin extends Component<OAuthLoginProps, object> {
                 (provider: PublicOAuthProvider) => (
                   <button
                     className="btn btn-primary my-2 d-block"
-                    onClick={() =>
-                      handleLoginWithProvider(
-                        provider,
-                        undefined,
-                        this.props.prev,
-                      )
-                    }
+                    onClick={() => handleLoginWithProvider(provider)}
                   >
                     {provider.display_name}
                   </button>

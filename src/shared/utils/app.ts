@@ -74,6 +74,7 @@ import { Unhead } from "unhead/client";
 export function buildCommentsTree<T extends CommentSlimView>(
   comments: T[],
   parentCommentId?: CommentId,
+  replyDraft?: string,
 ): CommentNodeI<T>[] {
   const map = new Map<number, CommentNodeI<T>>();
   const parentComment = comments.find(c => c.comment.id === parentCommentId);
@@ -86,6 +87,10 @@ export function buildCommentsTree<T extends CommentSlimView>(
       comment_view,
       children: [],
       depth,
+      replyDraft:
+        parentCommentId && comment_view.comment.id === parentCommentId
+          ? replyDraft
+          : undefined,
     };
     map.set(comment_view.comment.id, { ...node });
   }

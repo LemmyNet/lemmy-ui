@@ -154,7 +154,7 @@ interface PostState {
   maxCommentsShown: number;
   isIsomorphic: boolean;
   lastCreatedCommentId?: CommentId;
-  commentDraft?: string;
+  bypassNavWarning: boolean;
   notifications: PostNotificationsMode;
 }
 
@@ -237,6 +237,7 @@ interface PostProps {
   sort: CommentSortType;
   view: CommentViewType;
   scrollToComments: boolean;
+  commentDraft?: string;
 }
 
 type Fallbacks = {
@@ -256,6 +257,7 @@ export function getPostQueryParams(
       scrollToComments: (s?: string) => !!s,
       sort: getCommentSortTypeFromQuery,
       view: getCommentViewTypeFromQuery,
+      commentDraft: (draft?: string) => (draft?.trim() ? draft : undefined),
     },
     source,
     {
@@ -301,6 +303,7 @@ export class Post extends Component<PostRouteProps, PostState> {
     showSidebarMobile: false,
     maxCommentsShown: commentsShownInterval,
     isIsomorphic: false,
+    bypassNavWarning: false,
     notifications: "replies_and_mentions",
   };
 
@@ -466,7 +469,6 @@ export class Post extends Component<PostRouteProps, PostState> {
   }
 
   componentDidMount() {
-    this.setState({ commentDraft: readCommentDraft(this.props.location.hash) });
     this.commentScrollDebounced = debounce(this.trackCommentsBoxScrolling, 100);
     document.addEventListener("scroll", this.commentScrollDebounced);
 
@@ -476,12 +478,6 @@ export class Post extends Component<PostRouteProps, PostState> {
   }
 
   async componentWillReceiveProps(nextProps: PostRouteProps) {
-    if (nextProps.location.key !== this.props.location.key) {
-      this.setState({
-        commentDraft: readCommentDraft(nextProps.location.hash),
-      });
-    }
-
     const { post_id: nextPost, comment_id: nextComment } =
       nextProps.match.params;
     const { post_id: prevPost, comment_id: prevComment } =
@@ -533,27 +529,6 @@ export class Post extends Component<PostRouteProps, PostState> {
     ) {
       this.maybeScrollToComments();
     }
-  }
-
-  private get replyDraft() {
-    const parentId = getCommentIdFromProps(this.props);
-    const content = this.state.commentDraft;
-    return parentId && content
-      ? { parentId, content, onCancel: () => this.clearCommentDraft() }
-      : undefined;
-  }
-
-  clearCommentDraft() {
-    // Keep the current history entry and mounted editors. Router navigation
-    // here would reset the editors or trigger their unsaved-changes prompt.
-    const url = new URL(window.location.href);
-    if (url.hash === this.props.location.hash) {
-      const params = new URLSearchParams(url.hash.slice(1));
-      params.delete("commentDraft");
-      url.hash = params.toString();
-      window.history.replaceState(window.history.state, "", url);
-    }
-    this.setState({ commentDraft: undefined });
   }
 
   maybeScrollToComments() {
@@ -717,12 +692,14 @@ export class Post extends Component<PostRouteProps, PostState> {
               ) && (
                 <CommentForm
                   key={
-                    `${context.router.history.location.key}-${this.state.lastCreatedCommentId}-${!!this.state.commentDraft}`
+                    context.router.history.location.key +
+                    this.state.lastCreatedCommentId
                     // reset on new location, otherwise <Prompt /> stops working
                   }
                   node={res.post_view.post.id}
-                  draft={this.state.commentDraft}
-                  focus={!!this.state.commentDraft}
+                  draft={this.props.commentDraft}
+                  focus={!!this.props.commentDraft}
+                  hideNavigationWarnings={this.state.bypassNavWarning}
                   disabled={postLockedDeletedOrRemoved(res.post_view)}
                   allLanguages={siteRes.all_languages}
                   siteLanguages={siteRes.discussion_languages}
@@ -811,12 +788,13 @@ export class Post extends Component<PostRouteProps, PostState> {
       return (
         <div>
           <CommentNodes
-            replyDraft={this.replyDraft}
             nodes={sortedFlatNodes(
               commentsRes.data.items,
               postRes.data.post_view.post.creator_id,
               postRes.data.community_view.community,
               this.props.sort,
+              getCommentIdFromProps(this.props),
+              this.props.commentDraft,
             )}
             showCommunity={false}
             showMarkRead={"hide"}
@@ -951,12 +929,12 @@ export class Post extends Component<PostRouteProps, PostState> {
             </>
           )}
           <CommentNodes
-            replyDraft={this.replyDraft}
             nodes={commentTree(
               commentsRes.data.items,
               postRes.data.post_view.post.creator_id,
               postRes.data.community_view.community,
               commentIdFromProps,
+              this.props.commentDraft,
             )}
             showCommunity={false}
             showMarkRead={"hide"}
@@ -1337,10 +1315,20 @@ async function handleEditCommunityNotifs(form: EditCommunityNotifications) {
 }
 
 async function handleCreateToplevelComment(i: Post, form: CreateComment) {
+  const { key } = i.props.location;
   const res = await handleCreateComment(i, form);
   if (res.state === "success") {
     removeLocalStorageMarkdown();
-    i.setState({ lastCreatedCommentId: res.data.comment_view.comment.id });
+    if (i.props.commentDraft && key === i.props.location.key) {
+      i.setState({ bypassNavWarning: true });
+      i.updateUrl({}, true);
+      i.setState({
+        bypassNavWarning: false,
+        lastCreatedCommentId: res.data.comment_view.comment.id,
+      });
+    } else {
+      i.setState({ lastCreatedCommentId: res.data.comment_view.comment.id });
+    }
   }
   return res;
 }
@@ -1354,14 +1342,6 @@ async function handleCreateComment(i: Post, form: CreateComment) {
     },
   });
   const res = await HttpService.client.createComment(form);
-  if (
-    res.state === "success" &&
-    i.state.commentDraft &&
-    key === i.props.location.key &&
-    form.parent_id === getCommentIdFromProps(i.props)
-  ) {
-    i.clearCommentDraft();
-  }
   i.setState({
     createCommentRes: {
       id: form.parent_id ?? 0,
@@ -1369,6 +1349,15 @@ async function handleCreateComment(i: Post, form: CreateComment) {
     },
   });
   i.createAndUpdateComments(res);
+  if (
+    res.state === "success" &&
+    i.props.commentDraft &&
+    key === i.props.location.key &&
+    form.parent_id &&
+    form.parent_id === getCommentIdFromProps(i.props)
+  ) {
+    i.updateUrl({}, true);
+  }
 
   return res;
 }
@@ -1710,19 +1699,24 @@ function postLockedDeletedOrRemoved(post_view: PostView): boolean {
   );
 }
 
-function readCommentDraft(hash: string): string | undefined {
-  const draft = new URLSearchParams(hash.slice(1)).get("commentDraft");
-  return draft?.trim() ? draft : undefined;
-}
-
 function commentsSlimToFlatNodes(
   comments: CommentSlimView[],
   postCreatorId: PersonId,
   community: Community,
+  parentCommentId?: CommentId,
+  replyDraft?: string,
 ): CommentNodeType[] {
   return comments.map(c => {
     return {
-      view: { comment_view: c, children: [], depth: 0 },
+      view: {
+        comment_view: c,
+        children: [],
+        depth: 0,
+        replyDraft:
+          parentCommentId && c.comment.id === parentCommentId
+            ? replyDraft
+            : undefined,
+      },
       postCreatorId,
       community,
     };
@@ -1734,10 +1728,18 @@ function sortedFlatNodes(
   postCreatorId: PersonId,
   community: Community,
   sort: CommentSortType,
+  parentCommentId?: CommentId,
+  replyDraft?: string,
 ): CommentNodeType[] {
   const nodeToDate = (node: CommentNodeType) =>
     node.view.comment_view.comment.published_at;
-  const nodes = commentsSlimToFlatNodes(comments, postCreatorId, community);
+  const nodes = commentsSlimToFlatNodes(
+    comments,
+    postCreatorId,
+    community,
+    parentCommentId,
+    replyDraft,
+  );
   if (sort === "new") {
     return nodes.sort((a, b) => compareDesc(nodeToDate(a), nodeToDate(b)));
   } else {
@@ -1750,9 +1752,10 @@ function commentTree(
   postCreatorId: PersonId,
   community: Community,
   commentIdFromProps: CommentId | undefined,
+  replyDraft?: string,
 ): CommentNodeType[] {
   if (comments.length) {
-    const tree = buildCommentsTree(comments, commentIdFromProps);
+    const tree = buildCommentsTree(comments, commentIdFromProps, replyDraft);
     const treeNodes: CommentNodeType[] = tree.map(v => {
       return { view: v, postCreatorId, community };
     });

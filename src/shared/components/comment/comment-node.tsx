@@ -68,16 +68,11 @@ type CommentNodeState = {
   collapsed: boolean;
   viewSource: boolean;
   showAdvanced: boolean;
-};
-
-export type CommentReplyDraft = {
-  content: string;
-  onCancel: () => void;
+  replyDraft?: string;
 };
 
 type CommentNodeProps = {
   node: CommentNodeType;
-  replyDraft?: CommentReplyDraft;
   admins: PersonView[];
   readCommentsAt?: string;
   noBorder?: boolean;
@@ -129,12 +124,13 @@ type CommentNodeProps = {
 
 export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
   state: CommentNodeState = {
-    showReply: false,
+    showReply: !!this.props.node.view.replyDraft && this.enableCommentForm,
     showEdit: false,
     // Collapse comments that have no children and are removed by default
     collapsed: this.initCommentCollapsed(),
     viewSource: false,
     showAdvanced: false,
+    replyDraft: this.props.node.view.replyDraft,
   };
 
   componentWillReceiveProps(
@@ -152,7 +148,18 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
         this.props.node.view.comment_view.comment.id &&
       this.props.createLoading !== nextProps.createLoading
     ) {
-      this.setState({ showReply: false });
+      this.setState({ showReply: false, replyDraft: undefined });
+    }
+
+    if (nextProps.node.view.replyDraft !== this.props.node.view.replyDraft) {
+      if (nextProps.node.view.replyDraft && this.enableCommentForm) {
+        this.setState({
+          showReply: true,
+          replyDraft: nextProps.node.view.replyDraft,
+        });
+      } else {
+        this.setState({ replyDraft: nextProps.node.view.replyDraft });
+      }
     }
   }
 
@@ -458,17 +465,12 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
               </button>
             </div>
           )}
-          {(this.state.showReply ||
-            (this.props.replyDraft && this.enableCommentForm)) && (
+          {this.state.showReply && (
             <div className="ms-2">
               <CommentForm
-                key={this.props.replyDraft?.content}
                 node={node}
-                draft={this.props.replyDraft?.content}
-                onReplyCancel={() => {
-                  this.props.replyDraft?.onCancel();
-                  handleReplyCancel(this);
-                }}
+                draft={this.state.replyDraft}
+                onReplyCancel={() => handleReplyCancel(this)}
                 disabled={!this.enableCommentForm}
                 focus
                 allLanguages={this.props.allLanguages}
@@ -606,7 +608,7 @@ function handleEditClick(i: CommentNode) {
 }
 
 function handleReplyCancel(i: CommentNode) {
-  i.setState({ showReply: false, showEdit: false });
+  i.setState({ showReply: false, showEdit: false, replyDraft: undefined });
 }
 
 function handleToggleViewSource(i: CommentNode) {
