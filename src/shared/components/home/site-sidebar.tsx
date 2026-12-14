@@ -167,8 +167,12 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
             {I18NextService.i18n.t("active_plugins")}:
           </li>
           {plugins.map(p => (
-            <li className="list-inline-item hint--bottom">
-              <a href={p.url} aria-label={p.description}>
+            <li className="list-inline-item">
+              <a
+                className="hint--bottom"
+                href={p.url}
+                aria-label={p.description}
+              >
                 {p.name}
               </a>
             </li>
