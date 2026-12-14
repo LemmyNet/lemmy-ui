@@ -396,7 +396,6 @@ export class Notifications extends Component<
               showCrossPosts="show_separately"
               enableNsfw={enableNsfw(this.isoData.siteRes)}
               showAdultConsentModal={this.isoData.showAdultConsentModal}
-              communityTags={[]}
               allLanguages={[]}
               siteLanguages={[]}
               hideImage
@@ -406,13 +405,10 @@ export class Notifications extends Component<
               postListingMode="small_card"
               crossPosts={[]}
               showBody={"preview"}
-              editLoading={false}
               mutePersonName={false}
               muteCommunityName
               hideAvatar={false}
               viewOnly
-              onPostEdit={() => {}}
-              onPostModEdit={() => {}}
               onPostVote={() => {}}
               onPostReport={() => {}}
               onBlockPerson={() => {}}

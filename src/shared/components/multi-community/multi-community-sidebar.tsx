@@ -46,6 +46,7 @@ export class MultiCommunitySidebar extends Component<Props, never> {
                 {mv.multi.summary && <h6>{mv.multi.summary}</h6>}
                 <SubscribeButton
                   followState={mv.follow_state}
+                  visibility={undefined}
                   apId={mv.multi.ap_id}
                   onFollow={() => handleFollowMultiCommunity(this, true)}
                   onUnFollow={() => handleFollowMultiCommunity(this, false)}

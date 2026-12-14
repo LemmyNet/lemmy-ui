@@ -70,7 +70,6 @@ type PostListingCardProps = {
   showCrossPosts: ShowCrossPostsType;
   showMarkRead: ShowMarkReadType;
   disableAutoMarkAsRead: boolean;
-  editLoading: boolean;
   notificationRead?: boolean;
   markReadLoading: boolean;
   voteLoading: boolean;
@@ -78,7 +77,7 @@ type PostListingCardProps = {
   mutePersonName: boolean;
   muteCommunityName: boolean;
   hideAvatar: boolean;
-  onEditClick: () => void;
+  onEditClick?: () => void;
   onPostVote: (form: CreatePostLike) => void;
   onPostReport: (form: CreatePostReport) => void;
   onBlockPerson: (form: BlockPerson) => void;

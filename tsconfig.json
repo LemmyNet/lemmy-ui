@@ -21,6 +21,8 @@
     "noFallthroughCasesInSwitch": true,
     "paths": {
       "@/*": ["/*"],
+      "@constants": ["./src/shared/constants"],
+      "@constants/*": ["./src/shared/constants/*"],
       "@utils/*": ["./src/shared/utils/*"],
       "@services/*": ["./src/shared/services/*"],
       "@components/*": ["./src/shared/components/*"]
