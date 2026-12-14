@@ -97,7 +97,6 @@ import {
   RequestState,
   wrapClient,
 } from "../../services/HttpService";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { toast } from "@utils/app";
 import { CommentNodes } from "../comment/comment-nodes";
 import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
@@ -248,7 +247,6 @@ export type CommunityFetchConfig = IRoutePropsWithFetch<
 >;
 
 @scrollMixin
-@tippyMixin
 export class Community extends Component<CommunityRouteProps, State> {
   private isoData = setIsoData<CommunityData>(this.context);
   state: State = {

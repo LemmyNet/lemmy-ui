@@ -13,13 +13,12 @@ export function CrossPostButton(props: CrossPostParams): InfernoNode {
   const label = I18NextService.i18n.t("cross_post");
   return (
     <Link
-      className="btn btn-sm border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+      className="btn btn-sm border-light-subtle d-flex align-items-center rounded-0 dropdown-item hint--bottom"
       to={{
         pathname: "/create_post",
         state: props,
       }}
       title={label}
-      data-tippy-content={label}
       aria-label={label}
     >
       <Icon icon="copy" classes="me-2" inline />

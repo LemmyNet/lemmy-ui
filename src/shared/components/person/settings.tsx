@@ -63,7 +63,6 @@ import {
   wrapClient,
 } from "../../services/HttpService";
 import { I18NextService } from "../../services/I18NextService";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { toast } from "@utils/app";
 import { htmlTags } from "../common/html-tags";
 import { Icon, Spinner } from "../common/icon";
@@ -199,7 +198,6 @@ export type SettingsFetchConfig = IRoutePropsWithFetch<
 >;
 
 @simpleScrollMixin
-@tippyMixin
 export class Settings extends Component<SettingsRouteProps, SettingsState> {
   private isoData = setIsoData<SettingsData>(this.context);
   exportSettingsLink = createRef<HTMLAnchorElement>();
@@ -672,10 +670,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                 muted={false}
               />
               <button
-                className="btn btn-sm"
+                className="btn btn-sm hint--bottom"
                 onClick={() => handleUnblockPerson(this, p.id)}
                 aria-label={I18NextService.i18n.t("unblock_user")}
-                data-tippy-content={I18NextService.i18n.t("unblock_user")}
               >
                 <Icon icon="x" classes="icon-inline" />
               </button>
@@ -718,10 +715,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                 muted={false}
               />
               <button
-                className="btn btn-sm"
+                className="btn btn-sm hint--bottom"
                 onClick={() => handleUnblockCommunity(this, c.id)}
                 aria-label={I18NextService.i18n.t("unblock_community")}
-                data-tippy-content={I18NextService.i18n.t("unblock_community")}
               >
                 <Icon icon="x" classes="icon-inline" />
               </button>
@@ -778,10 +774,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             <li key={i.id}>
               {i.domain}
               <button
-                className="btn btn-sm"
+                className="btn btn-sm hint--bottom"
                 onClick={() => handleUnblockInstanceCommunities(this, i.id)}
                 aria-label={I18NextService.i18n.t("unblock_instance")}
-                data-tippy-content={I18NextService.i18n.t("unblock_instance")}
               >
                 <Icon icon="x" classes="icon-inline" />
               </button>
@@ -804,10 +799,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             <li key={i.id}>
               {i.domain}
               <button
-                className="btn btn-sm"
+                className="btn btn-sm hint--bottom"
                 onClick={() => handleUnblockInstancePersons(this, i.id)}
                 aria-label={I18NextService.i18n.t("unblock_instance")}
-                data-tippy-content={I18NextService.i18n.t("unblock_instance")}
               >
                 <Icon icon="x" classes="icon-inline" />
               </button>
@@ -1142,8 +1136,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
         </div>
         <div className="row mb-3">
           <div
-            className="col"
-            data-tippy-content={I18NextService.i18n.t("hide_memes_description")}
+            className="col hint--bottom"
+            aria-label={I18NextService.i18n.t("hide_memes_description")}
           >
             <FilterChipCheckbox
               option={"hide_memes"}

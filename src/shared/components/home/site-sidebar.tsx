@@ -14,7 +14,6 @@ import { LocalSiteBadges } from "../common/badges";
 import { BannerIconHeader } from "../common/banner-icon-header";
 import { Icon } from "../common/icon";
 import { PersonListing } from "../person/person-listing";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { LanguageList } from "@components/common/language-list";
 import {
   CreateCommunityButton,
@@ -40,7 +39,6 @@ interface SiteSidebarState {
   collapsed: boolean;
 }
 
-@tippyMixin
 export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   state: SiteSidebarState = {
     collapsed: false,
@@ -200,7 +198,11 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
           <ul className="list-inline mb-0">
             {plugins.map(p => (
               <li key={p.name} className="list-inline-item">
-                <a href={p.url} data-tippy-content={p.description}>
+                <a
+                  className="hint--bottom"
+                  href={p.url}
+                  aria-label={p.description}
+                >
                   {p.name}
                 </a>
               </li>

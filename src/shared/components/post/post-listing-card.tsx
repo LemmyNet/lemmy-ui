@@ -1,4 +1,3 @@
-import { tippyMixin } from "@components/mixins/tippy-mixin";
 import { mdToHtml } from "@utils/markdown";
 import { isAudio, isImage, isMagnetLink, isVideo } from "@utils/media";
 import {
@@ -101,7 +100,6 @@ type PostListingCardProps = {
   onMarkPostAsRead: (form: MarkPostAsRead) => void;
 };
 
-@tippyMixin
 export class PostListingCard extends Component<
   PostListingCardProps,
   PostListingCardState

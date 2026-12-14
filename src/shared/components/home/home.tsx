@@ -87,7 +87,6 @@ import {
   RequestState,
   wrapClient,
 } from "../../services/HttpService";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { toast } from "@utils/app";
 import { CommentNodes } from "../comment/comment-nodes";
 import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
@@ -239,7 +238,6 @@ export type HomeFetchConfig = IRoutePropsWithFetch<
 >;
 
 @scrollMixin
-@tippyMixin
 export class Home extends Component<HomeRouteProps, HomeState> {
   private isoData = setIsoData<HomeData>(this.context);
   state: HomeState = {

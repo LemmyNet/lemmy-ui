@@ -1,7 +1,6 @@
 import classNames from "classnames";
 import { Component } from "inferno";
 import { I18NextService } from "../../services";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { MyUserInfo, Person, PersonActions } from "lemmy-js-client";
 import { isWeekOld } from "@utils/date";
 import { numToSI } from "@utils/helpers";
@@ -31,9 +30,8 @@ export function RoleLabelPill({
 }) {
   return (
     <span
-      className={classes ?? BADGE_CLASSES}
+      className={classNames(classes ?? BADGE_CLASSES, "hint--bottom")}
       aria-label={tooltip}
-      data-tippy-content={tooltip}
     >
       {label}
     </span>
@@ -50,13 +48,12 @@ function RoleLabelIcon({
   classes?: string;
 }) {
   return (
-    <span aria-label={tooltip} data-tippy-content={tooltip}>
+    <span className="hint--bottom" aria-label={tooltip}>
       <Icon icon={icon} classes={classes} />
     </span>
   );
 }
 
-@tippyMixin
 export class UserBadges extends Component<UserBadgesProps> {
   render() {
     const isBot = this.props.creator?.bot_account;

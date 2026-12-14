@@ -4,7 +4,6 @@ import { Component, FormEventHandler } from "inferno";
 import { NavLink } from "inferno-router";
 import { I18NextService } from "../../services";
 import { Icon } from "./icon";
-import { tippyMixin } from "../mixins/tippy-mixin";
 
 interface PasswordInputProps {
   id: string;
@@ -58,7 +57,6 @@ function handleToggleShow(i: PasswordInput) {
   }));
 }
 
-@tippyMixin
 class PasswordInput extends Component<PasswordInputProps, PasswordInputState> {
   state: PasswordInputState = {
     show: false,
@@ -111,12 +109,11 @@ class PasswordInput extends Component<PasswordInputProps, PasswordInputState> {
                 title={I18NextService.i18n.t("invalid_password")}
               />
               <button
-                className="btn btn-light border-light-subtle"
+                className="btn btn-light border-light-subtle hint--bottom"
                 type="button"
                 onClick={() => handleToggleShow(this)}
                 aria-label={toggleLabel}
                 aria-pressed={show}
-                data-tippy-content={toggleLabel}
               >
                 <Icon icon={`eye${show ? "-slash" : ""}`} inline />
               </button>

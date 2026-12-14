@@ -51,9 +51,8 @@ function NotificationTypeIcon({
     case "private_message":
       return (
         <div
-          className={`${boxClasses} ${mailColorClasses}`}
+          className={`${boxClasses} ${mailColorClasses} hint--bottom`}
           style={typeIconBoxStyle}
-          data-tippy-content={I18NextService.i18n.t("messages")}
           aria-label={I18NextService.i18n.t("messages")}
         >
           <Icon icon="mail" classes="icon-inline" />
@@ -62,9 +61,8 @@ function NotificationTypeIcon({
     case "reply":
       return (
         <div
-          className={`${boxClasses} bg-info bg-opacity-10 text-info`}
+          className={`${boxClasses} bg-info bg-opacity-10 text-info hint--bottom`}
           style={typeIconBoxStyle}
-          data-tippy-content={I18NextService.i18n.t("replies")}
           aria-label={I18NextService.i18n.t("replies")}
         >
           <Icon icon="message-square" classes="icon-inline" />
@@ -73,9 +71,8 @@ function NotificationTypeIcon({
     case "mention":
       return (
         <div
-          className={`${boxClasses} bg-success bg-opacity-10 text-success fw-bold`}
+          className={`${boxClasses} bg-success bg-opacity-10 text-success fw-bold hint--bottom`}
           style={typeIconBoxStyle}
-          data-tippy-content={I18NextService.i18n.t("mentions")}
           aria-label={I18NextService.i18n.t("mentions")}
         >
           @

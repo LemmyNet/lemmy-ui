@@ -612,3 +612,9 @@ em-emoji-picker {
 input[type="password"]::-ms-reveal {
   display: none;
 }
+
+/* Allows newlines in hint.css hints */
+[class*="hint--"]::after {
+  white-space: pre;
+  line-height: 1.4;
+}

@@ -47,7 +47,6 @@ import {
 } from "@utils/types";
 import { mdToHtml, mdToHtmlNoImages } from "@utils/markdown";
 import { I18NextService } from "../../services";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { Icon, Spinner } from "../common/icon";
 import { MomentTime } from "../common/moment-time";
 import { UserBadges } from "../common/user-badges";
@@ -122,7 +121,6 @@ type CommentNodeProps = {
   onWarnComment: (form: CreateCommentWarning) => void;
 };
 
-@tippyMixin
 export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
   state: CommentNodeState = {
     showReply: false,
@@ -883,24 +881,24 @@ function CommentHeader({
       )}
       {locked && (
         <span
-          className="mx-1"
-          data-tippy-content={I18NextService.i18n.t("locked")}
+          className="mx-1 hint--bottom"
+          aria-label={I18NextService.i18n.t("locked")}
         >
           <Icon icon="lock" classes="icon-inline" />
         </span>
       )}
       {deleted && (
         <span
-          className="mx-1"
-          data-tippy-content={I18NextService.i18n.t("deleted")}
+          className="mx-1 hint--bottom"
+          aria-label={I18NextService.i18n.t("deleted")}
         >
           <Icon icon={"trash"} classes="icon-inline" />
         </span>
       )}
       {removed && (
         <span
-          className="mx-1"
-          data-tippy-content={I18NextService.i18n.t("removed")}
+          className="mx-1 hint--bottom"
+          aria-label={I18NextService.i18n.t("removed")}
         >
           <Icon icon={"x"} classes="icon-inline text-danger" />
         </span>
@@ -961,13 +959,8 @@ function CommentMarkReadButton({
 }: CommentMarkReadButtonProps) {
   return (
     <button
-      className="btn btn-sm border-light-subtle btn-animate text-muted"
+      className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
       onClick={() => onMarkRead(comment.id, !read)}
-      data-tippy-content={
-        read
-          ? I18NextService.i18n.t("mark_as_unread")
-          : I18NextService.i18n.t("mark_as_read")
-      }
       aria-label={
         read
           ? I18NextService.i18n.t("mark_as_unread")

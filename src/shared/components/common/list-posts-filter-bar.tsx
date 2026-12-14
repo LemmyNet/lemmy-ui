@@ -258,8 +258,8 @@ export function ListPostsFilterBar({
             />
           </div>
           <div
-            className="col"
-            data-tippy-content={I18NextService.i18n.t("hide_memes_description")}
+            className="col hint--bottom"
+            aria-label={I18NextService.i18n.t("hide_memes_description")}
           >
             <FilterChipCheckbox
               option={"hide_memes"}

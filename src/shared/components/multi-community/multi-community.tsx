@@ -71,7 +71,6 @@ import {
   RequestState,
   wrapClient,
 } from "../../services/HttpService";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { toast } from "@utils/app";
 import { htmlTags } from "../common/html-tags";
 import { Icon, Spinner } from "../common/icon";
@@ -175,7 +174,6 @@ export type MultiCommunityFetchConfig = IRoutePropsWithFetch<
 >;
 
 @scrollMixin
-@tippyMixin
 export class MultiCommunity extends Component<RouteProps, State> {
   private isoData = setIsoData<MultiCommunityData>(this.context);
   state: State = {

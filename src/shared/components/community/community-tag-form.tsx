@@ -11,7 +11,6 @@ import {
   TagColor,
 } from "lemmy-js-client";
 import { I18NextService } from "../../services";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { Prompt } from "inferno-router";
 import { Spinner } from "@components/common/icon";
 import {
@@ -59,7 +58,6 @@ function isCreateForm(
   return form.tag_id === undefined;
 }
 
-@tippyMixin
 export class CommunityTagForm extends Component<
   CommunityTagFormProps,
   CommunityTagFormState

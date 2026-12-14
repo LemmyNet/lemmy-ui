@@ -25,7 +25,6 @@ import { Icon } from "../common/icon";
 import { SubscribeButton } from "../common/subscribe-button";
 import { CommunityLink, communityLink } from "./community-link";
 import { PersonListing } from "../person/person-listing";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import CommunityReportModal from "@components/common/modal/community-report-modal";
 import { CommunityNotificationsDropdown } from "@components/common/notifications-dropdown";
 import { LanguageList } from "@components/common/language-list";
@@ -65,7 +64,6 @@ interface SidebarState {
   notifications: CommunityNotificationsMode;
 }
 
-@tippyMixin
 export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
   state: SidebarState = {
     showReportModal: false,

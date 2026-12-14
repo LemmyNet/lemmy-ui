@@ -23,7 +23,6 @@ import {
   RequestState,
   wrapClient,
 } from "../../services/HttpService";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { toast } from "@utils/app";
 import { getHttpBaseInternal } from "../../utils/env";
 import { IRoutePropsWithFetch } from "@utils/routes";
@@ -61,7 +60,6 @@ export type MultiCommunitySettingsFetchConfig = IRoutePropsWithFetch<
 >;
 
 @scrollMixin
-@tippyMixin
 export class MultiCommunitySettings extends Component<RouteProps, State> {
   private isoData = setIsoData<MultiCommunitySettingsData>(this.context);
   state: State = {

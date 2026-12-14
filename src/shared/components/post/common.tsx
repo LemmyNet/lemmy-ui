@@ -72,8 +72,8 @@ export function PostBadges({ post, tags, allLanguages }: PostBadgesProps) {
       )}{" "}
       {post.scheduled_publish_time_at && (
         <span
-          className="me-1 badge text-bg-light"
-          data-tippy-content={formatDate(post.scheduled_publish_time_at)}
+          className="me-1 badge text-bg-light hint--bottom"
+          aria-label={formatDate(post.scheduled_publish_time_at)}
         >
           {I18NextService.i18n.t("publish_in_time", {
             time: formatRelativeDate(post.scheduled_publish_time_at, true),
@@ -87,24 +87,23 @@ export function PostBadges({ post, tags, allLanguages }: PostBadgesProps) {
       )}
       {post.deleted && (
         <small
-          className="unselectable pointer me-2 text-muted fst-italic"
-          data-tippy-content={I18NextService.i18n.t("post_deleted")}
+          className="unselectable pointer me-2 text-muted fst-italic hint--bottom"
+          aria-label={I18NextService.i18n.t("post_deleted")}
         >
           <Icon icon="trash" classes="icon-inline text-danger" />
         </small>
       )}
       {post.locked && (
         <small
-          className="unselectable pointer me-2 text-muted fst-italic"
-          data-tippy-content={I18NextService.i18n.t("locked")}
+          className="unselectable pointer me-2 text-muted fst-italic hint--bottom"
+          aria-label={I18NextService.i18n.t("locked")}
         >
           <Icon icon="lock" classes="icon-inline text-danger" />
         </small>
       )}
       {post.featured_community && (
         <small
-          className="unselectable pointer me-2 text-muted fst-italic"
-          data-tippy-content={I18NextService.i18n.t("featured_in_community")}
+          className="unselectable pointer me-2 text-muted fst-italic hint--bottom"
           aria-label={I18NextService.i18n.t("featured_in_community")}
         >
           <Icon icon="pin" classes="icon-inline text-primary" />
@@ -112,8 +111,7 @@ export function PostBadges({ post, tags, allLanguages }: PostBadgesProps) {
       )}
       {post.featured_local && (
         <small
-          className="unselectable pointer me-2 text-muted fst-italic"
-          data-tippy-content={I18NextService.i18n.t("featured_in_local")}
+          className="unselectable pointer me-2 text-muted fst-italic hint--bottom"
           aria-label={I18NextService.i18n.t("featured_in_local")}
         >
           <Icon icon="pin" classes="icon-inline text-secondary" />

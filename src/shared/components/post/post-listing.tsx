@@ -35,7 +35,6 @@ import {
   ShowCrossPostsType,
   ShowMarkReadType,
 } from "@utils/types";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { PostForm } from "./post-form";
 import { PostListingList } from "./post-listing-list";
 import { PostListingCard } from "./post-listing-card";
@@ -103,7 +102,6 @@ type PostListingProps = {
   onMarkPostAsRead: (form: MarkPostAsRead) => void;
 };
 
-@tippyMixin
 export class PostListing extends Component<PostListingProps, PostListingState> {
   state: PostListingState = {
     showEdit: false,

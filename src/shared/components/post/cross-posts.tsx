@@ -108,10 +108,10 @@ function ExpandedCrossPosts({
 
                 <div className="small mb-1 mb-md-0">
                   <Link
-                    className="btn btn-sm btn-link text-muted ps-0"
+                    className="btn btn-sm btn-link text-muted ps-0 hint--bottom"
                     title={title}
                     to={`/post/${pv.post.id}?scrollToComments=true`}
-                    data-tippy-content={title}
+                    aria-label={title}
                   >
                     <Icon icon="message-square" classes="me-1" inline />
                     {pv.post.comments}
