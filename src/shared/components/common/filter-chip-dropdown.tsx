@@ -11,6 +11,7 @@ export type FilterOption<T extends string> = {
   noI18n?: string;
   // An optional background-color
   bgColor?: string;
+  className?: string;
 };
 
 type FilterChipDropdownProps<T extends string> = {
@@ -70,6 +71,7 @@ export function FilterChipDropdown<T extends string>({
                   className={classNames(
                     "dropdown-item small d-flex align-items-center justify-content-between gap-2",
                     opt.bgColor && `text-bg-${opt.bgColor}`,
+                    opt.className,
                     {
                       "fw-semibold": isSelected,
                     },

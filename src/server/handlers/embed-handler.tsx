@@ -10,6 +10,7 @@ import type { Request, Response } from "express";
 import { renderToString } from "inferno-server";
 import { NoOptionI18nKeys } from "i18next";
 import { LemmyHttp, PostView } from "lemmy-js-client";
+import { Badge } from "@components/ui/badge";
 
 interface EmbedProps {
   postView: PostView;
@@ -46,9 +47,9 @@ function EmbedPage({ postView }: EmbedProps) {
               {creator.name}
             </a>
             {post.nsfw && (
-              <span className="badge bg-danger ms-2">
+              <Badge variant="danger" className="ms-2">
                 {I18NextService.i18n.t("nsfw")}
-              </span>
+              </Badge>
             )}
           </div>
           <h5 className="post-name d-inline text-break mb-2">
