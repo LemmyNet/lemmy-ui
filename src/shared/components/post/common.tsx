@@ -67,9 +67,10 @@ export function PostBadges({ post, tags, allLanguages }: PostBadgesProps) {
         </span>
       ))}
       {post.language_id !== 0 && (
-        <Badge className="me-1">
-          {allLanguages.find(lang => lang.id === post.language_id)?.name}
-        </Badge>
+        <Badge
+          className="me-1"
+          text={allLanguages.find(lang => lang.id === post.language_id)?.name}
+        />
       )}{" "}
       {post.scheduled_publish_time_at && (
         <Badge
@@ -82,7 +83,7 @@ export function PostBadges({ post, tags, allLanguages }: PostBadgesProps) {
         </Badge>
       )}
       {post.removed && (
-        <Badge className="me-2">{I18NextService.i18n.t("removed")}</Badge>
+        <Badge className="me-2" text={I18NextService.i18n.t("removed")} />
       )}
       {post.deleted && (
         <small
@@ -117,7 +118,7 @@ export function PostBadges({ post, tags, allLanguages }: PostBadgesProps) {
         </small>
       )}
       {post.nsfw && (
-        <Badge variant="danger">{I18NextService.i18n.t("nsfw")}</Badge>
+        <Badge variant="danger" text={I18NextService.i18n.t("nsfw")} />
       )}
     </span>
   );

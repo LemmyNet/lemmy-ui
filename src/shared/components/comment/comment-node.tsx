@@ -876,9 +876,10 @@ function CommentHeader({
         personActions={person_actions}
       />
       {language_id !== 0 && (
-        <Badge className="d-none d-sm-inline mx-1">
-          {allLanguages.find(lang => lang.id === language_id)?.name}
-        </Badge>
+        <Badge
+          className="d-none d-sm-inline mx-1"
+          text={allLanguages.find(lang => lang.id === language_id)?.name}
+        />
       )}
       {locked && (
         <span

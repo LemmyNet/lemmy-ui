@@ -74,9 +74,11 @@ export class UserBadges extends Component<UserBadgesProps> {
         >
           {this.props.isBanned && (
             <span className="col-auto">
-              <Badge variant="danger" tooltip={I18NextService.i18n.t("banned")}>
-                {I18NextService.i18n.t("banned")}
-              </Badge>
+              <Badge
+                variant="danger"
+                tooltip={I18NextService.i18n.t("banned")}
+                text={I18NextService.i18n.t("banned")}
+              />
             </span>
           )}
           {this.props.isBannedFromCommunity && (
@@ -84,16 +86,16 @@ export class UserBadges extends Component<UserBadgesProps> {
               <Badge
                 variant="danger"
                 tooltip={I18NextService.i18n.t("banned_from_community_badge")}
-              >
-                {I18NextService.i18n.t("banned_from_community_badge")}
-              </Badge>
+                text={I18NextService.i18n.t("banned_from_community_badge")}
+              />
             </span>
           )}
           {isDeleted && (
             <span className="col-auto">
-              <Badge tooltip={I18NextService.i18n.t("user_deleted")}>
-                {I18NextService.i18n.t("user_deleted")}
-              </Badge>
+              <Badge
+                tooltip={I18NextService.i18n.t("user_deleted")}
+                text={I18NextService.i18n.t("user_deleted")}
+              />
             </span>
           )}
 
@@ -117,9 +119,10 @@ export class UserBadges extends Component<UserBadgesProps> {
           )}
           {isBot && (
             <span className="col-auto">
-              <Badge tooltip={I18NextService.i18n.t("bot_account")}>
-                {I18NextService.i18n.t("bot_account").toLowerCase()}
-              </Badge>
+              <Badge
+                tooltip={I18NextService.i18n.t("bot_account")}
+                text={I18NextService.i18n.t("bot_account").toLowerCase()}
+              />
             </span>
           )}
           {showPersonVotes && (
@@ -127,9 +130,8 @@ export class UserBadges extends Component<UserBadgesProps> {
               <Badge
                 tooltip={I18NextService.i18n.t("vote_totals_for_user")}
                 aria-label={I18NextService.i18n.t("vote_totals_for_user")}
-              >
-                {personVotesLabel(this.props.personActions)}
-              </Badge>
+                text={personVotesLabel(this.props.personActions)}
+              />
             </span>
           )}
           {personNote && (
@@ -137,9 +139,8 @@ export class UserBadges extends Component<UserBadgesProps> {
               <Badge
                 className="text-wrap"
                 tooltip={I18NextService.i18n.t("note_for_user")}
-              >
-                {personNote}
-              </Badge>
+                text={personNote}
+              />
             </span>
           )}
           {isNewAccount && (

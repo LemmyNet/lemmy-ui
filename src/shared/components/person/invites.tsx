@@ -269,10 +269,10 @@ export class Invites extends Component<InvitesProps, InvitesState> {
 
                     <ResponsiveTableRowHeader title="uses" />
                     <div className="col-6 col-md-2 text-md-center">
-                      <Badge className="font-monospace px-2 py-1">
-                        {invite.uses_count}
-                        {invite.max_uses ? ` / ${invite.max_uses}` : " / ∞"}
-                      </Badge>
+                      <Badge
+                        className="font-monospace px-2 py-1"
+                        text={`${invite.uses_count}${invite.max_uses ? ` / ${invite.max_uses}` : " / ∞"}`}
+                      />
                     </div>
 
                     <ResponsiveTableRowHeader title="expires" />

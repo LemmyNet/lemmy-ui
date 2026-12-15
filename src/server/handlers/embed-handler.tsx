@@ -47,9 +47,11 @@ function EmbedPage({ postView }: EmbedProps) {
               {creator.name}
             </a>
             {post.nsfw && (
-              <Badge variant="danger" className="ms-2">
-                {I18NextService.i18n.t("nsfw")}
-              </Badge>
+              <Badge
+                variant="danger"
+                className="ms-2"
+                text={I18NextService.i18n.t("nsfw")}
+              />
             )}
           </div>
           <h5 className="post-name d-inline text-break mb-2">

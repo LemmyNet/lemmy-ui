@@ -15,9 +15,11 @@ export function CommunityTag({ tag, useName }: CommunityTagProps) {
   const tooltip = `${name}${summaryStr}`;
 
   return (
-    <Badge variant={tagColorToBadgeVariant(color)} tooltip={tooltip}>
-      {label}
-    </Badge>
+    <Badge
+      variant={tagColorToBadgeVariant(color)}
+      tooltip={tooltip}
+      text={label}
+    />
   );
 }
 

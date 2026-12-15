@@ -109,7 +109,7 @@ function AvatarAndName({
         <PictrsImage src={avatar} type="icon" />
       )}
       {badgeForPostCreator ? (
-        <Badge variant="info">{name}</Badge>
+        <Badge variant="info" text={name} />
       ) : (
         <span>{name}</span>
       )}

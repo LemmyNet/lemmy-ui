@@ -54,7 +54,7 @@ export class LanguageList extends Component<
           </div>
           <div className="d-flex flex-wrap gap-1 align-items-center">
             {visibleLanguages.map(language => (
-              <Badge key={language.id}>{languageName(language)}</Badge>
+              <Badge key={language.id} text={languageName(language)} />
             ))}
 
             {hasHiddenLanguages && (

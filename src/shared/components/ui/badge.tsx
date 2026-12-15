@@ -1,5 +1,4 @@
 import classNames from "classnames";
-import type { InfernoNode } from "inferno";
 import { Icon } from "@components/common/icon";
 
 export type BadgeVariant =
@@ -21,20 +20,22 @@ export const BADGE_VARIANT_CLASSES: Record<BadgeVariant, string> = {
 };
 
 type BadgeProps = JSX.IntrinsicElements["span"] & {
-  children: InfernoNode;
+  text: string;
   variant?: BadgeVariant;
   icon?: string;
   tooltip?: string;
 };
 
 export function Badge({
-  children,
+  text,
   variant = "secondary",
   icon,
   tooltip,
   className,
   ...rest
 }: BadgeProps) {
+  const showHint = Boolean(tooltip || rest["aria-label"]);
+
   return (
     <span
       {...rest}
@@ -43,14 +44,14 @@ export function Badge({
         BADGE_VARIANT_CLASSES[variant],
         {
           "d-inline-flex align-items-center gap-1": icon,
-          "hint--bottom": tooltip,
+          "hint--bottom": showHint,
         },
         className,
       )}
       data-hint={tooltip}
     >
       {icon && <Icon icon={icon} inline />}
-      {children}
+      {text}
     </span>
   );
 }
