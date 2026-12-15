@@ -61,6 +61,7 @@ import { canAdmin } from "@utils/roles";
 import ActionButton from "@components/common/content-actions/action-button";
 import Viewer from "viewerjs";
 import { viewerJsFullSizeImageUrl } from "@components/common/pictrs-image";
+import { Badge } from "@components/ui/badge";
 
 type CommentNodeState = {
   showReply: boolean;
@@ -875,9 +876,10 @@ function CommentHeader({
         personActions={person_actions}
       />
       {language_id !== 0 && (
-        <span className="badge text-bg-light d-none d-sm-inline mx-1">
-          {allLanguages.find(lang => lang.id === language_id)?.name}
-        </span>
+        <Badge
+          className="d-none d-sm-inline mx-1"
+          text={allLanguages.find(lang => lang.id === language_id)?.name ?? ""}
+        />
       )}
       {locked && (
         <span

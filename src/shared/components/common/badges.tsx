@@ -2,14 +2,12 @@ import { numToSI } from "@utils/helpers";
 import { Community, LocalSite, MultiCommunity } from "lemmy-js-client";
 import { I18NextService } from "../../services";
 import classNames from "classnames";
+import { Badge } from "@components/ui/badge";
 
 type CommunityBadgesProps = {
   community: Community;
   className?: string;
 };
-
-export const BADGE_CLASSES =
-  "badge rounded-pill bg-body-secondary text-body-secondary border border-secondary-subtle fw-normal";
 
 export function CommunityBadges({
   community,
@@ -35,12 +33,12 @@ export function MultiCommunityBadges({
   return (
     <div className={classNames("badges d-flex flex-wrap gap-1", className)}>
       <MultiCommunityCommunityCommonBadges subject={multiCommunity} />
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_communities", {
+      <Badge
+        text={I18NextService.i18n.t("number_of_communities", {
           count: Number(multiCommunity.communities),
           formattedCount: numToSI(multiCommunity.communities),
         })}
-      </span>
+      />
     </div>
   );
 }
@@ -58,18 +56,18 @@ export function LocalSiteBadges({
     <div className={classNames("badges d-flex flex-wrap gap-1", className)}>
       <LocalSiteCommunityCommonBadges subject={localSite} />
       <>
-        <span className={BADGE_CLASSES}>
-          {I18NextService.i18n.t("number_of_users", {
+        <Badge
+          text={I18NextService.i18n.t("number_of_users", {
             count: Number(localSite.local_users),
             formattedCount: numToSI(localSite.local_users),
           })}
-        </span>
-        <span className={BADGE_CLASSES}>
-          {I18NextService.i18n.t("number_of_communities", {
+        />
+        <Badge
+          text={I18NextService.i18n.t("number_of_communities", {
             count: Number(localSite.local_communities),
             formattedCount: numToSI(localSite.local_communities),
           })}
-        </span>
+        />
       </>
     </div>
   );
@@ -87,50 +85,45 @@ function LocalSiteCommunityCommonBadges({
     "comments" in subject ? subject.comments : subject.local_comments;
   return (
     <>
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_users", {
+      <Badge
+        text={`${I18NextService.i18n.t("number_of_users", {
           count: Number(subject.users_active_day),
           formattedCount: numToSI(subject.users_active_day),
-        })}{" "}
-        / {I18NextService.i18n.t("day")}
-      </span>
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_users", {
+        })} / ${I18NextService.i18n.t("day")}`}
+      />
+      <Badge
+        text={`${I18NextService.i18n.t("number_of_users", {
           count: Number(subject.users_active_week),
           formattedCount: numToSI(subject.users_active_week),
-        })}{" "}
-        / {I18NextService.i18n.t("week")}
-      </span>
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_users", {
+        })} / ${I18NextService.i18n.t("week")}`}
+      />
+      <Badge
+        text={`${I18NextService.i18n.t("number_of_users", {
           count: Number(subject.users_active_month),
           formattedCount: numToSI(subject.users_active_month),
-        })}{" "}
-        / {I18NextService.i18n.t("month")}
-      </span>
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_users", {
+        })} / ${I18NextService.i18n.t("month")}`}
+      />
+      <Badge
+        text={`${I18NextService.i18n.t("number_of_users", {
           count: Number(subject.users_active_half_year),
           formattedCount: numToSI(subject.users_active_half_year),
-        })}{" "}
-        /{" "}
-        {I18NextService.i18n.t("number_of_months", {
+        })} / ${I18NextService.i18n.t("number_of_months", {
           count: 6,
           formattedCount: 6,
-        })}
-      </span>
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_posts", {
+        })}`}
+      />
+      <Badge
+        text={I18NextService.i18n.t("number_of_posts", {
           count: Number(posts),
           formattedCount: numToSI(posts),
         })}
-      </span>
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_comments", {
+      />
+      <Badge
+        text={I18NextService.i18n.t("number_of_comments", {
           count: Number(comments),
           formattedCount: numToSI(comments),
         })}
-      </span>
+      />
     </>
   );
 }
@@ -144,18 +137,18 @@ function MultiCommunityCommunityCommonBadges({
 }: MultiCommunityCommunityCommonBadgesProps) {
   return (
     <>
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_local_subscribers", {
+      <Badge
+        text={I18NextService.i18n.t("number_of_local_subscribers", {
           count: Number(subject.subscribers_local),
           formattedCount: numToSI(subject.subscribers_local),
         })}
-      </span>
-      <span className={BADGE_CLASSES}>
-        {I18NextService.i18n.t("number_of_subscribers", {
+      />
+      <Badge
+        text={I18NextService.i18n.t("number_of_subscribers", {
           count: Number(subject.subscribers),
           formattedCount: numToSI(subject.subscribers),
         })}
-      </span>
+      />
     </>
   );
 }

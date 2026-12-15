@@ -7,6 +7,7 @@ import { relTags } from "@utils/config";
 import { PictrsImage } from "../common/pictrs-image";
 import { CakeDay } from "./cake-day";
 import { isCakeDay } from "@utils/date";
+import { Badge } from "@components/ui/badge";
 
 interface PersonListingProps {
   person: Person;
@@ -92,9 +93,6 @@ function AvatarAndName({
   badgeForPostCreator,
   myUserInfo,
 }: AvatarAndNameProps) {
-  const nameClasses = classNames({
-    "badge text-bg-info": badgeForPostCreator,
-  });
   const hideAvatar_ =
     // Hide the avatar if you have hide images on
     hideAvatar ||
@@ -110,7 +108,11 @@ function AvatarAndName({
       {!hideAvatar_ && !banned && avatar && (
         <PictrsImage src={avatar} type="icon" />
       )}
-      <span className={nameClasses}>{name}</span>
+      {badgeForPostCreator ? (
+        <Badge variant="info" text={name} />
+      ) : (
+        <span>{name}</span>
+      )}
       {serverStr && <small className="text-muted">{serverStr}</small>}
     </span>
   );

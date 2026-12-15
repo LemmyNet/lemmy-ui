@@ -1,15 +1,7 @@
+import { BADGE_VARIANT_CLASSES, BadgeVariant } from "@components/ui/badge";
+import classNames from "classnames";
 import { TagColor } from "lemmy-js-client";
 import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
-
-// There are actually 10 color options in the back end, but squash these down
-const tagColorOptions: FilterOption<TagColor>[] = [
-  { noI18n: "1", value: "color01", bgColor: "light" },
-  { noI18n: "2", value: "color02", bgColor: "primary" },
-  { noI18n: "3", value: "color03", bgColor: "info" },
-  { noI18n: "4", value: "color04", bgColor: "success" },
-  { noI18n: "5", value: "color05", bgColor: "warning" },
-  { noI18n: "6", value: "color06", bgColor: "danger" },
-];
 
 type TagColorDropdownProps = {
   currentOption: TagColor;
@@ -17,10 +9,18 @@ type TagColorDropdownProps = {
   className?: string;
 };
 
-export function tagColorToColorClass(tagColor: TagColor): string {
+// There are actually 10 color options in the back end, but squash these down
+const tagColorOptions: FilterOption<TagColor>[] = [
+  { noI18n: "1", value: "color01", className: BADGE_VARIANT_CLASSES.secondary },
+  { noI18n: "2", value: "color02", className: BADGE_VARIANT_CLASSES.primary },
+  { noI18n: "3", value: "color03", className: BADGE_VARIANT_CLASSES.info },
+  { noI18n: "4", value: "color04", className: BADGE_VARIANT_CLASSES.success },
+  { noI18n: "5", value: "color05", className: BADGE_VARIANT_CLASSES.warning },
+  { noI18n: "6", value: "color06", className: BADGE_VARIANT_CLASSES.danger },
+];
+
+export function tagColorToBadgeVariant(tagColor: TagColor): BadgeVariant {
   switch (tagColor) {
-    case "color01":
-      return "light";
     case "color02":
       return "primary";
     case "color03":
@@ -31,18 +31,13 @@ export function tagColorToColorClass(tagColor: TagColor): string {
       return "warning";
     case "color06":
       return "danger";
+    case "color01":
     case "color07":
     case "color08":
     case "color09":
     case "color10":
-      return "light";
+      return "secondary";
   }
-}
-
-function tagColorToBtnClasses(tagColor: TagColor): string {
-  const colorClass = tagColorToColorClass(tagColor);
-
-  return `btn btn-sm btn-${colorClass}`;
 }
 
 export function TagColorDropdown({
@@ -50,7 +45,8 @@ export function TagColorDropdown({
   onSelect,
   className,
 }: TagColorDropdownProps) {
-  const classes = `${className} ${tagColorToBtnClasses(currentOption)}`;
+  const variant = tagColorToBadgeVariant(currentOption);
+  const classes = classNames(className, BADGE_VARIANT_CLASSES[variant]);
 
   return (
     <FilterChipDropdown

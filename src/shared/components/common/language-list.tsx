@@ -1,7 +1,7 @@
 import { I18NextService } from "@services/index";
 import { Language } from "lemmy-js-client";
 import { Component } from "inferno";
-import { BADGE_CLASSES } from "@components/common/badges";
+import { Badge } from "@components/ui/badge";
 
 interface LanguageListProps {
   allLanguages?: Language[];
@@ -48,21 +48,19 @@ export class LanguageList extends Component<
 
     return (
       showLanguages && (
-        <div className="small">
-          <div className="text-body-emphasis fw-semibold mb-1 text-capitalize">
+        <div>
+          <div className="text-body-emphasis fw-semibold mb-1 small text-capitalize">
             {I18NextService.i18n.t("language_plural")}
           </div>
           <div className="d-flex flex-wrap gap-1 align-items-center">
             {visibleLanguages.map(language => (
-              <span key={language.id} className={BADGE_CLASSES}>
-                {languageName(language)}
-              </span>
+              <Badge key={language.id} text={languageName(language)} />
             ))}
 
             {hasHiddenLanguages && (
               <button
                 type="button"
-                className="btn btn-sm btn-light border-light-subtle"
+                className="btn btn-sm text-xs btn-light border-light-subtle"
                 aria-expanded={expanded}
                 onClick={() => handleToggle(this)}
               >

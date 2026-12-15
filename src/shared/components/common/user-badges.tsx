@@ -5,7 +5,7 @@ import { MyUserInfo, Person, PersonActions } from "lemmy-js-client";
 import { isWeekOld } from "@utils/date";
 import { numToSI } from "@utils/helpers";
 import { Icon } from "./icon";
-import { BADGE_CLASSES } from "@components/common/badges";
+import { Badge } from "@components/ui/badge";
 
 interface UserBadgesProps {
   isBanned?: boolean;
@@ -17,25 +17,6 @@ interface UserBadgesProps {
   personActions?: PersonActions;
   classNames?: string;
   showCounts?: boolean;
-}
-
-export function RoleLabelPill({
-  label,
-  tooltip,
-  classes,
-}: {
-  label: string;
-  tooltip?: string;
-  classes?: string;
-}) {
-  return (
-    <span
-      className={classNames(classes ?? BADGE_CLASSES, "hint--bottom")}
-      aria-label={tooltip}
-    >
-      {label}
-    </span>
-  );
 }
 
 function RoleLabelIcon({
@@ -93,27 +74,27 @@ export class UserBadges extends Component<UserBadgesProps> {
         >
           {this.props.isBanned && (
             <span className="col-auto">
-              <RoleLabelPill
-                label={I18NextService.i18n.t("banned")}
+              <Badge
+                variant="danger"
                 tooltip={I18NextService.i18n.t("banned")}
-                classes="badge rounded-pill text-bg-danger"
+                text={I18NextService.i18n.t("banned")}
               />
             </span>
           )}
           {this.props.isBannedFromCommunity && (
             <span className="col-auto">
-              <RoleLabelPill
-                label={I18NextService.i18n.t("banned_from_community_badge")}
+              <Badge
+                variant="danger"
                 tooltip={I18NextService.i18n.t("banned_from_community_badge")}
-                classes="badge rounded-pill text-bg-danger"
+                text={I18NextService.i18n.t("banned_from_community_badge")}
               />
             </span>
           )}
           {isDeleted && (
             <span className="col-auto">
-              <RoleLabelPill
-                label={I18NextService.i18n.t("user_deleted")}
+              <Badge
                 tooltip={I18NextService.i18n.t("user_deleted")}
+                text={I18NextService.i18n.t("user_deleted")}
               />
             </span>
           )}
@@ -138,50 +119,52 @@ export class UserBadges extends Component<UserBadgesProps> {
           )}
           {isBot && (
             <span className="col-auto">
-              <RoleLabelPill
-                label={I18NextService.i18n.t("bot_account").toLowerCase()}
+              <Badge
                 tooltip={I18NextService.i18n.t("bot_account")}
+                text={I18NextService.i18n.t("bot_account").toLowerCase()}
               />
             </span>
           )}
           {showPersonVotes && (
             <span className="col-auto">
-              <RoleLabelPill
-                label={personVotesLabel(this.props.personActions)}
+              <Badge
                 tooltip={I18NextService.i18n.t("vote_totals_for_user")}
+                aria-label={I18NextService.i18n.t("vote_totals_for_user")}
+                text={personVotesLabel(this.props.personActions)}
               />
             </span>
           )}
           {personNote && (
             <span className="col">
-              <RoleLabelPill
-                label={personNote}
+              <Badge
+                className="text-wrap"
                 tooltip={I18NextService.i18n.t("note_for_user")}
-                classes={classNames(BADGE_CLASSES, "text-wrap")}
+                text={personNote}
               />
             </span>
           )}
           {isNewAccount && (
             <span className="col-auto">
-              <RoleLabelPill
-                label={"🌱"}
+              <Badge
                 tooltip={I18NextService.i18n.t("new_account_label")}
+                aria-label={I18NextService.i18n.t("new_account_label")}
+                text="🌱"
               />
             </span>
           )}
           {showCounts && (
             <>
               <span className="col-auto">
-                <RoleLabelPill
-                  label={I18NextService.i18n.t("number_of_posts", {
+                <Badge
+                  text={I18NextService.i18n.t("number_of_posts", {
                     count: Number(this.props.creator.post_count),
                     formattedCount: numToSI(this.props.creator.post_count),
                   })}
                 />
               </span>
               <span className="col-auto">
-                <RoleLabelPill
-                  label={I18NextService.i18n.t("number_of_comments", {
+                <Badge
+                  text={I18NextService.i18n.t("number_of_comments", {
                     count: Number(this.props.creator.comment_count),
                     formattedCount: numToSI(this.props.creator.comment_count),
                   })}

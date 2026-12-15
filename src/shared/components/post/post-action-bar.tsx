@@ -47,6 +47,7 @@ import {
   TransferCommunity,
   CreatePostWarning,
 } from "lemmy-js-client";
+import { Badge } from "@components/ui/badge";
 
 type PostActionBarProps = {
   postView: PostView;
@@ -223,7 +224,7 @@ export function CommentsButton({
         </span>
       )}
       {unreadCount && type_ === "icon" && (
-        <span className="ms-2 badge text-bg-light">+{unreadCount}</span>
+        <Badge className="ms-2" text={`+${unreadCount}`} />
       )}
     </Link>
   );
