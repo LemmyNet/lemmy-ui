@@ -104,96 +104,9 @@ export class ExpandedCrossPosts extends Component<
           </div>
         </div>
         {!collapsed &&
-          crossPosts.map(pv => {
-            const title = I18NextService.i18n.t("number_of_comments", {
-              count: Number(pv.post.comments),
-              formattedCount: Number(pv.post.comments),
-            });
-            const unreadCount = unreadCommentsCount(pv);
-
-            return (
-              <div className="d-flex mb-3">
-                <VoteButtons
-                  voteContentType={"post"}
-                  id={pv.post.id}
-                  subject={pv.post}
-                  myVoteIsUpvote={pv.post_actions?.vote_is_upvote}
-                  myUserInfo={myUserInfo}
-                  community={pv.community}
-                  disabled
-                  onVote={() => null}
-                  loading={false}
-                />
-                <div className="col">
-                  <div className="post-title">
-                    <h1 className="h5 d-inline text-break">
-                      <Link
-                        className="d-inline text-body"
-                        to={`/post/${pv.post.id}`}
-                        title={I18NextService.i18n.t("comments")}
-                      >
-                        <span
-                          className="d-inline"
-                          dangerouslySetInnerHTML={mdToHtmlInline(pv.post.name)}
-                        />
-                      </Link>
-                    </h1>
-                  </div>
-
-                  <div className="small mb-1 mb-md-0">
-                    <Link
-                      className="btn btn-sm btn-link text-muted ps-0 hint--bottom"
-                      title={title}
-                      to={`/post/${pv.post.id}?scrollToComments=true`}
-                      aria-label={title}
-                    >
-                      <Icon icon="message-square" classes="me-1" inline />
-                      {pv.post.comments}
-                      {unreadCount && (
-                        <>
-                          {" "}
-                          <span className="fst-italic">
-                            ({unreadCount} {I18NextService.i18n.t("new")})
-                          </span>
-                        </>
-                      )}
-                    </Link>
-                    <CommunityLink
-                      community={pv.community}
-                      myUserInfo={myUserInfo}
-                      muted={false}
-                    />
-                    <>
-                      {" "}
-                      {I18NextService.i18n.t("by")}{" "}
-                      <PersonListing
-                        person={pv.creator}
-                        myUserInfo={myUserInfo}
-                        banned={
-                          pv.creator_banned || pv.creator_banned_from_community
-                        }
-                        muted={false}
-                      />
-                      <UserBadges
-                        classNames="ms-1"
-                        creator={pv.creator}
-                        isBanned={pv.creator_banned}
-                        isBannedFromCommunity={pv.creator_banned_from_community}
-                        myUserInfo={myUserInfo}
-                        personActions={pv.person_actions}
-                      />
-                    </>
-                    {" · "}
-                    <MomentTime
-                      published={pv.post.published_at}
-                      updated={pv.post.updated_at}
-                      showAgo={false}
-                    />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          crossPosts.map(postView => (
+            <CrossPostItem postView={postView} myUserInfo={myUserInfo} />
+          ))}
         {!collapsed && <Separator />}
       </>
     ) : (
@@ -204,4 +117,97 @@ export class ExpandedCrossPosts extends Component<
 
 function handleCollapse(i: ExpandedCrossPosts) {
   i.setState({ collapsed: !i.state.collapsed });
+}
+
+type CrossPostItemProps = {
+  postView: PostView;
+  myUserInfo: MyUserInfo | undefined;
+};
+function CrossPostItem({ postView: pv, myUserInfo }: CrossPostItemProps) {
+  const title = I18NextService.i18n.t("number_of_comments", {
+    count: Number(pv.post.comments),
+    formattedCount: Number(pv.post.comments),
+  });
+  const unreadCount = unreadCommentsCount(pv);
+
+  return (
+    <div className="d-flex mb-3">
+      <VoteButtons
+        voteContentType={"post"}
+        id={pv.post.id}
+        subject={pv.post}
+        myVoteIsUpvote={pv.post_actions?.vote_is_upvote}
+        myUserInfo={myUserInfo}
+        community={pv.community}
+        disabled
+        onVote={() => null}
+        loading={false}
+      />
+      <div className="col">
+        <div className="post-title">
+          <h1 className="h5 d-inline text-break">
+            <Link
+              className="d-inline text-body"
+              to={`/post/${pv.post.id}`}
+              title={I18NextService.i18n.t("comments")}
+            >
+              <span
+                className="d-inline"
+                dangerouslySetInnerHTML={mdToHtmlInline(pv.post.name)}
+              />
+            </Link>
+          </h1>
+        </div>
+
+        <div className="small mb-1 mb-md-0">
+          <Link
+            className="btn btn-sm btn-link text-muted ps-0 hint--bottom"
+            title={title}
+            to={`/post/${pv.post.id}?scrollToComments=true`}
+            aria-label={title}
+          >
+            <Icon icon="message-square" classes="me-1" inline />
+            {pv.post.comments}
+            {unreadCount && (
+              <>
+                {" "}
+                <span className="fst-italic">
+                  ({unreadCount} {I18NextService.i18n.t("new")})
+                </span>
+              </>
+            )}
+          </Link>
+          <CommunityLink
+            community={pv.community}
+            myUserInfo={myUserInfo}
+            muted={false}
+          />
+          <>
+            {" "}
+            {I18NextService.i18n.t("by")}{" "}
+            <PersonListing
+              person={pv.creator}
+              myUserInfo={myUserInfo}
+              banned={pv.creator_banned || pv.creator_banned_from_community}
+              muted={false}
+            />
+            <UserBadges
+              classNames="ms-1"
+              creator={pv.creator}
+              isBanned={pv.creator_banned}
+              isBannedFromCommunity={pv.creator_banned_from_community}
+              myUserInfo={myUserInfo}
+              personActions={pv.person_actions}
+            />
+          </>
+          {" · "}
+          <MomentTime
+            published={pv.post.published_at}
+            updated={pv.post.updated_at}
+            showAgo={false}
+          />
+        </div>
+      </div>
+    </div>
+  );
 }
