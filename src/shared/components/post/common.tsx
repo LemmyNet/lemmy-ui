@@ -69,18 +69,19 @@ export function PostBadges({ post, tags, allLanguages }: PostBadgesProps) {
       {post.language_id !== 0 && (
         <Badge
           className="me-1"
-          text={allLanguages.find(lang => lang.id === post.language_id)?.name}
+          text={
+            allLanguages.find(lang => lang.id === post.language_id)?.name ?? ""
+          }
         />
       )}{" "}
       {post.scheduled_publish_time_at && (
         <Badge
           className="me-1"
           tooltip={formatDate(post.scheduled_publish_time_at)}
-        >
-          {I18NextService.i18n.t("publish_in_time", {
+          text={I18NextService.i18n.t("publish_in_time", {
             time: formatRelativeDate(post.scheduled_publish_time_at, true),
           })}
-        </Badge>
+        />
       )}
       {post.removed && (
         <Badge className="me-2" text={I18NextService.i18n.t("removed")} />

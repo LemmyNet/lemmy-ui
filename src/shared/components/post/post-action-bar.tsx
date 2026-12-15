@@ -224,7 +224,7 @@ export function CommentsButton({
         </span>
       )}
       {unreadCount && type_ === "icon" && (
-        <Badge className="ms-2">+{unreadCount}</Badge>
+        <Badge className="ms-2" text={String(unreadCount)} />
       )}
     </Link>
   );

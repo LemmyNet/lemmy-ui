@@ -148,28 +148,27 @@ export class UserBadges extends Component<UserBadgesProps> {
               <Badge
                 tooltip={I18NextService.i18n.t("new_account_label")}
                 aria-label={I18NextService.i18n.t("new_account_label")}
-              >
-                🌱
-              </Badge>
+                text="🌱"
+              />
             </span>
           )}
           {showCounts && (
             <>
               <span className="col-auto">
-                <Badge>
-                  {I18NextService.i18n.t("number_of_posts", {
+                <Badge
+                  text={I18NextService.i18n.t("number_of_posts", {
                     count: Number(this.props.creator.post_count),
                     formattedCount: numToSI(this.props.creator.post_count),
                   })}
-                </Badge>
+                />
               </span>
               <span className="col-auto">
-                <Badge>
-                  {I18NextService.i18n.t("number_of_comments", {
+                <Badge
+                  text={I18NextService.i18n.t("number_of_comments", {
                     count: Number(this.props.creator.comment_count),
                     formattedCount: numToSI(this.props.creator.comment_count),
                   })}
-                </Badge>
+                />
               </span>
             </>
           )}

@@ -1058,20 +1058,20 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
               <div>
                 <ul className="list-inline mb-2">
                   <li className="list-inline-item">
-                    <Badge>
-                      {I18NextService.i18n.t("number_of_posts", {
+                    <Badge
+                      text={I18NextService.i18n.t("number_of_posts", {
                         count: Number(pv.person.post_count),
                         formattedCount: numToSI(pv.person.post_count),
                       })}
-                    </Badge>
+                    />
                   </li>
                   <li className="list-inline-item">
-                    <Badge>
-                      {I18NextService.i18n.t("number_of_comments", {
+                    <Badge
+                      text={I18NextService.i18n.t("number_of_comments", {
                         count: Number(pv.person.comment_count),
                         formattedCount: numToSI(pv.person.comment_count),
                       })}
-                    </Badge>
+                    />
                   </li>
                 </ul>
               </div>
