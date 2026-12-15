@@ -17,7 +17,8 @@ export function CommunityTag({ tag, useName }: CommunityTagProps) {
   return (
     <Badge
       variant={tagColorToBadgeVariant(color)}
-      tooltip={tooltip}
+      className="hint--medium"
+      aria-label={tooltip}
       text={label}
     />
   );
