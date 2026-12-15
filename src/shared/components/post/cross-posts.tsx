@@ -103,11 +103,14 @@ export class ExpandedCrossPosts extends Component<
             </button>
           </div>
         </div>
-        {!collapsed &&
-          crossPosts.map(postView => (
-            <CrossPostItem postView={postView} myUserInfo={myUserInfo} />
-          ))}
-        {!collapsed && <Separator />}
+        {!collapsed && (
+          <>
+            {crossPosts.map(postView => (
+              <CrossPostItem postView={postView} myUserInfo={myUserInfo} />
+            ))}
+            <Separator />
+          </>
+        )}
       </>
     ) : (
       <></>
