@@ -171,7 +171,7 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
     return (
       <div
         id={`post-listing-${p.postView.post.id}`}
-        className="post-listing my-2"
+        className="post-listing my-1"
       >
         {!(this.state.showEdit && p.edit) ? (
           this.renderListingMode()

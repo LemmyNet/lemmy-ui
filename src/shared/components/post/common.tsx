@@ -24,6 +24,7 @@ import { ShowBodyType } from "@utils/types";
 import { CommunityTag } from "@components/community/community-tag";
 import { InfernoNode } from "inferno";
 import { Badge } from "@components/ui/badge";
+import classNames from "classnames";
 
 type PostNameProps = {
   post: Post;
@@ -33,7 +34,12 @@ export function PostName({ post, showBody }: PostNameProps) {
   const url = post.url;
 
   return (
-    <h1 className="post-name h5 d-inline text-break">
+    <h1
+      className={classNames("post-name d-inline text-break", {
+        h5: showBody === "full",
+        h6: showBody !== "full",
+      })}
+    >
       {showBody === "full" ? (
         <a
           className={
@@ -158,9 +164,7 @@ export function PostCreatedLine({
             myUserInfo={myUserInfo}
             muted={muteCommunityName}
           />
-          <span className="mx-1 small text-muted">
-            {I18NextService.i18n.t("by")}
-          </span>
+          <span className="mx-1 text-muted">{I18NextService.i18n.t("by")}</span>
         </>
       )}
       <PersonListing
