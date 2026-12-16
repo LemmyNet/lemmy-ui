@@ -43,7 +43,10 @@ export function Input({
       aria-invalid={isInvalid ? true : undefined}
       className={classNames(
         INPUT_BASE_CLASSES,
-        { "is-invalid": isInvalid },
+        {
+          "is-invalid": isInvalid,
+          "form-control-color": type === "color",
+        },
         className,
       )}
     />
