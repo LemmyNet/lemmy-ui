@@ -53,6 +53,11 @@ export function Button({
   buttonRef,
   ...rest
 }: ButtonProps) {
+  const hasMultipleItems = !!(
+    (text && (icon || badgeText)) ||
+    (icon && badgeText)
+  );
+
   return (
     <button
       {...rest}
@@ -63,10 +68,7 @@ export function Button({
         BUTTON_BASE_CLASSES,
         BUTTON_VARIANT_CLASSES[variant],
         {
-          "d-inline-flex align-items-center gap-1": !!(
-            (icon && (text || badgeText)) ||
-            (text && badgeText)
-          ),
+          "d-inline-flex align-items-center gap-1": hasMultipleItems,
         },
         className,
       )}
