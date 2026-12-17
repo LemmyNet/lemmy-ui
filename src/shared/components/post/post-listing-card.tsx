@@ -126,7 +126,7 @@ export class PostListingCard extends Component<
           })}
         >
           <div className="row mb-1">
-            <div className="col flex-grow-1">
+            <div className="col flex-grow-1 min-w-0">
               <PostCreatedLine
                 postView={p.postView}
                 showCommunity={p.showCommunity}
@@ -249,9 +249,10 @@ type BodyProps = {
   viewSource: boolean;
 };
 function Body({ viewSource, body, showBody }: BodyProps) {
-  const classes = classNames("my-2 postContent", {
-    "fade-preview": showBody === "preview",
-  });
+  const classes = classNames(
+    "postContent",
+    showBody === "preview" ? "my-1 small lh-sm fade-preview" : "my-2",
+  );
 
   const innerClasses = classNames("col-12-", {
     "card card-body": showBody === "full",

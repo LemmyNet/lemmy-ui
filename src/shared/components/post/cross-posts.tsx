@@ -15,6 +15,10 @@ import { ShowCrossPostsType } from "@utils/types";
 import { Component } from "inferno";
 import { Link } from "inferno-router";
 import { PostView, MyUserInfo } from "lemmy-js-client";
+import { Badge } from "@components/ui/badge";
+import { masonryUpdatePostListings } from "@utils/browser";
+
+const INITIAL_SMALL_CROSS_POSTS = 2;
 
 type CrossPostsProps = {
   crossPosts?: PostView[];
@@ -37,25 +41,62 @@ export function CrossPosts({ crossPosts, type_, myUserInfo }: CrossPostsProps) {
 type SmallCrossPostsProps = {
   crossPosts?: PostView[];
 };
-function SmallCrossPosts({ crossPosts }: SmallCrossPostsProps) {
-  return crossPosts && crossPosts.length > 0 ? (
-    <ul className="list-inline mb-1 small text-muted">
-      <>
-        <li className="list-inline-item me-2">
-          {I18NextService.i18n.t("cross_posted_to")}
-        </li>
-        {crossPosts.map(pv => (
-          <li key={pv.post.id} className="list-inline-item me-2">
-            <Link to={`/post/${pv.post.id}`}>
-              {communityName(pv.community)}
-            </Link>
+type SmallCrossPostsState = {
+  expanded: boolean;
+};
+class SmallCrossPosts extends Component<
+  SmallCrossPostsProps,
+  SmallCrossPostsState
+> {
+  state: SmallCrossPostsState = {
+    expanded: false,
+  };
+
+  render() {
+    const { crossPosts } = this.props;
+
+    if (crossPosts && crossPosts.length > 0) {
+      const visibleCrossPosts = this.state.expanded
+        ? crossPosts
+        : crossPosts.slice(0, INITIAL_SMALL_CROSS_POSTS);
+      const remainingCount = crossPosts.length - visibleCrossPosts.length;
+
+      return (
+        <ul className="list-inline mb-1 small text-muted">
+          <li className="list-inline-item me-2">
+            {I18NextService.i18n.t("cross_posted_to")}
           </li>
-        ))}
-      </>
-    </ul>
-  ) : (
-    <></>
-  );
+          {visibleCrossPosts.map(pv => (
+            <li key={pv.post.id} className="list-inline-item me-2">
+              <Link
+                className="overflow-wrap-anywhere"
+                to={`/post/${pv.post.id}`}
+              >
+                {communityName(pv.community)}
+              </Link>
+            </li>
+          ))}
+          {remainingCount > 0 && (
+            <li className="list-inline-item">
+              <button
+                type="button"
+                className="btn btn-sm btn-link p-0 border-0 align-baseline"
+                aria-label={I18NextService.i18n.t("show_x_cross_posts", {
+                  count: remainingCount,
+                  formattedCount: numToSI(remainingCount),
+                })}
+                onClick={() => handleExpandSmallCrossPosts(this)}
+              >
+                <Badge text={`+${numToSI(remainingCount)}`} />
+              </button>
+            </li>
+          )}
+        </ul>
+      );
+    } else {
+      return <></>;
+    }
+  }
 }
 
 type ExpandedCrossPostsProps = {
@@ -80,7 +121,7 @@ export class ExpandedCrossPosts extends Component<
 
     return crossPosts && count > 0 ? (
       <>
-        <div className="row mb-3">
+        <div className="row mb-2">
           <div className="col">
             <button
               className={`btn btn-sm d-flex`}
@@ -134,7 +175,7 @@ function CrossPostItem({ postView: pv, myUserInfo }: CrossPostItemProps) {
   const unreadCount = unreadCommentsCount(pv);
 
   return (
-    <div className="d-flex mb-3">
+    <div className="d-flex mb-2">
       <VoteButtons
         voteContentType={"post"}
         id={pv.post.id}
@@ -148,7 +189,7 @@ function CrossPostItem({ postView: pv, myUserInfo }: CrossPostItemProps) {
       />
       <div className="col">
         <div className="post-title">
-          <h1 className="h5 d-inline text-break">
+          <h1 className="h6 d-inline text-break">
             <Link
               className="d-inline text-body"
               to={`/post/${pv.post.id}`}
@@ -164,7 +205,7 @@ function CrossPostItem({ postView: pv, myUserInfo }: CrossPostItemProps) {
 
         <div className="small mb-1 mb-md-0">
           <Link
-            className="btn btn-sm btn-link text-muted ps-0 hint--bottom"
+            className="btn btn-sm btn-link text-muted ps-0 py-0 hint--bottom"
             title={title}
             to={`/post/${pv.post.id}?scrollToComments=true`}
             aria-label={title}
@@ -213,4 +254,9 @@ function CrossPostItem({ postView: pv, myUserInfo }: CrossPostItemProps) {
       </div>
     </div>
   );
+}
+
+async function handleExpandSmallCrossPosts(i: SmallCrossPosts) {
+  i.setState({ expanded: true });
+  await masonryUpdatePostListings();
 }
