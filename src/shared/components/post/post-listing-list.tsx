@@ -63,7 +63,7 @@ export function PostListingList({
             />
           </div>
         )}
-        <div className="col">
+        <div className="col min-w-0">
           <PostName post={postView.post} showBody="hidden" />
           <PostCreatedLine
             postView={postView}
