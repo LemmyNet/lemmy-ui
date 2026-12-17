@@ -16,7 +16,6 @@ import { Icon, Spinner } from "../common/icon";
 import { ImageUploadForm } from "../common/image-upload-form";
 import { LanguageSelect } from "../common/language-select";
 import { MarkdownTextArea } from "../common/markdown-textarea";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import {
   actorNameMaxLength,
   actorNameMinLength,
@@ -65,7 +64,6 @@ interface CommunityFormState {
   submitted: boolean;
 }
 
-@tippyMixin
 export class CommunityForm extends Component<
   CommunityFormProps,
   CommunityFormState
@@ -130,8 +128,8 @@ export class CommunityForm extends Component<
             >
               {I18NextService.i18n.t("name")}
               <span
-                className="position-absolute pointer unselectable ms-2 text-muted"
-                data-tippy-content={I18NextService.i18n.t("name_explain")}
+                className="position-absolute pointer unselectable ms-2 text-muted hint--bottom"
+                aria-label={I18NextService.i18n.t("name_explain")}
               >
                 <Icon icon="help-circle" classes="icon-inline" />
               </span>
@@ -159,8 +157,8 @@ export class CommunityForm extends Component<
           >
             {I18NextService.i18n.t("display_name")}
             <span
-              className="position-absolute pointer unselectable ms-2 text-muted"
-              data-tippy-content={I18NextService.i18n.t("display_name_explain")}
+              className="position-absolute pointer unselectable ms-2 text-muted hint--bottom"
+              aria-label={I18NextService.i18n.t("display_name_explain")}
             >
               <Icon icon="help-circle" classes="icon-inline" />
             </span>
@@ -390,15 +388,10 @@ export class CommunityForm extends Component<
             {cv && (
               <button
                 type="button"
-                className={`me-2 btn btn-${
+                className={`me-2 hint--bottom btn btn-${
                   !cv.community.deleted ? "danger" : "success"
                 }`}
                 onClick={() => handleDelete(this, !cv.community.deleted)}
-                data-tippy-content={
-                  !cv.community.deleted
-                    ? I18NextService.i18n.t("delete")
-                    : I18NextService.i18n.t("restore")
-                }
                 aria-label={
                   !cv.community.deleted
                     ? I18NextService.i18n.t("delete")

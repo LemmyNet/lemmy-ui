@@ -7,7 +7,6 @@ import {
 } from "lemmy-js-client";
 import { HttpService, I18NextService } from "../../services";
 import { PersonListing } from "../person/person-listing";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { MomentTime } from "./moment-time";
 import { PictrsImage } from "./pictrs-image";
 import { httpBackendUrl } from "@utils/env";
@@ -22,7 +21,6 @@ interface Props {
   myUserInfo: MyUserInfo | undefined;
 }
 
-@tippyMixin
 export class MediaUploads extends Component<Props, never> {
   render() {
     const images = this.props.uploads.items;

@@ -29,7 +29,6 @@ import {
   ShowMarkReadType,
 } from "@utils/types";
 import { getApubName, hostname } from "@utils/helpers";
-import { tippyMixin } from "../../mixins/tippy-mixin";
 import PersonNoteModal from "../modal/person-note-modal";
 import {
   getCommentParentId,
@@ -48,7 +47,7 @@ interface ContentActionDropdownPropsBase {
   viewSource: boolean;
   myUserInfo: MyUserInfo | undefined;
   onSave: () => void;
-  onEdit: () => void;
+  onEdit?: () => void;
   onDelete: () => void;
   // TODO These should be pushing up the specific forms, rather than bare reasons.
   onReport: (reason: string) => void;
@@ -126,7 +125,6 @@ type ContentActionDropdownState = ActionTypeState &
   RenderState &
   DropdownState;
 
-@tippyMixin
 export default class ContentActionDropdown extends Component<
   ContentActionDropdownProps,
   ContentActionDropdownState
@@ -236,7 +234,6 @@ export default class ContentActionDropdown extends Component<
         <div className="dropdown">
           <button
             className="btn btn-sm border-light-subtle btn-animate text-muted"
-            data-tippy-content={I18NextService.i18n.t("more")}
             data-bs-toggle="dropdown"
             aria-expanded="false"
             aria-controls={dropdownId}
@@ -252,7 +249,7 @@ export default class ContentActionDropdown extends Component<
                 {/* Links / fedilinks */}
                 <li>
                   <Link
-                    className="btn btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+                    className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
                     to={link}
                     title={linkTitle}
                   >
@@ -262,7 +259,7 @@ export default class ContentActionDropdown extends Component<
                 </li>
                 <li>
                   <a
-                    className="btn btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+                    className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
                     title={I18NextService.i18n.t("fedilink")}
                     href={apId}
                     target={linkTarget(this.props.myUserInfo)}
@@ -365,16 +362,18 @@ export default class ContentActionDropdown extends Component<
                   (this.amCreator &&
                     !userNotLoggedInOrBanned(this.props.myUserInfo))) && (
                   <>
-                    <li>
-                      <ActionButton
-                        icon="edit"
-                        label={I18NextService.i18n.t(
-                          this.amCreator ? "edit" : "edit_as_mod",
-                        )}
-                        noLoading
-                        onClick={onEdit}
-                      />
-                    </li>
+                    {onEdit && (
+                      <li>
+                        <ActionButton
+                          icon="edit"
+                          label={I18NextService.i18n.t(
+                            this.amCreator ? "edit" : "edit_as_mod",
+                          )}
+                          noLoading
+                          onClick={onEdit}
+                        />
+                      </li>
+                    )}
                     {this.amCreator && (
                       <li>
                         <ActionButton
@@ -394,11 +393,10 @@ export default class ContentActionDropdown extends Component<
                     {type === "comment" && (
                       <li>
                         <Link
-                          className="btn btn-light border-light-subtle btn-sm d-flex align-items-center rounded-0 dropdown-item"
+                          className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item hint--bottom"
                           to={`/create_private_message/${creator.id}`}
                           title={I18NextService.i18n.t("message")}
                           aria-label={I18NextService.i18n.t("message")}
-                          data-tippy-content={I18NextService.i18n.t("message")}
                         >
                           <Icon icon="mail" inline classes="me-2" />
                           {I18NextService.i18n.t("message")}
@@ -515,11 +513,10 @@ export default class ContentActionDropdown extends Component<
                   )}
                 <li>
                   <Link
-                    className="btn btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+                    className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item hint--bottom"
                     to={`/modlog?userId=${creator.id}`}
                     title={modHistoryUserTranslation}
                     aria-label={modHistoryUserTranslation}
-                    data-tippy-content={modHistoryUserTranslation}
                   >
                     <Icon icon="history" inline classes="me-2" />
                     {modHistoryUserTranslation}
@@ -527,11 +524,10 @@ export default class ContentActionDropdown extends Component<
                 </li>
                 <li>
                   <Link
-                    className="btn btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+                    className="btn btn-sm btn-light border-light-subtle d-flex align-items-center rounded-0 dropdown-item hint--bottom"
                     to={modHistoryItemLink}
                     title={modHistoryItemTranslation}
                     aria-label={modHistoryItemTranslation}
-                    data-tippy-content={modHistoryItemTranslation}
                   >
                     <Icon icon="history" inline classes="me-2" />
                     {modHistoryItemTranslation}

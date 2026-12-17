@@ -10,7 +10,6 @@ import {
 } from "lemmy-js-client";
 import { HttpService, I18NextService } from "../../services";
 import { pictrsDeleteToast, toast } from "@utils/app";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { Prompt } from "inferno-router";
 import { Spinner } from "@components/common/icon";
 
@@ -44,7 +43,6 @@ function isCreateForm(form: EmojiGenericForm): form is CreateCustomEmoji {
   return form.id === undefined;
 }
 
-@tippyMixin
 export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
   state: EmojiFormState = {
     form: this.createFormFromProps(),
@@ -104,7 +102,7 @@ export class EmojiForm extends Component<EmojiFormProps, EmojiFormState> {
             <label
               className="btn btn-light border-light-subtle pointer"
               htmlFor={`file-uploader-${id}`}
-              data-tippy-content={I18NextService.i18n.t("upload_image")}
+              aria-label={I18NextService.i18n.t("upload_image")}
             >
               {this.state.loadingImage ? (
                 <Spinner className="me-1" />

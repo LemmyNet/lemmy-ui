@@ -1,7 +1,6 @@
 import { Component } from "inferno";
 import { Icon, Spinner } from "../icon";
 import classNames from "classnames";
-import { tippyMixin } from "../../mixins/tippy-mixin";
 
 interface ActionButtonPropsBase {
   label: string;
@@ -28,7 +27,6 @@ type ActionButtonProps = ActionButtonPropsLoading | ActionButtonPropsNoLoading;
 
 type ActionButtonState = object;
 
-@tippyMixin
 export default class ActionButton extends Component<
   ActionButtonProps,
   ActionButtonState
@@ -40,14 +38,14 @@ export default class ActionButton extends Component<
     return (
       <button
         className={classNames(
-          "btn border-light-subtle",
+          "btn btn-sm border-light-subtle",
           inline || inlineWithText
-            ? "btn-sm btn-animate text-body"
+            ? "btn-animate text-body"
             : "d-flex align-items-center rounded-0 dropdown-item",
         )}
         onClick={onClick}
         aria-label={label}
-        data-tippy-content={inline ? label : undefined}
+        data-hint={inline ? label : undefined}
         disabled={this.props.loading || this.props.disabled}
       >
         {this.props.loading ? (

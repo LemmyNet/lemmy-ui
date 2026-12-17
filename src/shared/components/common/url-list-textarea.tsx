@@ -66,7 +66,7 @@ export default class UrlListTextarea extends Component<
     return (
       <div className="mb-3 row">
         <label
-          className="col-12 col-form-label"
+          className="col-12 col-form-label col-form-label-sm"
           htmlFor="create-site-block-urls"
         >
           {I18NextService.i18n.t("block_urls")}
@@ -75,7 +75,7 @@ export default class UrlListTextarea extends Component<
         <div className="col-12">
           <textarea
             id="create-site-block-urls"
-            className="form-control"
+            className="form-control form-control-sm"
             placeholder={I18NextService.i18n.t("block_urls_placeholder")}
             value={this.state.text}
             onInput={event => handleTextChange(this, event)}

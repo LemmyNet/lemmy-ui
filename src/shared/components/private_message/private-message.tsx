@@ -16,7 +16,6 @@ import { MomentTime } from "../common/moment-time";
 import { PersonListing } from "../person/person-listing";
 import { PrivateMessageForm } from "./private-message-form";
 import ModActionFormModal from "../common/modal/mod-action-form-modal";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { mark_as_read_i18n } from "@utils/app";
 import ActionButton from "@components/common/content-actions/action-button";
 import classNames from "classnames";
@@ -43,7 +42,6 @@ interface PrivateMessageState {
   showReportDialog: boolean;
 }
 
-@tippyMixin
 export class PrivateMessage extends Component<
   PrivateMessageProps,
   PrivateMessageState
@@ -131,11 +129,8 @@ export class PrivateMessage extends Component<
                       <div className="col">
                         <button
                           type="button"
-                          className="btn btn-sm border-light-subtle btn-animate text-muted"
+                          className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
                           onClick={() => handleMarkRead(this)}
-                          data-tippy-content={mark_as_read_i18n(
-                            this.props.read,
-                          )}
                           aria-label={mark_as_read_i18n(this.props.read)}
                         >
                           {this.props.readLoading ? (
@@ -155,9 +150,8 @@ export class PrivateMessage extends Component<
                     <div className="col">
                       <button
                         type="button"
-                        className="btn btn-sm border-light-subtle btn-animate text-muted"
+                        className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
                         onClick={() => handleReplyClick(this)}
-                        data-tippy-content={I18NextService.i18n.t("reply")}
                         aria-label={I18NextService.i18n.t("reply")}
                       >
                         <Icon icon="reply1" classes="icon-inline" />
@@ -166,16 +160,13 @@ export class PrivateMessage extends Component<
                     <div className="col">
                       <button
                         type="button"
-                        className="btn btn-sm border-light-subtle btn-animate text-muted"
+                        className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
                         onClick={() =>
                           handleDeleteClick(
                             this,
                             message_view.private_message.deleted_by_recipient,
                           )
                         }
-                        data-tippy-content={getDeleteButtonText(
-                          message_view.private_message.deleted_by_recipient,
-                        )}
                         aria-label={getDeleteButtonText(
                           message_view.private_message.deleted_by_recipient,
                         )}
@@ -201,9 +192,8 @@ export class PrivateMessage extends Component<
                     <div className="col">
                       <button
                         type="button"
-                        className="btn btn-sm border-light-subtle btn-animate text-muted"
+                        className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
                         onClick={() => handleEditClick(this)}
-                        data-tippy-content={I18NextService.i18n.t("edit")}
                         aria-label={I18NextService.i18n.t("edit")}
                       >
                         <Icon icon="edit" classes="icon-inline" />
@@ -212,16 +202,13 @@ export class PrivateMessage extends Component<
                     <div className="col">
                       <button
                         type="button"
-                        className="btn btn-sm border-light-subtle btn-animate text-muted"
+                        className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
                         onClick={() =>
                           handleDeleteClick(
                             this,
                             message_view.private_message.deleted,
                           )
                         }
-                        data-tippy-content={getDeleteButtonText(
-                          message_view.private_message.deleted,
-                        )}
                         aria-label={getDeleteButtonText(
                           message_view.private_message.deleted,
                         )}
@@ -244,9 +231,8 @@ export class PrivateMessage extends Component<
                 <div className="col">
                   <button
                     type="button"
-                    className="btn btn-sm border-light-subtle btn-animate text-muted"
+                    className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
                     onClick={() => handleViewSource(this)}
-                    data-tippy-content={I18NextService.i18n.t("view_source")}
                     aria-label={I18NextService.i18n.t("view_source")}
                   >
                     <Icon

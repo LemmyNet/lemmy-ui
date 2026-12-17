@@ -2,7 +2,11 @@ import { getQueryString, validInstanceTLD } from "@utils/helpers";
 import classNames from "classnames";
 import { NoOptionI18nKeys } from "i18next";
 import { Component, FormEvent, MouseEventHandler, createRef } from "inferno";
-import { CommunityFollowerState, DbUrl } from "lemmy-js-client";
+import {
+  CommunityFollowerState,
+  CommunityVisibility,
+  DbUrl,
+} from "lemmy-js-client";
 import { I18NextService } from "../../services";
 import { VERSION } from "../../version";
 import { Icon, Spinner } from "./icon";
@@ -11,13 +15,14 @@ import { modalMixin } from "../mixins/modal-mixin";
 
 interface SubscribeButtonProps {
   followState: CommunityFollowerState | undefined;
+  // This can be undefined, because multi-communities don't have visibility
+  visibility: CommunityVisibility | undefined;
   apId: DbUrl;
   onFollow: MouseEventHandler;
   onUnFollow: MouseEventHandler;
   loading?: boolean;
-  isLink?: boolean;
-  compact?: boolean;
   modalId?: string;
+  className?: string;
   showRemoteFetch: boolean;
 }
 
@@ -33,27 +38,30 @@ interface RemoteFetchModalState {
 
 export function SubscribeButton({
   followState,
+  visibility,
   apId,
   onFollow,
   onUnFollow,
   loading = false,
-  isLink = false,
-  compact = false,
   modalId = "remoteFetchModal",
+  className,
   showRemoteFetch,
 }: SubscribeButtonProps) {
-  const buttonClass = getButtonClass(isLink, compact, followState);
+  const buttonClass = getButtonClass(followState);
+  const buttonTitle = I18NextService.i18n.t(
+    followStateKey(followState, visibility),
+  );
 
   if (showRemoteFetch) {
     return (
       <>
         <button
           type="button"
-          className={buttonClass}
+          className={classNames(buttonClass, className)}
           data-bs-toggle="modal"
           data-bs-target={`#${modalId}`}
         >
-          {I18NextService.i18n.t("subscribe")}
+          {buttonTitle}
         </button>
         <RemoteFetchModal apId={apId} modalId={modalId} />
       </>
@@ -63,7 +71,7 @@ export function SubscribeButton({
   return (
     <button
       type="button"
-      className={classNames(buttonClass, "position-relative")}
+      className={classNames(buttonClass, className, "position-relative")}
       disabled={loading}
       aria-busy={loading || undefined}
       onClick={!followState ? onFollow : onUnFollow}
@@ -72,7 +80,7 @@ export function SubscribeButton({
         {followState === "accepted" && (
           <Icon icon="check" classes="icon-inline me-1" />
         )}
-        {I18NextService.i18n.t(followStateKey(followState))}
+        {buttonTitle}
       </span>
       {loading && (
         <span className="position-absolute top-50 start-50 translate-middle d-inline-flex">
@@ -85,10 +93,15 @@ export function SubscribeButton({
 
 function followStateKey(
   followState?: CommunityFollowerState,
+  visibility?: CommunityVisibility,
 ): NoOptionI18nKeys {
   switch (followState) {
     case undefined: {
-      return "subscribe";
+      if (visibility === "private" || visibility === "local_only_private") {
+        return "request_to_join";
+      } else {
+        return "subscribe";
+      }
     }
     case "accepted": {
       return "joined";
@@ -138,30 +151,17 @@ function submitRemoteFollow(
   )}`;
 }
 
-function getCompactVariantClass(followState?: CommunityFollowerState): string {
+function getButtonClass(followState?: CommunityFollowerState): string {
+  let variant: string;
   if (!followState) {
-    return "btn-light border-light-subtle";
-  }
-  if (followState === "accepted") {
-    return "btn-outline-secondary";
-  }
-  return "btn-warning border-light-subtle";
-}
-
-function getButtonClass(
-  isLink: boolean,
-  compact: boolean,
-  followState?: CommunityFollowerState,
-): string {
-  if (isLink) {
-    return "btn btn-link p-0";
-  }
-  if (compact) {
-    return `btn btn-sm py-1 px-2 rounded-pill text-nowrap lh-sm text-xs ${getCompactVariantClass(followState)}`;
+    variant = "btn-secondary border-light-subtle";
+  } else if (followState === "accepted") {
+    variant = "btn-light border-light-subtle";
+  } else {
+    variant = "btn-warning border-light-subtle";
   }
 
-  const variant = followState === "pending" ? "btn-warning" : "btn-secondary";
-  return `btn ${variant} border-light-subtle d-block w-100`;
+  return classNames("btn btn-sm text-nowrap", variant);
 }
 
 @modalMixin
@@ -183,6 +183,9 @@ class RemoteFetchModal extends Component<
   render() {
     const { modalId } = this.props;
     const titleId = `${modalId}Title`;
+    const formId = `${modalId}-form`;
+    const inputId = `${modalId}-instance`;
+
     return (
       <div
         className="modal fade"
@@ -206,17 +209,17 @@ class RemoteFetchModal extends Component<
               />
             </header>
             <form
-              id="remote-fetch-form"
+              id={formId}
               className="modal-body d-flex flex-column justify-content-center"
               onSubmit={e => submitRemoteFollow(this, e)}
             >
-              <label className="form-label" htmlFor="remoteFetchInstance">
+              <label className="form-label small" htmlFor={inputId}>
                 {I18NextService.i18n.t("remote_follow_prompt")}
               </label>
               <input
                 type="text"
-                id="remoteFetchInstance"
-                className="form-control"
+                id={inputId}
+                className="form-control form-control-sm"
                 name="instance"
                 value={this.state.instanceText}
                 onInput={e => handleInput(this, e)}
@@ -229,15 +232,15 @@ class RemoteFetchModal extends Component<
             <footer className="modal-footer">
               <button
                 type="button"
-                className="btn btn-danger"
+                className="btn btn-sm btn-danger"
                 data-bs-dismiss="modal"
               >
                 {I18NextService.i18n.t("cancel")}
               </button>
               <button
                 type="submit"
-                className="btn btn-success"
-                form="remote-fetch-form"
+                className="btn btn-sm btn-success"
+                form={formId}
               >
                 {I18NextService.i18n.t("fetch_community")}
               </button>

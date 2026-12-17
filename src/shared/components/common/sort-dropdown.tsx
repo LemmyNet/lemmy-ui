@@ -5,6 +5,7 @@ import {
   CommentSortType,
   CommunitySortType,
   MultiCommunitySortType,
+  PersonSortType,
   PostSortType,
 } from "lemmy-js-client";
 import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
@@ -35,16 +36,15 @@ export function PostSortDropdown({
   className,
 }: SortDropdownProps<PostSortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={postSortOptions}
-        currentOption={postSortOptions.find(t => t.value === currentOption)}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={postSortOptions}
+      currentOption={postSortOptions.find(t => t.value === currentOption)}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
@@ -62,16 +62,15 @@ export function CommentSortDropdown({
   className,
 }: SortDropdownProps<CommentSortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={commentSortOptions}
-        currentOption={commentSortOptions.find(t => t.value === currentOption)}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={commentSortOptions}
+      currentOption={commentSortOptions.find(t => t.value === currentOption)}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
@@ -97,18 +96,17 @@ export function CommunitiesSortDropdown({
   className,
 }: SortDropdownProps<CommunitySortType>) {
   return (
-    <div className="d-flex align-items-center">
-      <FilterChipDropdown
-        label={showLabel ? "sort" : undefined}
-        allOptions={communitiesSortOptions}
-        currentOption={communitiesSortOptions.find(
-          t => t.value === currentOption,
-        )}
-        onSelect={onSelect}
-        className={className}
-      />
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={communitiesSortOptions}
+      currentOption={communitiesSortOptions.find(
+        t => t.value === currentOption,
+      )}
+      onSelect={onSelect}
+      className={className}
+    >
       <SortingHelp />
-    </div>
+    </FilterChipDropdown>
   );
 }
 
@@ -128,17 +126,43 @@ export function MultiCommunitiesSortDropdown({
   className,
 }: SortDropdownProps<MultiCommunitySortType>) {
   return (
+    <FilterChipDropdown
+      label={showLabel ? "sort" : undefined}
+      allOptions={multiCommunitiesSortOptions}
+      currentOption={multiCommunitiesSortOptions.find(
+        t => t.value === currentOption,
+      )}
+      onSelect={onSelect}
+      className={className}
+    >
+      <SortingHelp />
+    </FilterChipDropdown>
+  );
+}
+
+const personSortOptions: FilterOption<PersonSortType>[] = [
+  { i18n: "new", value: "new" },
+  { i18n: "old", value: "old" },
+  { i18n: "post_score", value: "post_score" },
+  { i18n: "comment_score", value: "comment_score" },
+];
+export function PersonSortDropdown({
+  currentOption,
+  onSelect,
+  showLabel,
+  className,
+}: SortDropdownProps<PersonSortType>) {
+  return (
     <div className="d-flex align-items-center">
       <FilterChipDropdown
         label={showLabel ? "sort" : undefined}
-        allOptions={multiCommunitiesSortOptions}
-        currentOption={multiCommunitiesSortOptions.find(
-          t => t.value === currentOption,
-        )}
+        allOptions={personSortOptions}
+        currentOption={personSortOptions.find(t => t.value === currentOption)}
         onSelect={onSelect}
         className={className}
-      />
-      <SortingHelp />
+      >
+        <SortingHelp />
+      </FilterChipDropdown>
     </div>
   );
 }
@@ -146,12 +170,12 @@ export function MultiCommunitiesSortDropdown({
 function SortingHelp() {
   return (
     <a
-      className="sort-select-icon text-muted ms-2"
+      className="dropdown-item text-xs d-flex align-items-center justify-content-between gap-2"
       href={sortingHelpUrl}
       rel={relTags}
-      title={I18NextService.i18n.t("sorting_help")}
     >
-      <Icon icon="help-circle" classes="icon-inline" />
+      <span>{I18NextService.i18n.t("sorting_help")}</span>
+      <Icon icon="help-circle" classes="icon-inline flex-shrink-0" />
     </a>
   );
 }

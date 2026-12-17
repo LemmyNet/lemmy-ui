@@ -53,7 +53,6 @@ import {
   DeletePost,
   DistinguishComment,
   EditComment,
-  EditPost,
   FeaturePost,
   GetPersonDetailsResponse,
   GetSiteResponse,
@@ -86,7 +85,6 @@ import {
   PaginationCursor,
   CommentId,
   PostId,
-  ModEditPost,
   HidePost,
 } from "lemmy-js-client";
 import { fetchLimit, relTags } from "@utils/config";
@@ -122,6 +120,7 @@ import {
   FilterOption,
 } from "@components/common/filter-chip-dropdown";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
+import { Badge } from "@components/ui/badge";
 
 type ProfileData = RouteDataResponse<{
   personRes: GetPersonDetailsResponse;
@@ -744,8 +743,6 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
                     onBanPerson={form => handleBanPerson(this, form)}
                     onCreateComment={form => handleCreateComment(this, form)}
                     onEditComment={form => handleEditComment(this, form)}
-                    onPostEdit={form => handlePostEdit(this, form)}
-                    onPostModEdit={form => handlePostModEdit(this, form)}
                     onPostVote={form => handlePostVote(this, form)}
                     onPostReport={form => handlePostReport(form)}
                     onLockPost={form => handleLockPost(this, form)}
@@ -1060,17 +1057,21 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
               )}
               <div>
                 <ul className="list-inline mb-2">
-                  <li className="list-inline-item badge text-bg-light">
-                    {I18NextService.i18n.t("number_of_posts", {
-                      count: Number(pv.person.post_count),
-                      formattedCount: numToSI(pv.person.post_count),
-                    })}
+                  <li className="list-inline-item">
+                    <Badge
+                      text={I18NextService.i18n.t("number_of_posts", {
+                        count: Number(pv.person.post_count),
+                        formattedCount: numToSI(pv.person.post_count),
+                      })}
+                    />
                   </li>
-                  <li className="list-inline-item badge text-bg-light">
-                    {I18NextService.i18n.t("number_of_comments", {
-                      count: Number(pv.person.comment_count),
-                      formattedCount: numToSI(pv.person.comment_count),
-                    })}
+                  <li className="list-inline-item">
+                    <Badge
+                      text={I18NextService.i18n.t("number_of_comments", {
+                        count: Number(pv.person.comment_count),
+                        formattedCount: numToSI(pv.person.comment_count),
+                      })}
+                    />
                   </li>
                 </ul>
               </div>
@@ -1670,18 +1671,6 @@ async function handlePostVote(i: Profile, form: CreatePostLike) {
   i.setState({ votePostRes: { id: form.post_id, res: LOADING_REQUEST } });
   const res = await HttpService.client.likePost(form);
   i.setState({ votePostRes: { id: form.post_id, res } });
-  i.findAndUpdatePost(res);
-  return res;
-}
-
-async function handlePostEdit(i: Profile, form: EditPost) {
-  const res = await HttpService.client.editPost(form);
-  i.findAndUpdatePost(res);
-  return res;
-}
-
-async function handlePostModEdit(i: Profile, form: ModEditPost) {
-  const res = await HttpService.client.modEditPost(form);
   i.findAndUpdatePost(res);
   return res;
 }

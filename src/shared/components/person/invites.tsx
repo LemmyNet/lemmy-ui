@@ -19,6 +19,7 @@ import { MomentTime } from "@components/common/moment-time";
 import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { fetchLimit } from "@utils/config";
 import { Separator } from "@components/common/separators";
+import { Badge } from "@components/ui/badge";
 
 const UNLIMITED = "unlimited";
 const NEVER = "never";
@@ -268,10 +269,10 @@ export class Invites extends Component<InvitesProps, InvitesState> {
 
                     <ResponsiveTableRowHeader title="uses" />
                     <div className="col-6 col-md-2 text-md-center">
-                      <span className="badge text-bg-light border font-monospace px-2 py-1">
-                        {invite.uses_count}
-                        {invite.max_uses ? ` / ${invite.max_uses}` : " / ∞"}
-                      </span>
+                      <Badge
+                        className="font-monospace px-2 py-1"
+                        text={`${invite.uses_count}${invite.max_uses ? ` / ${invite.max_uses}` : " / ∞"}`}
+                      />
                     </div>
 
                     <ResponsiveTableRowHeader title="expires" />

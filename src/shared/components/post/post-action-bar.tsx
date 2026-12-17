@@ -47,6 +47,7 @@ import {
   TransferCommunity,
   CreatePostWarning,
 } from "lemmy-js-client";
+import { Badge } from "@components/ui/badge";
 
 type PostActionBarProps = {
   postView: PostView;
@@ -63,7 +64,7 @@ type PostActionBarProps = {
   onScrollIntoCommentsClick: (e: MouseEvent) => void;
   onViewSource: () => void;
   onMarkPostAsRead: (form: MarkPostAsRead) => void;
-  onEditClick: () => void;
+  onEditClick?: () => void;
   onPostReport: (form: CreatePostReport) => void;
   onBlockPerson: (form: BlockPerson) => void;
   onBlockCommunity: (form: BlockCommunity) => void;
@@ -211,7 +212,7 @@ export function CommentsButton({
       })}
       title={title}
       to={`/post/${postView.post.id}?scrollToComments=true`}
-      data-tippy-content={title}
+      aria-label={title}
       onClick={onScrollIntoCommentsClick}
     >
       {type_ === "icon" && <Icon icon="message-square" classes="me-1" inline />}
@@ -223,7 +224,7 @@ export function CommentsButton({
         </span>
       )}
       {unreadCount && type_ === "icon" && (
-        <span className="ms-2 badge text-bg-light">+{unreadCount}</span>
+        <Badge className="ms-2" text={`+${unreadCount}`} />
       )}
     </Link>
   );
@@ -243,13 +244,8 @@ function PostMarkReadButton({
 }: PostMarkReadButtonProps) {
   return (
     <button
-      className="btn btn-sm border-light-subtle btn-animate text-muted"
+      className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
       onClick={() => onMarkRead({ post_id: post.id, read: !read })}
-      data-tippy-content={
-        read
-          ? I18NextService.i18n.t("mark_as_unread")
-          : I18NextService.i18n.t("mark_as_read")
-      }
       aria-label={
         read
           ? I18NextService.i18n.t("mark_as_unread")

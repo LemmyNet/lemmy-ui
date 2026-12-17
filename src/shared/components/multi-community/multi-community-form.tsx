@@ -9,7 +9,6 @@ import {
 } from "lemmy-js-client";
 import { I18NextService } from "../../services";
 import { Icon, Spinner } from "../common/icon";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import {
   actorNameMaxLength,
   actorNameMinLength,
@@ -39,7 +38,6 @@ interface State {
   submitted: boolean;
 }
 
-@tippyMixin
 export class MultiCommunityForm extends Component<Props, State> {
   state: State = {
     form: this.initForm(),
@@ -83,8 +81,8 @@ export class MultiCommunityForm extends Component<Props, State> {
             >
               {I18NextService.i18n.t("name")}
               <span
-                className="position-absolute pointer unselectable ms-2 text-muted"
-                data-tippy-content={I18NextService.i18n.t("name_explain")}
+                className="position-absolute pointer unselectable ms-2 text-muted hint--bottom"
+                aria-label={I18NextService.i18n.t("name_explain")}
               >
                 <Icon icon="help-circle" classes="icon-inline" />
               </span>
@@ -112,8 +110,8 @@ export class MultiCommunityForm extends Component<Props, State> {
           >
             {I18NextService.i18n.t("display_name")}
             <span
-              className="position-absolute pointer unselectable ms-2 text-muted"
-              data-tippy-content={I18NextService.i18n.t("display_name_explain")}
+              className="position-absolute pointer unselectable ms-2 text-muted hint--bottom"
+              aria-label={I18NextService.i18n.t("display_name_explain")}
             >
               <Icon icon="help-circle" classes="icon-inline" />
             </span>
@@ -164,15 +162,10 @@ export class MultiCommunityForm extends Component<Props, State> {
             {mv && (
               <button
                 type="button"
-                className={`me-2 btn btn-${
+                className={`me-2 hint--bottom btn btn-${
                   !mv.multi.deleted ? "danger" : "success"
                 }`}
                 onClick={() => handleDelete(this, !mv.multi.deleted)}
-                data-tippy-content={
-                  !mv.multi.deleted
-                    ? I18NextService.i18n.t("delete")
-                    : I18NextService.i18n.t("restore")
-                }
                 aria-label={
                   !mv.multi.deleted
                     ? I18NextService.i18n.t("delete")

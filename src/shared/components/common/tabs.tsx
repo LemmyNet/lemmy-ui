@@ -36,7 +36,7 @@ export default class Tabs extends Component<TabsProps, TabsState> {
             <li key={key} className="nav-item">
               <button
                 type="button"
-                className={classNames("nav-link", {
+                className={classNames("nav-link py-1 px-2", {
                   active: this.state?.currentTab === key,
                 })}
                 onClick={() => {

@@ -10,12 +10,18 @@ import {
   formatDistanceToNowStrict,
   subDays,
   formatDistance,
+  format,
 } from "date-fns";
 
 export function futureDaysToUnixTime(days?: number): number | undefined {
   return days && days > 0
     ? Math.trunc(addDays(constructNow(undefined), days).getTime() / 1000)
     : undefined;
+}
+
+export function formatDate(input: string) {
+  const parsed = parseISO(input + "Z");
+  return format(parsed, "PPPPpppp");
 }
 
 export function formatRelativeDate(date: string, addSuffix: boolean = true) {

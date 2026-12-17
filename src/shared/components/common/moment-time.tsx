@@ -1,80 +1,79 @@
 import { capitalizeFirstLetter } from "@utils/helpers";
-import { formatRelativeDate } from "@utils/date";
-import { addMinutes, format, isBefore, parseISO } from "date-fns";
-import { Component } from "inferno";
+import { formatRelativeDate, formatDate } from "@utils/date";
+import { addMinutes, isBefore } from "date-fns";
 import { I18NextService } from "../../services";
 import { Icon } from "./icon";
-import { tippyMixin } from "../mixins/tippy-mixin";
-import sanitize from "sanitize-html";
 
-interface MomentTimeProps {
+type MomentTimeProps = {
   published: string;
   updated?: string;
   showAgo?: boolean;
   ignoreUpdated?: boolean;
+};
+
+export function MomentTime({
+  published,
+  updated,
+  showAgo,
+  ignoreUpdated,
+}: MomentTimeProps) {
+  const updatedTime = updatedTimeNotRecent(published, updated);
+  if (!ignoreUpdated && updatedTime) {
+    return (
+      <span
+        data-hint={createdAndModifiedTimes(published, updated)}
+        className="moment-time fst-italic hint--bottom hint--newline"
+      >
+        <Icon icon="edit-2" classes="icon-inline me-1" />
+        {formatRelativeDate(updatedTime, showAgo)}
+      </span>
+    );
+  } else {
+    return (
+      <span
+        className="moment-time hint--bottom"
+        data-hint={formatDate(published)}
+      >
+        {formatRelativeDate(published, showAgo)}
+      </span>
+    );
+  }
 }
 
-function formatDate(input: string) {
-  const parsed = parseISO(input + "Z");
-  return format(parsed, "PPPPpppp");
+function createdAndModifiedTimes(published: string, updated?: string): string {
+  const updatedT = updatedTimeNotRecent(published, updated);
+  let line = `${capitalizeFirstLetter(
+    I18NextService.i18n.t("created"),
+  )}: ${formatDate(published)}`;
+  if (updatedT) {
+    line += `\n${capitalizeFirstLetter(
+      I18NextService.i18n.t("modified"),
+    )}: ${formatDate(updatedT)}`;
+  }
+  return line;
 }
 
-@tippyMixin
-export class MomentTime extends Component<MomentTimeProps, never> {
-  createdAndModifiedTimes() {
-    const updated = this.updatedTime;
-    let line = `${capitalizeFirstLetter(
-      I18NextService.i18n.t("created"),
-    )}: ${formatDate(this.props.published)}`;
-    if (updated) {
-      line += `<br />${capitalizeFirstLetter(
-        I18NextService.i18n.t("modified"),
-      )}: ${formatDate(updated)}`;
-    }
-    return line;
+function isRecentlyUpdated(published: string, updated?: string): boolean {
+  if (updated) {
+    const publishedD = new Date(published);
+    const updatedD = new Date(updated);
+    const updateLimit = addMinutes(publishedD, 5);
+    return isBefore(updatedD, updateLimit);
+  } else {
+    return false;
   }
+}
 
-  isRecentlyUpdated(): boolean {
-    if (this.props.updated) {
-      const published = new Date(this.props.published);
-      const updated = new Date(this.props.updated);
-      const updateLimit = addMinutes(published, 5);
-      return isBefore(updated, updateLimit);
-    } else {
-      return false;
-    }
-  }
-
-  get updatedTime(): string | undefined {
-    if (!this.isRecentlyUpdated()) {
-      return this.props.updated;
-    } else {
-      return;
-    }
-  }
-
-  render() {
-    if (!this.props.ignoreUpdated && this.updatedTime) {
-      return (
-        <span
-          data-tippy-content={sanitize(this.createdAndModifiedTimes())}
-          data-tippy-allowHtml
-          className="moment-time fst-italic pointer unselectable"
-        >
-          <Icon icon="edit-2" classes="icon-inline me-1" />
-          {formatRelativeDate(this.updatedTime, this.props.showAgo)}
-        </span>
-      );
-    } else {
-      const published = this.props.published;
-      return (
-        <span
-          className="moment-time pointer unselectable"
-          data-tippy-content={formatDate(published)}
-        >
-          {formatRelativeDate(published, this.props.showAgo)}
-        </span>
-      );
-    }
+/**
+ * Only shows the updated time if it hasn't been recent
+ **/
+function updatedTimeNotRecent(
+  published: string,
+  updated?: string,
+): string | undefined {
+  if (!isRecentlyUpdated(published, updated)) {
+    return updated;
+  } else {
+    return;
   }
 }

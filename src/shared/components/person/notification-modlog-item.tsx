@@ -7,7 +7,6 @@ import {
 } from "lemmy-js-client";
 import { Icon, Spinner } from "../common/icon";
 import { MomentTime } from "../common/moment-time";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { mark_as_read_i18n } from "@utils/app";
 import { processModlogEntry } from "@components/modlog";
 import { PersonListing } from "./person-listing";
@@ -24,7 +23,6 @@ interface NotificationModlogItemProps {
   onMarkRead: (form: MarkNotificationAsRead) => void;
 }
 
-@tippyMixin
 export class NotificationModlogItem extends Component<
   NotificationModlogItemProps,
   NotificationModlogItemState
@@ -51,7 +49,7 @@ export class NotificationModlogItem extends Component<
       data,
     } = processModlogEntry(this.props.modlog_view, this.props.myUserInfo);
     return (
-      <div className="border-top border-light-subtle">
+      <div className="border-light-subtle">
         <div className="row text-muted small" role="group">
           <div className="col flex-grow-1">
             {moderator ? (
@@ -74,11 +72,8 @@ export class NotificationModlogItem extends Component<
           <div className="col">
             <button
               type="button"
-              className="btn btn-sm border-light-subtle btn-animate text-muted"
+              className="btn btn-sm border-light-subtle btn-animate text-muted hint--bottom"
               onClick={() => this.handleMarkAsRead(this)}
-              data-tippy-content={mark_as_read_i18n(
-                this.props.notification.read,
-              )}
               aria-label={mark_as_read_i18n(this.props.notification.read)}
             >
               {this.state.readLoading ? (

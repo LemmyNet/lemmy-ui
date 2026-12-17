@@ -219,7 +219,7 @@ export class AdminSettings extends Component<
                   <div className="row justify-content-md-center">
                     <div className="col-12 col-md-6">
                       <SiteForm
-                        showLocal={showLocal(this.isoData)}
+                        showLocal={showLocal(this.isoData.siteRes)}
                         onEdit={form => handleEditSite(this, form)}
                         siteRes={this.isoData.siteRes}
                         themeList={this.state.themeList}

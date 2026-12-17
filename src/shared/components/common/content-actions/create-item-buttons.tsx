@@ -13,13 +13,12 @@ export function CrossPostButton(props: CrossPostParams): InfernoNode {
   const label = I18NextService.i18n.t("cross_post");
   return (
     <Link
-      className="btn border-light-subtle d-flex align-items-center rounded-0 dropdown-item"
+      className="btn btn-sm border-light-subtle d-flex align-items-center rounded-0 dropdown-item hint--bottom"
       to={{
         pathname: "/create_post",
         state: props,
       }}
       title={label}
-      data-tippy-content={label}
       aria-label={label}
     >
       <Icon icon="copy" classes="me-2" inline />
@@ -37,7 +36,7 @@ export function CreatePostButton({
   myUserInfo,
 }: CreatePostButtonProps) {
   const classes = classNames(
-    "btn btn-light border-light-subtle d-block w-100",
+    "btn btn-sm btn-light border-light-subtle d-block w-100",
     {
       "no-click":
         communityView?.community.deleted ||
@@ -61,17 +60,13 @@ export function CreatePostButton({
 type CreateCommunityButtonProps = {
   localSite?: LocalSite;
   myUserInfo: MyUserInfo | undefined;
-  blockButton: boolean;
 };
 export function CreateCommunityButton({
   localSite,
   myUserInfo,
-  blockButton,
 }: CreateCommunityButtonProps) {
-  const classes = classNames({
+  const classes = classNames("btn btn-sm btn-light border-light-subtle", {
     "no-click": !(localSite && canCreateCommunity(localSite, myUserInfo)),
-    "btn btn-light border-light-subtle d-block w-100": blockButton,
-    "btn btn-sm btn-light border-light-subtle": !blockButton,
   });
 
   return (
@@ -83,16 +78,12 @@ export function CreateCommunityButton({
 
 type CreateMultiCommunityButtonProps = {
   myUserInfo: MyUserInfo | undefined;
-  blockButton: boolean;
 };
 export function CreateMultiCommunityButton({
   myUserInfo,
-  blockButton,
 }: CreateMultiCommunityButtonProps) {
-  const classes = classNames({
+  const classes = classNames("btn btn-sm btn-light border-light-subtle", {
     "no-click": userNotLoggedInOrBanned(myUserInfo),
-    "btn btn-light border-light-subtle d-block w-100": blockButton,
-    "btn btn-sm btn-light border-light-subtle": !blockButton,
   });
 
   return (

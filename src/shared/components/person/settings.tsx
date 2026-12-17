@@ -63,7 +63,6 @@ import {
   wrapClient,
 } from "../../services/HttpService";
 import { I18NextService } from "../../services/I18NextService";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { toast } from "@utils/app";
 import { htmlTags } from "../common/html-tags";
 import { Icon, Spinner } from "../common/icon";
@@ -179,6 +178,7 @@ const Filter = ({
     <div className="col-md-8">
       <FilterChipSelect
         multiple={false}
+        showSingleDeselect={false}
         allOptions={options}
         selectedOptions={[]}
         onSearch={onSearch}
@@ -198,7 +198,6 @@ export type SettingsFetchConfig = IRoutePropsWithFetch<
 >;
 
 @simpleScrollMixin
-@tippyMixin
 export class Settings extends Component<SettingsRouteProps, SettingsState> {
   private isoData = setIsoData<SettingsData>(this.context);
   exportSettingsLink = createRef<HTMLAnchorElement>();
@@ -671,10 +670,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                 muted={false}
               />
               <button
-                className="btn btn-sm"
+                className="btn btn-sm hint--bottom"
                 onClick={() => handleUnblockPerson(this, p.id)}
                 aria-label={I18NextService.i18n.t("unblock_user")}
-                data-tippy-content={I18NextService.i18n.t("unblock_user")}
               >
                 <Icon icon="x" classes="icon-inline" />
               </button>
@@ -717,10 +715,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                 muted={false}
               />
               <button
-                className="btn btn-sm"
+                className="btn btn-sm hint--bottom"
                 onClick={() => handleUnblockCommunity(this, c.id)}
                 aria-label={I18NextService.i18n.t("unblock_community")}
-                data-tippy-content={I18NextService.i18n.t("unblock_community")}
               >
                 <Icon icon="x" classes="icon-inline" />
               </button>
@@ -777,10 +774,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             <li key={i.id}>
               {i.domain}
               <button
-                className="btn btn-sm"
+                className="btn btn-sm hint--bottom"
                 onClick={() => handleUnblockInstanceCommunities(this, i.id)}
                 aria-label={I18NextService.i18n.t("unblock_instance")}
-                data-tippy-content={I18NextService.i18n.t("unblock_instance")}
               >
                 <Icon icon="x" classes="icon-inline" />
               </button>
@@ -803,10 +799,9 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             <li key={i.id}>
               {i.domain}
               <button
-                className="btn btn-sm"
+                className="btn btn-sm hint--bottom"
                 onClick={() => handleUnblockInstancePersons(this, i.id)}
                 aria-label={I18NextService.i18n.t("unblock_instance")}
-                data-tippy-content={I18NextService.i18n.t("unblock_instance")}
               >
                 <Icon icon="x" classes="icon-inline" />
               </button>
@@ -1141,8 +1136,8 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
         </div>
         <div className="row mb-3">
           <div
-            className="col"
-            data-tippy-content={I18NextService.i18n.t("hide_memes_description")}
+            className="col hint--bottom"
+            aria-label={I18NextService.i18n.t("hide_memes_description")}
           >
             <FilterChipCheckbox
               option={"hide_memes"}
@@ -1240,7 +1235,7 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   }
 
   sortingAndFilteringCard() {
-    const myUserInfo = this.isoData.myUserInfo;
+    const { siteRes, myUserInfo } = this.isoData;
 
     return (
       <>
@@ -1256,11 +1251,10 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               currentOption={
                 this.state.saveUserSettingsForm.default_listing_type ?? "local"
               }
-              showLocal={showLocal(this.isoData)}
+              showLocal={showLocal(siteRes)}
               showSubscribed
               showSuggested={
-                !!this.isoData.siteRes.site_view.local_site
-                  .suggested_multi_community_id
+                !!siteRes.site_view.local_site.suggested_multi_community_id
               }
               myUserInfo={myUserInfo}
               showLabel={false}
@@ -1517,11 +1511,11 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   }
 
   totpSection() {
+    const myUserInfo = this.isoData.myUserInfo;
     const totpEnabled =
-      !!this.isoData.myUserInfo?.local_user_view.local_user.totp_2fa_enabled;
+      !!myUserInfo?.local_user_view.local_user.totp_2fa_enabled;
     const { generateTotpRes } = this.state;
     const totpActionStr = totpEnabled ? "disable_totp" : "enable_totp";
-    const myUserInfo = this.isoData.myUserInfo;
 
     return (
       <>

@@ -117,7 +117,8 @@ export function isCommentNodeFull(
   return (node as CommentNodeFull).view.comment_view.post !== undefined;
 }
 
-/** A helper type to set which comment is loading
+/**
+ * A helper type to set which comment is loading
  *
  * For comment creates, the comment id is the parent (or zero)
  **/
@@ -136,6 +137,7 @@ export function itemLoading<IdType, Response>(
 export type RouteData = Record<string, RequestState<unknown>>;
 
 export interface Choice {
+  // This is usually an id, converted to a string
   value: string;
   label: string;
   disabled?: boolean;

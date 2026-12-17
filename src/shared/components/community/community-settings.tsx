@@ -56,7 +56,6 @@ import {
   wrapClient,
 } from "../../services/HttpService";
 import { fetchLimit } from "@utils/config";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { toast } from "@utils/app";
 import { getHttpBaseInternal } from "../../utils/env";
 import { IRoutePropsWithFetch } from "@utils/routes";
@@ -182,7 +181,6 @@ function FollowersList({ followers, myUserInfo }: FollowersListProps) {
 }
 
 @scrollMixin
-@tippyMixin
 export class CommunitySettings extends Component<RouteProps, State> {
   private isoData = setIsoData<CommunitySettingsData>(this.context);
   state: State = {
@@ -554,16 +552,13 @@ export class CommunitySettings extends Component<RouteProps, State> {
                   {amHigherModerator(res.moderators, m, myUserInfo) && (
                     <>
                       <button
-                        className="btn btn-link"
+                        className="btn btn-link hint--bottom"
                         onClick={() =>
                           this.setState({
                             showRemoveModDialog: m,
                           })
                         }
                         aria-label={I18NextService.i18n.t("remove_as_mod")}
-                        data-tippy-content={I18NextService.i18n.t(
-                          "remove_as_mod",
-                        )}
                       >
                         <Icon icon="x" classes="icon-inline text-danger" />
                       </button>
@@ -600,16 +595,13 @@ export class CommunitySettings extends Component<RouteProps, State> {
                   ) && (
                     <>
                       <button
-                        className="btn btn-link"
+                        className="btn btn-link hint--bottom"
                         onClick={() =>
                           this.setState({
                             showTransferDialog: m,
                           })
                         }
                         aria-label={I18NextService.i18n.t("transfer_community")}
-                        data-tippy-content={I18NextService.i18n.t(
-                          "transfer_community",
-                        )}
                       >
                         <Icon icon="transfer" classes="icon-inline" />
                       </button>
@@ -657,6 +649,7 @@ export class CommunitySettings extends Component<RouteProps, State> {
           <div className="col-12 col-md-4">
             <FilterChipSelect
               label={"appoint_mod"}
+              showSingleDeselect={false}
               multiple={false}
               allOptions={this.state.addModSearchOptions}
               selectedOptions={[]}

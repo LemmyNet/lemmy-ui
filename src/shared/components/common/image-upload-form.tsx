@@ -115,7 +115,7 @@ export class ImageUploadForm extends Component<
           id={this.id}
           type="file"
           accept="image/*,video/*"
-          className="small form-control"
+          className="form-control form-control-sm"
           name={this.id}
           disabled={this.props.disabled}
           onChange={event => this.guardedImageUpload(this, event)}

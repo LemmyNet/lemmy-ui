@@ -34,7 +34,6 @@ import {
   CreatePostLike,
   CreatePostReport,
   DeletePost,
-  EditPost,
   FeaturePost,
   GetPosts,
   PagedResponse,
@@ -61,7 +60,6 @@ import {
   MultiCommunityResponse,
   PaginationCursor,
   PostId,
-  ModEditPost,
 } from "lemmy-js-client";
 import { relTags } from "@utils/config";
 import { InitialFetchRequest } from "@utils/types";
@@ -73,7 +71,6 @@ import {
   RequestState,
   wrapClient,
 } from "../../services/HttpService";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { toast } from "@utils/app";
 import { htmlTags } from "../common/html-tags";
 import { Icon, Spinner } from "../common/icon";
@@ -177,7 +174,6 @@ export type MultiCommunityFetchConfig = IRoutePropsWithFetch<
 >;
 
 @scrollMixin
-@tippyMixin
 export class MultiCommunity extends Component<RouteProps, State> {
   private isoData = setIsoData<MultiCommunityData>(this.context);
   state: State = {
@@ -189,7 +185,10 @@ export class MultiCommunity extends Component<RouteProps, State> {
     showSidebarMobile: false,
     isIsomorphic: false,
     markPageAsReadLoading: false,
-    postListingMode: defaultPostListingMode(this.isoData),
+    postListingMode: defaultPostListingMode(
+      this.isoData.siteRes,
+      this.isoData.myUserInfo,
+    ),
     selectButtonsHidden: true,
   };
   private readonly mainContentRef: RefObject<HTMLDivElement>;
@@ -443,7 +442,8 @@ export class MultiCommunity extends Component<RouteProps, State> {
             posts={this.state.postsRes.data.items}
             showCrossPosts="small"
             showCommunity
-            multiCommunity
+            showNoPosts
+            showSubscribe={false}
             viewOnly={false}
             postListingMode={this.state.postListingMode}
             showMarkRead="dropdown"
@@ -460,8 +460,6 @@ export class MultiCommunity extends Component<RouteProps, State> {
             voteLoading={itemLoading(this.state.votePostRes)}
             onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
             onBlockCommunity={form => handleBlockCommunity(form, myUserInfo)}
-            onPostEdit={form => handlePostEdit(this, form)}
-            onPostModEdit={form => handlePostModEdit(this, form)}
             onPostVote={form => handlePostVote(this, form)}
             onPostReport={form => handlePostReport(form)}
             onLockPost={form => handleLockPost(this, form)}
@@ -720,18 +718,6 @@ async function handleMarkPostAsRead(
       return { postsRes: s.postsRes };
     });
   }
-}
-
-async function handlePostEdit(i: MultiCommunity, form: EditPost) {
-  const res = await HttpService.client.editPost(form);
-  findAndUpdatePost(i, res);
-  return res;
-}
-
-async function handlePostModEdit(i: MultiCommunity, form: ModEditPost) {
-  const res = await HttpService.client.modEditPost(form);
-  findAndUpdatePost(i, res);
-  return res;
 }
 
 async function handlePostVote(i: MultiCommunity, form: CreatePostLike) {

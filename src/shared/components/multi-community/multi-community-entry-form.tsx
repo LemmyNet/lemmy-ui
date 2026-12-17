@@ -11,7 +11,6 @@ import {
   searchCommunities,
   filterCommunitySelection,
 } from "@utils/app";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { EMPTY_REQUEST, RequestState } from "@services/HttpService";
 import { I18NextService } from "@services/index";
 import { Choice } from "@utils/types";
@@ -32,7 +31,6 @@ interface State {
   communitySearchLoading: boolean;
 }
 
-@tippyMixin
 export class MultiCommunityEntryForm extends Component<Props, State> {
   state: State = {
     listCommunitiesRes: EMPTY_REQUEST,
@@ -49,6 +47,7 @@ export class MultiCommunityEntryForm extends Component<Props, State> {
           <div className="col-12">
             <FilterChipSelect
               label={"add_community"}
+              showSingleDeselect={false}
               multiple={false}
               allOptions={this.state.communitySearchOptions}
               selectedOptions={

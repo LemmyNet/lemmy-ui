@@ -12,7 +12,6 @@ import {
 import { I18NextService } from "../../services";
 import { PersonListing } from "../person/person-listing";
 import { PostListing } from "./post-listing";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import ActionButton from "@components/common/content-actions/action-button";
 import {
   BanFromCommunityData,
@@ -40,7 +39,6 @@ interface PostReportState {
   showResolveReportDialog: boolean;
 }
 
-@tippyMixin
 export class PostReport extends Component<PostReportProps, PostReportState> {
   state: PostReportState = {
     showRemovePostDialog: false,
@@ -87,7 +85,6 @@ export class PostReport extends Component<PostReportProps, PostReportState> {
           viewOnly
           allLanguages={[]}
           siteLanguages={[]}
-          communityTags={[]}
           hideImage
           topBorder={false}
           myUserInfo={this.props.myUserInfo}
@@ -97,15 +94,12 @@ export class PostReport extends Component<PostReportProps, PostReportState> {
           showBody={"full"}
           showMarkRead="hide"
           disableAutoMarkAsRead={false}
-          editLoading={false}
           markReadLoading={false}
           voteLoading={false}
           mutePersonName={false}
           muteCommunityName={false}
           hideAvatar={false}
           // All of these are unused, since its view only
-          onPostEdit={() => {}}
-          onPostModEdit={() => {}}
           onPostVote={() => {}}
           onPostReport={() => {}}
           onBlockPerson={() => {}}

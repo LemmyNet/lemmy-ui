@@ -47,13 +47,16 @@ export default class BlockingKeywordsTextArea extends Component<Props, State> {
   render() {
     return (
       <div className="mb-3 row">
-        <label className="col-sm-3 col-form-label" htmlFor="blocking-keywords">
+        <label
+          className="col-sm-3 col-form-label col-form-label-sm"
+          htmlFor="blocking-keywords"
+        >
           {I18NextService.i18n.t("keyword_blocks")}
         </label>
         <div className="col-sm-9">
           <textarea
             id="blocking-keywords"
-            className="form-control"
+            className="form-control form-control-sm"
             placeholder={I18NextService.i18n.t("keyword_blocks_placeholder")}
             value={this.state.text}
             onInput={event => handleTextChange(this, event)}

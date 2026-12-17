@@ -1,4 +1,3 @@
-import { tippyMixin } from "@components/mixins/tippy-mixin";
 import { mdToHtml } from "@utils/markdown";
 import { isAudio, isImage, isMagnetLink, isVideo } from "@utils/media";
 import {
@@ -70,7 +69,6 @@ type PostListingCardProps = {
   showCrossPosts: ShowCrossPostsType;
   showMarkRead: ShowMarkReadType;
   disableAutoMarkAsRead: boolean;
-  editLoading: boolean;
   notificationRead?: boolean;
   markReadLoading: boolean;
   voteLoading: boolean;
@@ -78,7 +76,7 @@ type PostListingCardProps = {
   mutePersonName: boolean;
   muteCommunityName: boolean;
   hideAvatar: boolean;
-  onEditClick: () => void;
+  onEditClick?: () => void;
   onPostVote: (form: CreatePostLike) => void;
   onPostReport: (form: CreatePostReport) => void;
   onBlockPerson: (form: BlockPerson) => void;
@@ -102,7 +100,6 @@ type PostListingCardProps = {
   onMarkPostAsRead: (form: MarkPostAsRead) => void;
 };
 
-@tippyMixin
 export class PostListingCard extends Component<
   PostListingCardProps,
   PostListingCardState

@@ -34,11 +34,11 @@ export function CommunityListItem({
         <div className="flex-shrink-0">
           <SubscribeButton
             followState={community_actions?.follow_state}
+            visibility={community.visibility}
             apId={community.ap_id}
             onFollow={() => onFollow(community.id, true)}
             onUnFollow={() => onFollow(community.id, false)}
             loading={loading}
-            compact
             modalId={`remoteFetchModal-${community.id}`}
             showRemoteFetch={!myUserInfo}
           />

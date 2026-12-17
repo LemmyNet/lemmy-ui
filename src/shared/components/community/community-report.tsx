@@ -9,7 +9,6 @@ import {
 import { mdToHtml } from "@utils/markdown";
 import { I18NextService } from "../../services";
 import { PersonListing } from "../person/person-listing";
-import { tippyMixin } from "../mixins/tippy-mixin";
 import { CommunityHeader } from "./community-header";
 import ActionButton from "@components/common/content-actions/action-button";
 import ConcludeReportModal from "@components/common/modal/conclude-report-modal";
@@ -34,7 +33,6 @@ const reportElements = [
   "banner",
 ] as const;
 
-@tippyMixin
 export class CommunityReport extends Component<Props, State> {
   state: State = {
     showResolveReportDialog: false,
