@@ -35,10 +35,10 @@ export function PostName({ post, showBody }: PostNameProps) {
 
   return (
     <h1
-      className={classNames("post-name d-inline text-break", {
-        h5: showBody === "full",
-        h6: showBody !== "full",
-      })}
+      className={classNames(
+        "post-name d-inline text-break",
+        showBody === "full" ? "h5" : "h6",
+      )}
     >
       {showBody === "full" ? (
         <a

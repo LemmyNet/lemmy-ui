@@ -249,10 +249,10 @@ type BodyProps = {
   viewSource: boolean;
 };
 function Body({ viewSource, body, showBody }: BodyProps) {
-  const classes = classNames("postContent", {
-    "my-1 small lh-sm fade-preview": showBody === "preview",
-    "my-2": showBody !== "preview",
-  });
+  const classes = classNames(
+    "postContent",
+    showBody === "preview" ? "my-1 small lh-sm fade-preview" : "my-2",
+  );
 
   const innerClasses = classNames("col-12-", {
     "card card-body": showBody === "full",
