@@ -564,7 +564,7 @@ em-emoji-picker {
     100% 50% / 100% 100% repeat-x;
   -webkit-mask: var(--mask);
   mask: var(--mask);
-  max-height: 100px;
+  max-height: 4.5rem;
   overflow: clip;
 }
 
