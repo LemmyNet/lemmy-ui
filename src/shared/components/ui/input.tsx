@@ -41,14 +41,10 @@ export function Input({
       ref={inputRef}
       type={type}
       aria-invalid={isInvalid ? true : undefined}
-      className={classNames(
-        INPUT_BASE_CLASSES,
-        {
-          "is-invalid": isInvalid,
-          "form-control-color": type === "color",
-        },
-        className,
-      )}
+      className={classNames(INPUT_BASE_CLASSES, className, {
+        "is-invalid": isInvalid,
+        "form-control-color": type === "color",
+      })}
     />
   );
 }

@@ -25,13 +25,9 @@ export function Label({
   return (
     <label
       {...rest}
-      className={classNames(
-        LABEL_BASE_CLASSES,
-        {
-          "d-inline-flex align-items-center gap-1": hasAddon,
-        },
-        className,
-      )}
+      className={classNames(LABEL_BASE_CLASSES, className, {
+        "d-inline-flex align-items-center gap-1": hasAddon,
+      })}
     >
       {icon && <Icon icon={icon} inline />}
       {text}
