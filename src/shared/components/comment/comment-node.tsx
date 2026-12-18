@@ -267,16 +267,19 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
         <li className="comment list-unstyled">
           <article
             id={`comment-${id}`}
-            className={classNames(`details comment-node py-2`, {
-              "border-top border-light-subtle": !this.props.noBorder,
-              mark: this.isCommentNew || distinguished,
-            })}
+            className={classNames(
+              "details comment-node py-2 overflow-wrap-anywhere",
+              {
+                "border-top border-light-subtle": !this.props.noBorder,
+                mark: this.isCommentNew || distinguished,
+              },
+            )}
           >
             <div
               className={classNames({ "ms-2": this.props.viewType === "tree" })}
             >
-              <div className="row text-muted small">
-                <div className="col flex-grow-1">
+              <div className="d-flex align-items-start justify-content-between gap-2 text-muted small">
+                <div className="min-w-0 flex-grow-1 overflow-wrap-anywhere">
                   <CommentHeader
                     node={this.props.node}
                     showCommunity={this.props.showCommunity}
@@ -302,7 +305,7 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
                     />
                   </button>
                 </div>
-                <div className="col-auto">
+                <div className="flex-shrink-0">
                   <MomentTime
                     published={published_at}
                     updated={updated_at}
@@ -338,90 +341,82 @@ export class CommentNode extends Component<CommentNodeProps, CommentNodeState> {
                     hideImages={hideImages_}
                   />
                   {!this.props.viewOnly && (
-                    <div className="row row-cols-auto align-items-center justify-content-end justify-content-md-start g-3 text-muted fw-bold mt-1">
-                      <>
-                        {showMarkRead === "main_bar" && (
-                          <div className="col">
-                            <CommentMarkReadButton
-                              comment={comment}
-                              read={read ?? false}
-                              loading={this.props.markReadLoading === id}
-                              onMarkRead={this.props.onMarkRead}
-                            />
-                          </div>
-                        )}
-                        <div className="col">
-                          <VoteButtonsCompact
-                            voteContentType={"comment"}
-                            id={id}
-                            onVote={this.props.onCommentVote}
-                            myUserInfo={this.props.myUserInfo}
-                            community={this.community}
-                            subject={this.commentView.comment}
-                            myVoteIsUpvote={myVoteIsUpvote}
-                            disabled={userNotLoggedInOrBanned(
-                              this.props.myUserInfo,
-                            )}
-                            loading={this.props.voteLoading === id}
+                    <div className="d-flex flex-wrap align-items-center justify-content-end justify-content-md-start gap-3 text-muted fw-bold mt-1">
+                      {showMarkRead === "main_bar" && (
+                        <div>
+                          <CommentMarkReadButton
+                            comment={comment}
+                            read={read ?? false}
+                            loading={this.props.markReadLoading === id}
+                            onMarkRead={this.props.onMarkRead}
                           />
                         </div>
-                        <div className="col">
-                          <ActionButton
-                            onClick={() => handleReplyClick(this)}
-                            icon="reply1"
-                            iconClass="text-muted"
-                            inline
-                            label={I18NextService.i18n.t("reply")}
-                            noLoading
-                            disabled={!this.enableCommentForm}
-                          />
-                        </div>
-                        <div className="col">
-                          <CommentActionDropdown
-                            commentView={this.commentView}
-                            community={this.community}
-                            admins={this.props.admins}
-                            myUserInfo={this.props.myUserInfo}
-                            viewSource={this.state.viewSource}
-                            showContext={this.props.showContext}
-                            onReport={reason =>
-                              handleReportComment(this, reason)
-                            }
-                            onBlockPerson={() => handleBlockPerson(this)}
-                            onBlockCommunity={() => handleBlockCommunity(this)}
-                            onSave={() => handleSaveComment(this)}
-                            onEdit={() => handleEditClick(this)}
-                            onDelete={() => handleDeleteComment(this)}
-                            onDistinguish={() => handleDistinguishComment(this)}
-                            onRemove={reason =>
-                              handleRemoveComment(this, reason)
-                            }
-                            onBanFromCommunity={form =>
-                              handleBanFromCommunity(this, form)
-                            }
-                            onAppointCommunityMod={() =>
-                              handleAppointCommunityMod(this)
-                            }
-                            onTransferCommunity={() =>
-                              handleTransferCommunity(this)
-                            }
-                            onPurgeUser={reason =>
-                              handlePurgePerson(this, reason)
-                            }
-                            onPurgeContent={reason =>
-                              handlePurgeComment(this, reason)
-                            }
-                            onBanFromSite={form =>
-                              handleBanFromSite(this, form)
-                            }
-                            onAppointAdmin={() => handleAppointAdmin(this)}
-                            onPersonNote={form => handlePersonNote(this, form)}
-                            onLock={reason => handleModLock(this, reason)}
-                            onWarn={reason => handleWarnComment(this, reason)}
-                            onViewSource={() => handleToggleViewSource(this)}
-                          />
-                        </div>
-                      </>
+                      )}
+                      <div>
+                        <VoteButtonsCompact
+                          voteContentType={"comment"}
+                          id={id}
+                          onVote={this.props.onCommentVote}
+                          myUserInfo={this.props.myUserInfo}
+                          community={this.community}
+                          subject={this.commentView.comment}
+                          myVoteIsUpvote={myVoteIsUpvote}
+                          disabled={userNotLoggedInOrBanned(
+                            this.props.myUserInfo,
+                          )}
+                          loading={this.props.voteLoading === id}
+                        />
+                      </div>
+                      <div>
+                        <ActionButton
+                          onClick={() => handleReplyClick(this)}
+                          icon="reply1"
+                          iconClass="text-muted"
+                          inline
+                          label={I18NextService.i18n.t("reply")}
+                          noLoading
+                          disabled={!this.enableCommentForm}
+                        />
+                      </div>
+                      <div>
+                        <CommentActionDropdown
+                          commentView={this.commentView}
+                          community={this.community}
+                          admins={this.props.admins}
+                          myUserInfo={this.props.myUserInfo}
+                          viewSource={this.state.viewSource}
+                          showContext={this.props.showContext}
+                          onReport={reason => handleReportComment(this, reason)}
+                          onBlockPerson={() => handleBlockPerson(this)}
+                          onBlockCommunity={() => handleBlockCommunity(this)}
+                          onSave={() => handleSaveComment(this)}
+                          onEdit={() => handleEditClick(this)}
+                          onDelete={() => handleDeleteComment(this)}
+                          onDistinguish={() => handleDistinguishComment(this)}
+                          onRemove={reason => handleRemoveComment(this, reason)}
+                          onBanFromCommunity={form =>
+                            handleBanFromCommunity(this, form)
+                          }
+                          onAppointCommunityMod={() =>
+                            handleAppointCommunityMod(this)
+                          }
+                          onTransferCommunity={() =>
+                            handleTransferCommunity(this)
+                          }
+                          onPurgeUser={reason =>
+                            handlePurgePerson(this, reason)
+                          }
+                          onPurgeContent={reason =>
+                            handlePurgeComment(this, reason)
+                          }
+                          onBanFromSite={form => handleBanFromSite(this, form)}
+                          onAppointAdmin={() => handleAppointAdmin(this)}
+                          onPersonNote={form => handlePersonNote(this, form)}
+                          onLock={reason => handleModLock(this, reason)}
+                          onWarn={reason => handleWarnComment(this, reason)}
+                          onViewSource={() => handleToggleViewSource(this)}
+                        />
+                      </div>
                     </div>
                   )}
                 </>
@@ -927,7 +922,7 @@ function CommentContent({
 
   return (
     <div
-      className={classNames("comment-content", {
+      className={classNames("comment-content min-w-0 overflow-wrap-anywhere", {
         "text-muted": comment.deleted || comment.removed,
       })}
     >

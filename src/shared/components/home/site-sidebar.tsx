@@ -2,10 +2,12 @@ import classNames from "classnames";
 import { Component } from "inferno";
 import {
   Language,
+  ListingType,
   LocalSite,
   MyUserInfo,
   PersonView,
   PluginMetadata,
+  PostSortType,
   Site,
 } from "lemmy-js-client";
 import { mdToHtml } from "@utils/markdown";
@@ -23,6 +25,7 @@ import {
 import { Link } from "inferno-router";
 import { amAdmin } from "@utils/roles";
 import { COMPACT_BUTTON_CLASS } from "@constants";
+import { RssDropdownItem } from "@components/common/rss-links";
 
 interface SiteSidebarProps {
   site: Site;
@@ -33,6 +36,8 @@ interface SiteSidebarProps {
   siteLanguages?: number[];
   activePlugins?: PluginMetadata[];
   hideButtons?: boolean;
+  listingType?: ListingType;
+  sort?: PostSortType;
 }
 
 interface SiteSidebarState {
@@ -128,40 +133,39 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   }
 
   get secondaryActions() {
-    const { myUserInfo } = this.props;
+    const { myUserInfo, listingType, sort } = this.props;
 
-    if (!amAdmin(myUserInfo)) {
-      return (
-        <Link className={COMPACT_BUTTON_CLASS} to="/modlog">
-          {I18NextService.i18n.t("modlog")}
-        </Link>
-      );
-    } else {
-      return (
-        <div className="dropdown">
-          <button
-            className={classNames(COMPACT_BUTTON_CLASS, "dropdown-toggle")}
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            {I18NextService.i18n.t("more")}
-          </button>
-          <ul className="dropdown-menu dropdown-menu-end w-100 shadow-sm">
-            <li>
-              <Link className="dropdown-item small" to="/modlog">
-                {I18NextService.i18n.t("modlog")}
-              </Link>
-            </li>
+    return (
+      <div className="dropdown">
+        <button
+          className={classNames(COMPACT_BUTTON_CLASS, "dropdown-toggle")}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          {I18NextService.i18n.t("more")}
+        </button>
+        <ul className="dropdown-menu dropdown-menu-end w-100 shadow-sm">
+          <li>
+            <Link className="dropdown-item small" to="/modlog">
+              {I18NextService.i18n.t("modlog")}
+            </Link>
+          </li>
+          <RssDropdownItem
+            listingType={listingType ?? "local"}
+            sort={sort ?? "active"}
+            feedToken={myUserInfo?.my_feed_token}
+          />
+          {amAdmin(myUserInfo) && (
             <li>
               <Link className="dropdown-item small" to="/admin">
                 {I18NextService.i18n.t("settings")}
               </Link>
             </li>
-          </ul>
-        </div>
-      );
-    }
+          )}
+        </ul>
+      </div>
+    );
   }
 
   admins(admins: PersonView[]) {

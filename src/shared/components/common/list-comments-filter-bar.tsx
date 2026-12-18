@@ -1,19 +1,21 @@
+import { I18NextService } from "@services/I18NextService";
+import { showLocal } from "@utils/app";
+import { Choice, PostOrCommentType } from "@utils/types";
 import {
   CommentSortType,
   CommunityId,
+  CommunityView,
   GetSiteResponse,
   ListingType,
   MyUserInfo,
   PersonId,
 } from "lemmy-js-client";
-import { Interval, TimeIntervalFilter } from "./time-interval-filter";
-import { ListingTypeDropdown } from "./listing-type-dropdown";
-import { showLocal } from "@utils/app";
-import { CommentSortDropdown } from "./sort-dropdown";
-import { Choice } from "@utils/types";
+import { FeedFiltersDropdown } from "./feed-filters-dropdown";
 import { FilterChipSelect } from "./filter-chip-select";
-import { I18NextService } from "@services/I18NextService";
 import { Icon, Spinner } from "./icon";
+import { ListingTypeDropdown } from "./listing-type-dropdown";
+import { CommentSortDropdown } from "./sort-dropdown";
+import { Interval } from "./time-interval-filter";
 
 type SearchProps = {
   searchTerm: string | undefined;
@@ -35,25 +37,42 @@ type ListCommentsFilterBarProps = {
   sort: CommentSortType;
   time: Interval;
   siteRes: GetSiteResponse;
+  // If this is passed, its a community type feed
+  communityView?: CommunityView;
   // If this is passed, its a search type
   search?: SearchProps;
   myUserInfo?: MyUserInfo;
+  postOrCommentType?: PostOrCommentType;
+  defaultTime?: Interval;
+  showFilters?: boolean;
   onListingTypeChange: (listingType: ListingType) => void;
   onSortChange: (sort: CommentSortType) => void;
   onTimeIntervalChange: (interval: Interval) => void;
+  onPostOrCommentTypeChange?: (val: PostOrCommentType) => void;
+  onResetFilters: () => void;
 };
+
 export function ListCommentsFilterBar({
   listingType,
   sort,
   time,
   siteRes,
+  communityView,
   search,
   myUserInfo,
+  postOrCommentType,
+  defaultTime,
+  showFilters = true,
   onListingTypeChange,
   onSortChange,
   onTimeIntervalChange,
+  onPostOrCommentTypeChange,
+  onResetFilters,
 }: ListCommentsFilterBarProps) {
   const hideTimeSelect = sort === "new" || sort === "old";
+  const showFiltersButton =
+    showFilters &&
+    (!hideTimeSelect || !!(postOrCommentType && onPostOrCommentTypeChange));
 
   return (
     <>
@@ -64,22 +83,33 @@ export function ListCommentsFilterBar({
           showLabel
         />
       </div>
-      <div className="col">
-        <ListingTypeDropdown
-          currentOption={listingType}
-          showLocal={showLocal(siteRes)}
-          showSubscribed
-          showSuggested={
-            !!siteRes.site_view.local_site.suggested_multi_community_id
-          }
-          showLabel
-          myUserInfo={myUserInfo}
-          onSelect={onListingTypeChange}
-        />
-      </div>
-      {!hideTimeSelect && (
+      {!communityView && (
         <div className="col">
-          <TimeIntervalFilter interval={time} onChange={onTimeIntervalChange} />
+          <ListingTypeDropdown
+            currentOption={listingType}
+            showLocal={showLocal(siteRes)}
+            showSubscribed
+            showSuggested={
+              !!siteRes.site_view.local_site.suggested_multi_community_id
+            }
+            showLabel
+            myUserInfo={myUserInfo}
+            onSelect={onListingTypeChange}
+          />
+        </div>
+      )}
+      {showFiltersButton && (
+        <div className="col">
+          <FeedFiltersDropdown
+            postOrCommentType={postOrCommentType}
+            onPostOrCommentTypeChange={onPostOrCommentTypeChange}
+            time={time}
+            hideTime={hideTimeSelect}
+            onTimeIntervalChange={onTimeIntervalChange}
+            showPostToggles={false}
+            onReset={onResetFilters}
+            defaultTime={defaultTime}
+          />
         </div>
       )}
       {/* The search-related things */}
@@ -122,10 +152,10 @@ export function ListCommentsFilterBar({
               await search.onSearch();
             }}
           >
-            <div className="input-group">
+            <div className="input-group input-group-sm">
               <input
                 type="text"
-                className="form-control"
+                className="form-control form-control-sm"
                 defaultValue={search.searchTerm ?? ""}
                 placeholder={`${I18NextService.i18n.t("search")}...`}
                 aria-label={I18NextService.i18n.t("search")}
@@ -135,7 +165,7 @@ export function ListCommentsFilterBar({
               />
               <button
                 type="submit"
-                className="btn btn-light btn-outline-secondary"
+                className="btn btn-sm btn-light btn-outline-secondary"
                 aria-label={I18NextService.i18n.t("search")}
               >
                 {search.loading ? <Spinner /> : <Icon icon="search" />}

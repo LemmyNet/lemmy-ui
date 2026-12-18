@@ -12,6 +12,7 @@ interface OffcanvasProps {
   placement?: "start" | "end" | "top" | "bottom";
   title?: string;
   isAlwaysMounted?: boolean;
+  className?: string;
   headerClasses?: string;
   bodyClasses?: string;
 }
@@ -59,6 +60,7 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
       onClose,
       title,
       isAlwaysMounted = false,
+      className,
       headerClasses,
       bodyClasses,
     } = this.props;
@@ -76,10 +78,15 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
         <div
           ref={this.offcanvasRef}
           id={id}
-          className={classNames("offcanvas", `offcanvas-${placement}`, {
-            show: isOpen,
-            hiding: isHiding,
-          })}
+          className={classNames(
+            "offcanvas",
+            `offcanvas-${placement}`,
+            className,
+            {
+              show: isOpen,
+              hiding: isHiding,
+            },
+          )}
           tabIndex={isDialogActive ? -1 : undefined}
           role={isDialogActive ? "dialog" : undefined}
           aria-modal={isDialogActive ? "true" : undefined}
