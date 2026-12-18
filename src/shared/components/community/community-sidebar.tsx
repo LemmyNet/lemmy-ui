@@ -33,6 +33,7 @@ import { CreatePostButton } from "@components/common/content-actions/create-item
 import ModActionFormModal from "@components/common/modal/mod-action-form-modal";
 import { Link } from "inferno-router";
 import { COMPACT_BUTTON_CLASS } from "@constants";
+import { match } from "ts-pattern";
 interface SidebarProps {
   communityView: CommunityView;
   moderators: CommunityModeratorView[];
@@ -461,6 +462,26 @@ async function handleSubmitReport(i: CommunitySidebar, reason: string) {
     community_id: i.props.communityView.community.id,
     reason,
   });
+
+  match(res)
+    .with({ state: "success" }, () => {
+      i.setState({
+        showReportModal: false,
+        reportLoading: false,
+        reportError: undefined,
+      });
+      reportToast(res);
+    })
+    .with({ state: "failed" }, e =>
+      i.setState({
+        reportLoading: false,
+        reportError: I18NextService.i18n.t(e.err.name as NoOptionI18nKeys),
+      }),
+    )
+    .with({ state: "empty" }, { state: "loading" }, () =>
+      i.setState({ reportLoading: false }),
+    )
+    .exhaustive();
 
   if (res.state === "success") {
     i.setState({
