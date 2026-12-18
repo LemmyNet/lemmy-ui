@@ -33,7 +33,7 @@ type ButtonProps = Omit<JSX.IntrinsicElements["button"], "children" | "ref"> & {
   variant?: ButtonVariant;
   icon?: IconType;
   secondaryText?: string;
-  trailingIcon?: string;
+  trailingIcon?: IconType;
   loading?: boolean;
   textClassName?: string;
   badgeText?: string;
