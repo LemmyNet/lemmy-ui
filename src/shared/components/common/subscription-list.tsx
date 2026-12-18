@@ -5,12 +5,12 @@ import { hideAnimatedImage, showAvatars, showMedia } from "@utils/app.ts";
 import { communityLink } from "../community/community-link.tsx";
 import { multiCommunityLink } from "../multi-community/multi-community-link.tsx";
 import { PictrsImage } from "./pictrs-image";
-import { Icon } from "./icon.tsx";
+import { Icon, IconType } from "./icon.tsx";
 import { getFirstCharacter } from "@utils/helpers";
 
 type IconOrFirstLetterProps = {
   iconSrc?: string;
-  iconName?: string;
+  iconName?: IconType;
   nsfw?: boolean;
   label: string;
   shouldUseFirstLetterFallback?: boolean;
@@ -32,7 +32,7 @@ type SubscriptionLinkProps = {
   label: string;
   serverStr?: string;
   iconSrc?: string;
-  iconName?: string;
+  iconName?: IconType;
   nsfw?: boolean;
   shouldUseFirstLetterFallback?: boolean;
   isAction?: boolean;

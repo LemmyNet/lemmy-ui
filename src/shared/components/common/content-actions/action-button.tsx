@@ -1,10 +1,10 @@
 import { Component } from "inferno";
-import { Icon, Spinner } from "../icon";
+import { Icon, IconType, Spinner } from "../icon";
 import classNames from "classnames";
 
 interface ActionButtonPropsBase {
   label: string;
-  icon: string;
+  icon: IconType;
   iconClass?: string;
   inline?: boolean;
   inlineWithText?: boolean;

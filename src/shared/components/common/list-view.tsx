@@ -1,14 +1,14 @@
 import { Component, InfernoNode } from "inferno";
 import { NoOptionI18nKeys } from "i18next";
 import { I18NextService } from "../../services";
-import { Icon } from "./icon";
+import { Icon, IconType } from "./icon";
 import { RequestState } from "lemmy-js-client";
 
 export interface ListViewProps<T> {
   state?: RequestState<{ items: T[] }>;
   items?: T[];
   renderItem: (item: T, index: number) => InfernoNode;
-  emptyIcon: string;
+  emptyIcon: IconType;
   emptyTranslationKey: NoOptionI18nKeys;
   loadingNode?: InfernoNode;
 }
@@ -17,7 +17,7 @@ function NoResults({
   icon,
   translationKey,
 }: {
-  icon: string;
+  icon: IconType;
   translationKey: NoOptionI18nKeys;
 }) {
   return (

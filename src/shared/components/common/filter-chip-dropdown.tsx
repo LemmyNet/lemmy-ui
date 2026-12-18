@@ -2,7 +2,7 @@ import { I18NextService } from "@services/index";
 import classNames from "classnames";
 import { NoOptionI18nKeys } from "i18next";
 import { InfernoNode, RefObject } from "inferno";
-import { Icon } from "./icon";
+import { Icon, IconType } from "./icon";
 
 export type FilterOption<T extends string> = {
   value: T;
@@ -18,7 +18,7 @@ type FilterChipDropdownProps<T extends string> = {
   allOptions: FilterOption<T>[];
   currentOption: FilterOption<T> | undefined;
   label?: NoOptionI18nKeys;
-  icon?: string;
+  icon?: IconType;
   onSelect: (val: T) => void;
   className?: string;
   children?: InfernoNode;

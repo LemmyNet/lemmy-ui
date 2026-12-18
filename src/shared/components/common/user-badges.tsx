@@ -4,7 +4,7 @@ import { I18NextService } from "../../services";
 import { MyUserInfo, Person, PersonActions } from "lemmy-js-client";
 import { isWeekOld } from "@utils/date";
 import { numToSI } from "@utils/helpers";
-import { Icon } from "./icon";
+import { Icon, IconType } from "./icon";
 import { Badge } from "@components/ui/badge";
 
 interface UserBadgesProps {
@@ -24,7 +24,7 @@ function RoleLabelIcon({
   tooltip,
   classes,
 }: {
-  icon: string;
+  icon: IconType;
   tooltip?: string;
   classes?: string;
 }) {
