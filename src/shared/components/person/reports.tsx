@@ -67,6 +67,7 @@ import {
 } from "@components/common/filter-chip-dropdown";
 import { FilterChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { Separator } from "@components/common/separators";
+import { match } from "ts-pattern";
 
 type ReportsData = RouteDataResponse<{
   reportsRes: PagedResponse<ReportCombinedView>;
@@ -227,27 +228,13 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
   }
 
   get section() {
-    switch (this.state.reportType) {
-      case "all": {
-        return this.all();
-      }
-      case "comments": {
-        return this.commentReports();
-      }
-      case "posts": {
-        return this.postReports();
-      }
-      case "private_messages": {
-        return this.privateMessageReports();
-      }
-      case "communities": {
-        return this.communityReports();
-      }
-
-      default: {
-        return null;
-      }
-    }
+    return match(this.state.reportType)
+      .with("all", () => this.all())
+      .with("comments", () => this.commentReports())
+      .with("posts", () => this.postReports())
+      .with("private_messages", () => this.privateMessageReports())
+      .with("communities", () => this.communityReports())
+      .exhaustive();
   }
 
   reportTypeFilters() {

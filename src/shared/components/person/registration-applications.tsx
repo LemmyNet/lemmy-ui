@@ -216,8 +216,8 @@ export class RegistrationApplications extends Component<
       <ListView
         state={this.state.appsRes}
         filterPredicate={filterPredicate}
-        renderItems={apps => {
-          return apps.map(ra => (
+        renderItems={apps =>
+          apps.map(ra => (
             <>
               <Separator />
               <RegistrationApplication
@@ -232,8 +232,8 @@ export class RegistrationApplications extends Component<
                 myUserInfo={this.isoData.myUserInfo}
               />
             </>
-          ));
-        }}
+          ))
+        }
         emptyIcon="clipboard"
         emptyTranslationKey="no_applications"
       />

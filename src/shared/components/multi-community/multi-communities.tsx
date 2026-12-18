@@ -47,6 +47,8 @@ import {
   intervalToSeconds,
 } from "@components/common/time-interval-filter";
 import { MultiCommunityListItem } from "./multi-community-list-item";
+import { ListView } from "@components/common/list-view";
+import { create } from "mutative";
 
 type MultiCommunitiesData = RouteDataResponse<{
   listMultiCommunitiesRes: PagedResponse<MultiCommunityView>;
@@ -139,20 +141,15 @@ export class MultiCommunities extends Component<RouteProps, State> {
   }
 
   renderListings(): InfernoNode | void {
-    switch (this.state.listMultiCommunitiesRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const loadingId = this.state.followRequest
-          ? itemLoading(this.state.followRequest)
-          : undefined;
-        return (
+    const { followRequest, listMultiCommunitiesRes } = this.state;
+    const loadingId = followRequest ? itemLoading(followRequest) : undefined;
+
+    return (
+      <ListView
+        state={listMultiCommunitiesRes}
+        renderItems={items => (
           <ul className="list-group list-group-flush">
-            {this.state.listMultiCommunitiesRes.data.items.map(v => (
+            {items.map(v => (
               <MultiCommunityListItem
                 key={v.multi.id}
                 multiCommunityView={v}
@@ -164,9 +161,10 @@ export class MultiCommunities extends Component<RouteProps, State> {
               />
             ))}
           </ul>
-        );
-      }
-    }
+        )}
+        loadingNode={<Spinner large />}
+      />
+    );
   }
 
   render() {
@@ -236,7 +234,6 @@ export class MultiCommunities extends Component<RouteProps, State> {
     const client = wrapClient(
       new LemmyHttp(getHttpBaseInternal(), { headers }),
     );
-    // TODO add time range picker
     const form: ListMultiCommunities = {
       type_: listingType,
       sort,
@@ -266,21 +263,24 @@ export class MultiCommunities extends Component<RouteProps, State> {
       this.setState({ listMultiCommunitiesRes });
     }
   }
-
-  findAndUpdateMultiCommunity(res: RequestState<MultiCommunityResponse>) {
-    this.setState(s => {
+}
+function findAndUpdateMultiCommunity(
+  i: MultiCommunities,
+  res: RequestState<MultiCommunityResponse>,
+) {
+  i.setState(
+    create(draft => {
       if (
-        s.listMultiCommunitiesRes.state === "success" &&
+        draft.listMultiCommunitiesRes.state === "success" &&
         res.state === "success"
       ) {
-        s.listMultiCommunitiesRes.data.items = editMultiCommunity(
+        editMultiCommunity(
           res.data.multi_community_view,
-          s.listMultiCommunitiesRes.data.items,
+          draft.listMultiCommunitiesRes.data.items,
         );
       }
-      return s;
-    });
-  }
+    }),
+  );
 }
 
 function handlePageChange(i: MultiCommunities, cursor?: PaginationCursor) {
@@ -318,5 +318,5 @@ async function handleFollow(
     follow,
   });
   i.setState({ followRequest: undefined });
-  i.findAndUpdateMultiCommunity(res);
+  findAndUpdateMultiCommunity(i, res);
 }

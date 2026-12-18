@@ -228,16 +228,17 @@ export function communityToChoice(cv: CommunityView): Choice {
   };
 }
 
-// TODO get rid
-// export function editCombined<
-//   T extends { type_: string },
-//   I extends { id: number },
-// >(data: T, list: T[], identFn: (item: T) => I): T[] {
-//   const id = identFn(data).id;
-//   return list.map(i =>
-//     id === identFn(i).id && data.type_ === i.type_ ? data : i,
-//   );
-// }
+export function editCombined<
+  T extends { type_: string },
+  I extends { id: number },
+>(data: T, list: T[], identFn: (item: T) => I) {
+  const id = identFn(data).id;
+  list.forEach(i => {
+    if (id === identFn(i).id && data.type_ === i.type_) {
+      i = data;
+    }
+  });
+}
 
 export function editComment(data: CommentView, comments: CommentView[]) {
   const foundIndex = comments.findIndex(c => data.comment.id === c.comment.id);

@@ -44,7 +44,7 @@ export function ListView<T>({
 type ErrorComponentProps = {
   error: Error;
 };
-function ErrorComponent({ error }: ErrorComponentProps) {
+export function ErrorComponent({ error }: ErrorComponentProps) {
   // TODO
   return <div className="alert alert-danger mb-0">{error.name}</div>;
 }
