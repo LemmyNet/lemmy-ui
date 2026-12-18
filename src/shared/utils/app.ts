@@ -233,11 +233,12 @@ export function editCombined<
   I extends { id: number },
 >(data: T, list: T[], identFn: (item: T) => I) {
   const id = identFn(data).id;
-  list.forEach(i => {
-    if (id === identFn(i).id && data.type_ === i.type_) {
-      i = data;
-    }
-  });
+  const foundIndex = list.findIndex(
+    i => id === identFn(i).id && data.type_ === i.type_,
+  );
+  if (foundIndex !== -1) {
+    list[foundIndex] = data;
+  }
 }
 
 export function editComment(data: CommentView, comments: CommentView[]) {

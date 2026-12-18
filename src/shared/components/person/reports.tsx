@@ -68,6 +68,7 @@ import {
 import { FilterChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { Separator } from "@components/common/separators";
 import { match } from "ts-pattern";
+import { create } from "mutative";
 
 type ReportsData = RouteDataResponse<{
   reportsRes: PagedResponse<ReportCombinedView>;
@@ -280,77 +281,67 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
   }
 
   renderItemType(i: ReportCombinedView): InfernoNode {
-    const siteRes = this.state.siteRes;
-    switch (i.type_) {
-      case "comment":
-        return (
-          <CommentReport
-            key={i.type_ + i.comment_report.id}
-            report={i}
-            myUserInfo={this.isoData.myUserInfo}
-            localSite={siteRes.site_view.local_site}
-            admins={this.isoData.siteRes.admins}
-            loading={
-              itemLoading(this.state.commentResolveRes) === i.comment_report.id
-            }
-            onResolveReport={form => handleResolveCommentReport(this, form)}
-            onRemoveComment={form => handleRemoveComment(this, form)}
-            onAdminBan={form => handleAdminBan(this, form)}
-            onModBanFromCommunity={form =>
-              handleModBanFromCommunity(this, form)
-            }
-          />
-        );
-      case "post":
-        return (
-          <PostReport
-            key={i.type_ + i.post_report.id}
-            report={i}
-            enableNsfw={enableNsfw(siteRes)}
-            showAdultConsentModal={this.isoData.showAdultConsentModal}
-            myUserInfo={this.isoData.myUserInfo}
-            localSite={siteRes.site_view.local_site}
-            admins={this.isoData.siteRes.admins}
-            loading={
-              itemLoading(this.state.postResolveRes) === i.post_report.id
-            }
-            onResolveReport={form => handleResolvePostReport(this, form)}
-            onRemovePost={form => handleRemovePost(this, form)}
-            onAdminBan={form => handleAdminBan(this, form)}
-            onModBanFromCommunity={form =>
-              handleModBanFromCommunity(this, form)
-            }
-          />
-        );
-      case "private_message":
-        return (
-          <PrivateMessageReport
-            key={i.type_ + i.private_message_report.id}
-            report={i}
-            onResolveReport={form =>
-              handleResolvePrivateMessageReport(this, form)
-            }
-            loading={
-              itemLoading(this.state.pmResolveRes) ===
-              i.private_message_report.id
-            }
-            myUserInfo={this.isoData.myUserInfo}
-          />
-        );
-      case "community":
-        return (
-          <CommunityReport
-            key={i.type_ + i.community_report.id}
-            report={i}
-            loading={
-              itemLoading(this.state.communityResolveRes) ===
-              i.community_report.id
-            }
-            onResolveReport={form => handleResolveCommunityReport(this, form)}
-            myUserInfo={this.isoData.myUserInfo}
-          />
-        );
-    }
+    const {
+      siteRes,
+      commentResolveRes,
+      postResolveRes,
+      communityResolveRes,
+      pmResolveRes,
+    } = this.state;
+    const { myUserInfo, showAdultConsentModal } = this.isoData;
+
+    return match(i)
+      .with({ type_: "comment" }, i => (
+        <CommentReport
+          key={i.type_ + i.comment_report.id}
+          report={i}
+          myUserInfo={myUserInfo}
+          localSite={siteRes.site_view.local_site}
+          admins={siteRes.admins}
+          loading={itemLoading(commentResolveRes) === i.comment_report.id}
+          onResolveReport={form => handleResolveCommentReport(this, form)}
+          onRemoveComment={form => handleRemoveComment(this, form)}
+          onAdminBan={form => handleAdminBan(this, form)}
+          onModBanFromCommunity={form => handleModBanFromCommunity(this, form)}
+        />
+      ))
+      .with({ type_: "post" }, i => (
+        <PostReport
+          key={i.type_ + i.post_report.id}
+          report={i}
+          enableNsfw={enableNsfw(siteRes)}
+          showAdultConsentModal={showAdultConsentModal}
+          myUserInfo={myUserInfo}
+          localSite={siteRes.site_view.local_site}
+          admins={siteRes.admins}
+          loading={itemLoading(postResolveRes) === i.post_report.id}
+          onResolveReport={form => handleResolvePostReport(this, form)}
+          onRemovePost={form => handleRemovePost(this, form)}
+          onAdminBan={form => handleAdminBan(this, form)}
+          onModBanFromCommunity={form => handleModBanFromCommunity(this, form)}
+        />
+      ))
+      .with({ type_: "private_message" }, i => (
+        <PrivateMessageReport
+          key={i.type_ + i.private_message_report.id}
+          report={i}
+          onResolveReport={form =>
+            handleResolvePrivateMessageReport(this, form)
+          }
+          loading={itemLoading(pmResolveRes) === i.private_message_report.id}
+          myUserInfo={myUserInfo}
+        />
+      ))
+      .with({ type_: "community" }, i => (
+        <CommunityReport
+          key={i.type_ + i.community_report.id}
+          report={i}
+          loading={itemLoading(communityResolveRes) === i.community_report.id}
+          onResolveReport={form => handleResolveCommunityReport(this, form)}
+          myUserInfo={myUserInfo}
+        />
+      ))
+      .exhaustive();
   }
 
   all(): InfernoNode {
@@ -358,49 +349,44 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
     return (
       <ListView
         state={reportsRes}
-        renderItem={i => (
-          <>
-            <Separator />
-            {this.renderItemType(i)}
-          </>
-        )}
+        renderItems={items =>
+          items.map(i => (
+            <>
+              <Separator />
+              {this.renderItemType(i)}
+            </>
+          ))
+        }
         emptyIcon="alert-triangle"
         emptyTranslationKey="no_reports"
-        loadingNode={
-          <h5>
-            <Spinner large />
-          </h5>
-        }
+        loadingNode={<Spinner large />}
       />
     );
   }
 
   commentReports(): InfernoNode | void {
-    const res = this.state.reportsRes;
-    const siteRes = this.state.siteRes;
-    switch (res.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const reports = res.data.items.filter(r => r.type_ === "comment");
-        return (
+    const { reportsRes, siteRes, commentResolveRes } = this.state;
+    const { myUserInfo } = this.isoData;
+    const filterPredicate = (r: ReportCombinedView) => r.type_ === "comment";
+
+    return (
+      <ListView
+        state={reportsRes}
+        loadingNode={<Spinner large />}
+        filterPredicate={filterPredicate}
+        renderItems={items => (
           <div>
-            {reports.map(cr => (
+            {items.filter(filterPredicate).map(cr => (
               <>
                 <Separator />
                 <CommentReport
                   key={cr.comment_report.id}
                   report={cr}
-                  myUserInfo={this.isoData.myUserInfo}
+                  myUserInfo={myUserInfo}
                   localSite={siteRes.site_view.local_site}
-                  admins={this.isoData.siteRes.admins}
+                  admins={siteRes.admins}
                   loading={
-                    itemLoading(this.state.commentResolveRes) ===
-                    cr.comment_report.id
+                    itemLoading(commentResolveRes) === cr.comment_report.id
                   }
                   onResolveReport={form =>
                     handleResolveCommentReport(this, form)
@@ -414,126 +400,111 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
               </>
             ))}
           </div>
-        );
-      }
-    }
+        )}
+      />
+    );
   }
 
   postReports(): InfernoNode | void {
-    const res = this.state.reportsRes;
-    const siteRes = this.state.siteRes;
-    switch (res.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const reports = res.data.items.filter(r => r.type_ === "post");
-        return (
-          <div>
-            {reports.map(pr => (
-              <>
-                <Separator />
-                <PostReport
-                  key={pr.post_report.id}
-                  enableNsfw={enableNsfw(siteRes)}
-                  showAdultConsentModal={this.isoData.showAdultConsentModal}
-                  report={pr}
-                  myUserInfo={this.isoData.myUserInfo}
-                  localSite={siteRes.site_view.local_site}
-                  admins={this.isoData.siteRes.admins}
-                  loading={
-                    itemLoading(this.state.postResolveRes) === pr.post_report.id
-                  }
-                  onResolveReport={form => handleResolvePostReport(this, form)}
-                  onRemovePost={form => handleRemovePost(this, form)}
-                  onAdminBan={form => handleAdminBan(this, form)}
-                  onModBanFromCommunity={form =>
-                    handleModBanFromCommunity(this, form)
-                  }
-                />
-              </>
-            ))}
-          </div>
-        );
-      }
-    }
+    const { reportsRes, siteRes, postResolveRes } = this.state;
+    const { myUserInfo, showAdultConsentModal } = this.isoData;
+    const filterPredicate = (r: ReportCombinedView) => r.type_ === "post";
+
+    return (
+      <ListView
+        state={reportsRes}
+        filterPredicate={filterPredicate}
+        loadingNode={<Spinner large />}
+        renderItems={items =>
+          items.filter(filterPredicate).map(pr => (
+            <>
+              <Separator />
+              <PostReport
+                key={pr.post_report.id}
+                enableNsfw={enableNsfw(siteRes)}
+                showAdultConsentModal={showAdultConsentModal}
+                report={pr}
+                myUserInfo={myUserInfo}
+                localSite={siteRes.site_view.local_site}
+                admins={siteRes.admins}
+                loading={itemLoading(postResolveRes) === pr.post_report.id}
+                onResolveReport={form => handleResolvePostReport(this, form)}
+                onRemovePost={form => handleRemovePost(this, form)}
+                onAdminBan={form => handleAdminBan(this, form)}
+                onModBanFromCommunity={form =>
+                  handleModBanFromCommunity(this, form)
+                }
+              />
+            </>
+          ))
+        }
+      />
+    );
   }
 
   privateMessageReports(): InfernoNode | void {
-    const res = this.state.reportsRes;
-    switch (res.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const reports = res.data.items.filter(
-          r => r.type_ === "private_message",
-        );
-        return (
-          <div>
-            {reports.map(pmr => (
-              <>
-                <Separator />
-                <PrivateMessageReport
-                  key={pmr.private_message_report.id}
-                  report={pmr}
-                  loading={
-                    itemLoading(this.state.pmResolveRes) ===
-                    pmr.private_message_report.id
-                  }
-                  onResolveReport={form =>
-                    handleResolvePrivateMessageReport(this, form)
-                  }
-                  myUserInfo={this.isoData.myUserInfo}
-                />
-              </>
-            ))}
-          </div>
-        );
-      }
-    }
+    const { reportsRes, pmResolveRes } = this.state;
+    const { myUserInfo } = this.isoData;
+    const filterPredicate = (r: ReportCombinedView) =>
+      r.type_ === "private_message";
+
+    return (
+      <ListView
+        state={reportsRes}
+        filterPredicate={filterPredicate}
+        loadingNode={<Spinner large />}
+        renderItems={items => {
+          items.filter(filterPredicate).map(pmr => (
+            <>
+              <Separator />
+              <PrivateMessageReport
+                key={pmr.private_message_report.id}
+                report={pmr}
+                loading={
+                  itemLoading(pmResolveRes) === pmr.private_message_report.id
+                }
+                onResolveReport={form =>
+                  handleResolvePrivateMessageReport(this, form)
+                }
+                myUserInfo={myUserInfo}
+              />
+            </>
+          ));
+        }}
+      />
+    );
   }
 
   communityReports(): InfernoNode | void {
-    const res = this.state.reportsRes;
-    switch (res.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const reports = res.data.items.filter(r => r.type_ === "community");
-        return (
-          <div>
-            {reports.map(cr => (
-              <>
-                <Separator />
-                <CommunityReport
-                  key={cr.community_report.id}
-                  report={cr}
-                  loading={
-                    itemLoading(this.state.communityResolveRes) ===
-                    cr.community_report.id
-                  }
-                  onResolveReport={form =>
-                    handleResolveCommunityReport(this, form)
-                  }
-                  myUserInfo={this.isoData.myUserInfo}
-                />
-              </>
-            ))}
-          </div>
-        );
-      }
-    }
+    const { reportsRes, communityResolveRes } = this.state;
+    const { myUserInfo } = this.isoData;
+    const filterPredicate = (r: ReportCombinedView) => r.type_ === "community";
+
+    return (
+      <ListView
+        state={reportsRes}
+        filterPredicate={filterPredicate}
+        loadingNode={<Spinner large />}
+        renderItems={items =>
+          items.filter(filterPredicate).map(cr => (
+            <>
+              <Separator />
+              <CommunityReport
+                key={cr.community_report.id}
+                report={cr}
+                loading={
+                  itemLoading(communityResolveRes) === cr.community_report.id
+                }
+                onResolveReport={form =>
+                  handleResolveCommunityReport(this, form)
+                }
+                myUserInfo={myUserInfo}
+              />
+            </>
+          ))
+        }
+      />
+    );
   }
 
   static fetchInitialData = async ({
@@ -582,57 +553,64 @@ export class Reports extends Component<ReportsRouteProps, ReportsState> {
   }
 
   findAndUpdateCommentReport(res: RequestState<CommentReportResponse>) {
-    this.setState(s => {
-      if (s.reportsRes.state === "success" && res.state === "success") {
-        s.reportsRes.data.items = editCombined(
-          { type_: "comment", ...res.data.comment_report_view },
-          s.reportsRes.data.items,
-          getUncombinedReport,
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.reportsRes.state === "success" && res.state === "success") {
+          editCombined(
+            { type_: "comment", ...res.data.comment_report_view },
+            draft.reportsRes.data.items,
+            getUncombinedReport,
+          );
+        }
+      }),
+    );
   }
 
   findAndUpdatePostReport(res: RequestState<PostReportResponse>) {
-    this.setState(s => {
-      if (s.reportsRes.state === "success" && res.state === "success") {
-        s.reportsRes.data.items = editCombined(
-          { type_: "post", ...res.data.post_report_view },
-          s.reportsRes.data.items,
-          getUncombinedReport,
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.reportsRes.state === "success" && res.state === "success") {
+          editCombined(
+            { type_: "post", ...res.data.post_report_view },
+            draft.reportsRes.data.items,
+            getUncombinedReport,
+          );
+        }
+      }),
+    );
   }
 
   findAndUpdatePrivateMessageReport(
     res: RequestState<PrivateMessageReportResponse>,
   ) {
-    this.setState(s => {
-      if (s.reportsRes.state === "success" && res.state === "success") {
-        s.reportsRes.data.items = editCombined(
-          { type_: "private_message", ...res.data.private_message_report_view },
-          s.reportsRes.data.items,
-          getUncombinedReport,
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.reportsRes.state === "success" && res.state === "success") {
+          editCombined(
+            {
+              type_: "private_message",
+              ...res.data.private_message_report_view,
+            },
+            draft.reportsRes.data.items,
+            getUncombinedReport,
+          );
+        }
+      }),
+    );
   }
 
   findAndUpdateCommunityReport(res: RequestState<CommunityReportResponse>) {
-    this.setState(s => {
-      if (s.reportsRes.state === "success" && res.state === "success") {
-        s.reportsRes.data.items = editCombined(
-          { type_: "community", ...res.data.community_report_view },
-          s.reportsRes.data.items,
-          getUncombinedReport,
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.reportsRes.state === "success" && res.state === "success") {
+          editCombined(
+            { type_: "community", ...res.data.community_report_view },
+            draft.reportsRes.data.items,
+            getUncombinedReport,
+          );
+        }
+      }),
+    );
   }
 
   async update() {
