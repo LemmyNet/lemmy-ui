@@ -16,7 +16,7 @@ import {
   UserService,
   UnreadCounterService,
 } from "../../services";
-import { Icon } from "../common/icon";
+import { Icon, IconType } from "../common/icon";
 import { PictrsImage } from "../common/pictrs-image";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { Subscription } from "rxjs";
@@ -40,7 +40,7 @@ interface NavbarState {
 interface NotificationBadgeLinkProps {
   id?: string;
   to: string;
-  icon: string;
+  icon: IconType;
   count: number;
   label: string;
   isMobileTopBar: boolean;
@@ -422,7 +422,7 @@ async function handleLogOut(i: Navbar) {
 interface UserMenuLinkProps {
   onClick: () => void;
   to: string;
-  icon: string;
+  icon: IconType;
   label: NoOptionI18nKeys;
   isDropdown: boolean;
 }

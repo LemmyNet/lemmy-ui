@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { Icon } from "@components/common/icon";
+import { Icon, IconType } from "@components/common/icon";
 
 export type BadgeVariant =
   "primary" | "secondary" | "success" | "danger" | "warning" | "info";
@@ -22,7 +22,7 @@ export const BADGE_VARIANT_CLASSES: Record<BadgeVariant, string> = {
 type BadgeProps = JSX.IntrinsicElements["span"] & {
   text: string;
   variant?: BadgeVariant;
-  icon?: string;
+  icon?: IconType;
   tooltip?: string;
 };
 
