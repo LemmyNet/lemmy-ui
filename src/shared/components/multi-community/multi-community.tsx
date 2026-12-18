@@ -5,7 +5,6 @@ import {
   enableNsfw,
   handleWarnPost,
   mixedToPostSortType,
-  multiCommunityRSSUrl,
   reportToast,
   setIsoData,
   updateCommunityBlock,
@@ -61,7 +60,6 @@ import {
   PaginationCursor,
   PostId,
 } from "lemmy-js-client";
-import { relTags } from "@utils/config";
 import { InitialFetchRequest } from "@utils/types";
 import { FirstLoadService, I18NextService } from "../../services";
 import {
@@ -73,7 +71,7 @@ import {
 } from "../../services/HttpService";
 import { toast } from "@utils/app";
 import { htmlTags } from "../common/html-tags";
-import { Icon, Spinner } from "../common/icon";
+import { Spinner } from "../common/icon";
 import { PostSortDropdown } from "../common/sort-dropdown";
 import { PostListings } from "../post/post-listings";
 import { PaginatorCursor } from "../common/paginator-cursor";
@@ -90,14 +88,17 @@ import {
   intervalToQuery,
   intervalToSeconds,
   secondsToLargestInterval,
-  TimeIntervalFilter,
 } from "@components/common/time-interval-filter";
 import { LoadingEllipses } from "@components/common/loading-ellipses";
 import { MultiCommunityLink } from "./multi-community-link";
 import { PostListingModeDropdown } from "@components/common/post-listing-mode-dropdown";
 import { MultiCommunityEntryList } from "./multi-community-entry-form";
-import { FilterChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
+import { ExpandChipCheckbox } from "@components/common/filter-chip-checkbox";
+import { FeedFiltersDropdown } from "@components/common/feed-filters-dropdown";
+import { Offcanvas } from "@components/common/offcanvas/offcanvas";
+import { RssAlternateLink } from "@components/common/rss-links";
+import { SubscribeButton } from "@components/common/subscribe-button";
 
 type MultiCommunityData = RouteDataResponse<{
   multiCommunityRes: GetMultiCommunityResponse;
@@ -114,7 +115,6 @@ type State = {
   isIsomorphic: boolean;
   markPageAsReadLoading: boolean;
   postListingMode: PostListingMode;
-  selectButtonsHidden: boolean;
 };
 
 interface Props {
@@ -189,7 +189,6 @@ export class MultiCommunity extends Component<RouteProps, State> {
       this.isoData.siteRes,
       this.isoData.myUserInfo,
     ),
-    selectButtonsHidden: true,
   };
   private readonly mainContentRef: RefObject<HTMLDivElement>;
 
@@ -313,27 +312,7 @@ export class MultiCommunity extends Component<RouteProps, State> {
         description: res.multi_community_view.multi.summary,
       });
     }
-    return (
-      <>
-        {this.multiCommunityInfo()}
-        <div className="d-block d-md-none">
-          <button
-            className="btn btn-light border-light-subtle d-inline-block mb-2 me-3"
-            onClick={() => handleShowSidebarMobile(this)}
-          >
-            {I18NextService.i18n.t("sidebar")}{" "}
-            <Icon
-              icon={
-                this.state.showSidebarMobile ? `minus-square` : `plus-square`
-              }
-              classes="icon-inline"
-            />
-          </button>
-          {this.state.showSidebarMobile && this.sidebar()}
-          {this.state.showSidebarMobile && this.communities()}
-        </div>
-      </>
-    );
+    return this.multiCommunityInfo();
   }
 
   render() {
@@ -343,6 +322,7 @@ export class MultiCommunity extends Component<RouteProps, State> {
           <div className="col-12 col-md-8 col-lg-9" ref={this.mainContentRef}>
             {this.renderCommunity()}
             {this.selects()}
+            {this.mobileSidebar()}
             {this.listings()}
             <div className="row">
               <div className="col">
@@ -360,6 +340,27 @@ export class MultiCommunity extends Component<RouteProps, State> {
             {this.communities()}
           </aside>
         </div>
+      </div>
+    );
+  }
+
+  mobileSidebar() {
+    const { showSidebarMobile } = this.state;
+
+    return (
+      <div className="d-block d-md-none">
+        <Offcanvas
+          id="multi-community-sidebar-offcanvas"
+          show={showSidebarMobile}
+          onClose={() => handleShowSidebarMobile(this, false)}
+        >
+          {showSidebarMobile && (
+            <>
+              {this.sidebar()}
+              {this.communities()}
+            </>
+          )}
+        </Offcanvas>
       </div>
     );
   }
@@ -396,6 +397,7 @@ export class MultiCommunity extends Component<RouteProps, State> {
       <MultiCommunitySidebar
         multiCommunityView={res.multi_community_view}
         myUserInfo={this.isoData.myUserInfo}
+        sort={mixedToPostSortType(this.props.sort)}
         onFollow={form => handleFollow(this, form)}
         followLoading={this.state.followRes.state === "loading"}
       />
@@ -517,33 +519,45 @@ export class MultiCommunity extends Component<RouteProps, State> {
 
   selects() {
     const { sort, time, showHidden } = this.props;
-    const { selectButtonsHidden } = this.state;
-
+    const { showSidebarMobile, followRes } = this.state;
     const { myUserInfo } = this.isoData;
     const res =
       this.state.multiCommunityRes.state === "success" &&
       this.state.multiCommunityRes.data;
-    const multiCommunityRss = res
-      ? multiCommunityRSSUrl(res.multi_community_view.multi, sort)
-      : undefined;
+    const multiView = res ? res.multi_community_view : undefined;
     const hideTimeSelect = sort === "new" || sort === "old";
 
     return (
-      <div className="row row-cols-auto align-items-center g-3 mb-3">
-        {this.isoData.myUserInfo && (
-          <div className="col">
-            <FilterChipCheckbox
-              option={"show_hidden_posts"}
-              isChecked={showHidden ?? false}
-              onCheck={hidden => handleShowHiddenChange(this, hidden)}
+      <div className="row row-cols-auto align-items-center g-1 mb-3">
+        {multiView && (
+          <div className="d-block d-md-none col">
+            <SubscribeButton
+              followState={multiView.follow_state}
+              visibility={undefined}
+              apId={multiView.multi.ap_id}
+              onFollow={() =>
+                handleFollow(this, {
+                  multi_community_id: multiView.multi.id,
+                  follow: true,
+                })
+              }
+              onUnFollow={() =>
+                handleFollow(this, {
+                  multi_community_id: multiView.multi.id,
+                  follow: false,
+                })
+              }
+              loading={followRes.state === "loading"}
+              modalId="multiMobileRemoteFetchModal"
+              showRemoteFetch={!myUserInfo}
             />
           </div>
         )}
-        <div className="col">
-          <PostListingModeDropdown
-            currentOption={this.state.postListingMode}
-            onSelect={val => handlePostListingModeChange(this, val, myUserInfo)}
-            showLabel
+        <div className="d-block d-md-none col">
+          <ExpandChipCheckbox
+            option="sidebar"
+            isChecked={showSidebarMobile}
+            onCheck={show => handleShowSidebarMobile(this, show)}
           />
         </div>
         <div className="col">
@@ -553,36 +567,31 @@ export class MultiCommunity extends Component<RouteProps, State> {
             showLabel
           />
         </div>
-        {!hideTimeSelect && (
-          <div className="col">
-            <TimeIntervalFilter
-              interval={time}
-              onChange={interval => handleTimeChange(this, interval)}
-            />
-          </div>
-        )}
-        {multiCommunityRss && (
-          <div className="col">
-            <a href={multiCommunityRss} title="RSS" rel={relTags}>
-              <Icon icon="rss" classes="text-muted small" />
-            </a>
-            <link
-              rel="alternate"
-              type="application/atom+xml"
-              href={multiCommunityRss}
-            />
-          </div>
-        )}
-        {myUserInfo && (
-          <button
-            className="col btn btn-ghost"
-            aria-label={I18NextService.i18n.t(
-              selectButtonsHidden ? "expand" : "collapse",
-            )}
-            onClick={_ => handleHideSelectButtons(this)}
-          >
-            <Icon icon={`chevrons-${selectButtonsHidden ? "down" : "up"}`} />
-          </button>
+        <div className="col">
+          <PostListingModeDropdown
+            currentOption={this.state.postListingMode}
+            onSelect={val => handlePostListingModeChange(this, val, myUserInfo)}
+            showLabel
+          />
+        </div>
+        <div className="col">
+          <FeedFiltersDropdown
+            time={time}
+            hideTime={hideTimeSelect}
+            onTimeIntervalChange={interval => handleTimeChange(this, interval)}
+            myUserInfo={myUserInfo}
+            showPostToggles={!!myUserInfo}
+            showHidden={showHidden ?? false}
+            onShowHiddenChange={hidden => handleShowHiddenChange(this, hidden)}
+            onReset={() => handleResetFilters(this)}
+            defaultTime={ALL_TIME_INTERVAL}
+          />
+        </div>
+        {multiView && (
+          <RssAlternateLink
+            multiCommunity={multiView.multi}
+            sort={mixedToPostSortType(sort)}
+          />
         )}
       </div>
     );
@@ -918,10 +927,8 @@ function handleShowHiddenChange(i: MultiCommunity, showHidden: boolean) {
   });
 }
 
-function handleShowSidebarMobile(i: MultiCommunity) {
-  i.setState(({ showSidebarMobile }) => ({
-    showSidebarMobile: !showSidebarMobile,
-  }));
+function handleShowSidebarMobile(i: MultiCommunity, show: boolean) {
+  i.setState({ showSidebarMobile: show });
 }
 
 async function handleMarkPageAsRead(
@@ -962,6 +969,10 @@ async function handleMarkPageAsRead(
   }
 }
 
-function handleHideSelectButtons(i: MultiCommunity) {
-  i.setState({ selectButtonsHidden: !i.state.selectButtonsHidden });
+function handleResetFilters(i: MultiCommunity) {
+  i.updateUrl({
+    time: ALL_TIME_INTERVAL,
+    showHidden: false,
+    cursor: undefined,
+  });
 }

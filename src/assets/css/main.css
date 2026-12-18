@@ -620,3 +620,18 @@ input[type="password"]::-ms-reveal {
   white-space: pre;
   line-height: 1.4;
 }
+
+.post-container,
+.comment-node {
+  overflow-x: clip;
+}
+
+.filters-dropdown-menu {
+  width: min(21rem, calc(100vw - 1.5rem));
+}
+
+.btn-sm .badge {
+  --bs-badge-padding-y: 0.2em;
+  --bs-badge-padding-x: 0.45em;
+  line-height: 1;
+}

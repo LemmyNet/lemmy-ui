@@ -12,13 +12,16 @@ export type FilterOption<T extends string> = {
   // An optional background-color
   bgColor?: string;
   className?: string;
+  icon?: string;
 };
 
 type FilterChipDropdownProps<T extends string> = {
   allOptions: FilterOption<T>[];
   currentOption: FilterOption<T> | undefined;
   label?: NoOptionI18nKeys;
+  header?: NoOptionI18nKeys;
   icon?: string;
+  hideButtonText?: boolean;
   onSelect: (val: T) => void;
   className?: string;
   children?: InfernoNode;
@@ -31,7 +34,9 @@ export function FilterChipDropdown<T extends string>({
   allOptions,
   currentOption,
   label,
+  header,
   icon,
+  hideButtonText = false,
   onSelect,
   className,
   children,
@@ -43,26 +48,43 @@ export function FilterChipDropdown<T extends string>({
   const buttonTitle =
     labelTitle +
     ((currentOption && filterOptioni18nStr(currentOption)) || noCurrentText);
-
+  const triggerIcon = currentOption?.icon ?? icon;
   return (
     <div className="dropdown">
       <div className="btn-group d-block">
         <button
           ref={buttonRef}
           className={classNames(
-            "dropdown-toggle btn btn-sm btn-light border-light-subtle",
+            "dropdown-toggle btn btn-sm btn-light border-light-subtle d-inline-flex align-items-center",
             className,
           )}
           type="button"
           aria-expanded={false}
+          aria-label={hideButtonText ? buttonTitle : undefined}
+          title={hideButtonText ? buttonTitle : undefined}
           data-bs-toggle="dropdown"
           data-bs-auto-close={autoClose}
         >
-          {icon && <Icon icon={icon} classes="me-2" />}
-          {buttonTitle}
+          {triggerIcon && (
+            <Icon
+              icon={triggerIcon}
+              classes={classNames(
+                "icon-inline",
+                hideButtonText ? "me-1" : "me-2",
+              )}
+            />
+          )}
+          {!hideButtonText && buttonTitle}
         </button>
 
         <ul className="dropdown-menu shadow-sm">
+          {header && (
+            <li>
+              <h6 className="dropdown-header small fw-semibold py-1">
+                {I18NextService.i18n.t(header)}
+              </h6>
+            </li>
+          )}
           {allOptions.map(opt => {
             const isSelected = currentOption?.value === opt.value;
             return (
@@ -81,7 +103,15 @@ export function FilterChipDropdown<T extends string>({
                   aria-current={isSelected ? "true" : undefined}
                   onClick={() => onSelect(opt.value)}
                 >
-                  <span>{filterOptioni18nStr(opt)}</span>
+                  <span className="d-inline-flex align-items-center gap-2">
+                    {opt.icon && (
+                      <Icon
+                        icon={opt.icon}
+                        classes="icon-inline flex-shrink-0"
+                      />
+                    )}
+                    <span>{filterOptioni18nStr(opt)}</span>
+                  </span>
                   {isSelected && (
                     <span className="flex-shrink-0 text-xs" aria-hidden="true">
                       <Icon icon="check" />
