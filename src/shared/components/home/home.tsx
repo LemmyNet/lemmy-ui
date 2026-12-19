@@ -869,7 +869,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
     hidePostsWithMedia,
   }: HomeProps) {
     const token = (this.fetchDataToken = Symbol());
-    match(postOrCommentType)
+    await match(postOrCommentType)
       .with("post", async () => {
         this.setState({
           postsRes: LOADING_REQUEST,

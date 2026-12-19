@@ -459,7 +459,7 @@ export class Community extends Component<CommunityRouteProps, State> {
     } = props;
     const name = decodeURIComponent(props.match.params.name);
 
-    match(postOrCommentType)
+    await match(postOrCommentType)
       .with("post", async () => {
         this.setState({
           postsRes: LOADING_REQUEST,

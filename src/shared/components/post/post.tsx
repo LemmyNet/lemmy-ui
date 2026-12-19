@@ -1361,11 +1361,9 @@ async function handlePersonNote(i: Post, form: NotePerson) {
           );
         }
         if (draft.postRes.state === "success") {
-          draft.postRes.data.post_view = editPersonNotes(
-            form.note,
-            form.person_id,
-            [draft.postRes.data.post_view],
-          )[0];
+          editPersonNotes(form.note, form.person_id, [
+            draft.postRes.data.post_view,
+          ]);
         }
         toast(
           I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"),
