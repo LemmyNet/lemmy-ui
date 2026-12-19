@@ -2,7 +2,6 @@ import { isBrowser, platform } from "@utils/browser";
 import { numToSI, randomStr } from "@utils/helpers";
 import autosize from "autosize";
 import classNames from "classnames";
-import { NoOptionI18nKeys } from "i18next";
 import { Component, InfernoNode, FormEvent } from "inferno";
 import { createElement } from "inferno-create-element";
 import { Prompt } from "inferno-router";
@@ -24,7 +23,7 @@ import {
 import { HttpService, I18NextService } from "@services/index";
 import { userNotLoggedInOrBanned, pictrsDeleteToast, toast } from "@utils/app";
 import { EmojiPicker } from "./emoji-picker";
-import { Icon, Spinner } from "./icon";
+import { Icon, IconType, Spinner } from "./icon";
 import { LanguageSelect } from "./language-select";
 import ProgressBar from "./progress-bar";
 import { validURL } from "@utils/helpers";
@@ -36,6 +35,19 @@ const numberListIndentReg =
   /^(?<indent>(?<head>[ ]*)(?<number>[0-9]+)(?<token>[.)])(?<tail>[ ]+))(?<rest>[^-*+][^$]*)?$/;
 const quoteIndentReg = /^(?<indent>[> ]*>[ ]*)(?<rest>[^>][^$]*)?$/;
 const spaceIndentReg = /^(?<indent>[ ]+)(?<rest>[^ ][^$]*)?$/;
+
+type FormatButtonType =
+  | "bold"
+  | "italic"
+  | "link"
+  | "header"
+  | "strikethrough"
+  | "quote"
+  | "list"
+  | "code"
+  | "subscript"
+  | "superscript"
+  | "spoiler";
 
 type MarkdownTextAreaType =
   | "post"
@@ -399,10 +411,11 @@ export class MarkdownTextArea extends Component<
   }
 
   getFormatButton(
-    type: NoOptionI18nKeys,
+    type: FormatButtonType,
     handleClick: (i: MarkdownTextArea) => void,
   ) {
     const iconType = match(type)
+      .returnType<IconType>()
       .with("spoiler", () => "alert-triangle")
       .with("quote", () => "format_quote")
       .otherwise(type => type);

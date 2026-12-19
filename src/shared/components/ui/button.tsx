@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { RefObject } from "inferno";
-import { Icon, Spinner } from "@components/common/icon";
+import { Icon, IconType, Spinner } from "@components/common/icon";
 import { Badge, BadgeVariant } from "@components/ui/badge";
 
 export type ButtonVariant =
@@ -31,7 +31,7 @@ export const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
 type ButtonProps = Omit<JSX.IntrinsicElements["button"], "children" | "ref"> & {
   text?: string;
   variant?: ButtonVariant;
-  icon?: string;
+  icon?: IconType;
   loading?: boolean;
   textClassName?: string;
   badgeText?: string;

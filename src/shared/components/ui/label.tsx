@@ -1,12 +1,12 @@
 import classNames from "classnames";
 import { Badge, BadgeVariant } from "@components/ui/badge";
-import { Icon } from "@components/common/icon";
+import { Icon, IconType } from "@components/common/icon";
 
 const LABEL_BASE_CLASSES = "form-label small fw-medium mb-1";
 
 type LabelProps = Omit<JSX.IntrinsicElements["label"], "children"> & {
   text: string;
-  icon?: string;
+  icon?: IconType;
   infoText?: string;
   badgeText?: string;
   badgeVariant?: BadgeVariant;

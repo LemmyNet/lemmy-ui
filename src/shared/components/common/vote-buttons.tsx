@@ -14,7 +14,7 @@ import {
 } from "lemmy-js-client";
 import { PostOrCommentType } from "@utils/types";
 import { I18NextService } from "../../services";
-import { Icon, Spinner } from "../common/icon";
+import { Icon, IconType, Spinner } from "../common/icon";
 import classNames from "classnames";
 import { match } from "ts-pattern";
 
@@ -460,7 +460,7 @@ type ScoreIconProps = {
  * Show a heart or a frowning face depending on the vote score.
  **/
 function ScoreIcon({ score }: ScoreIconProps): InfernoNode {
-  let icon: string;
+  let icon: IconType;
 
   if (score >= 0) {
     icon = "heart";

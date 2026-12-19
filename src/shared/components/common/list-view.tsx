@@ -1,7 +1,7 @@
 import { InfernoNode } from "inferno";
 import { NoOptionI18nKeys } from "i18next";
 import { I18NextService } from "../../services";
-import { Icon } from "./icon";
+import { Icon, IconType } from "./icon";
 import { RequestState } from "lemmy-js-client";
 import { match } from "ts-pattern";
 
@@ -11,7 +11,7 @@ type ListViewProps<T> = {
   filterPredicate?: (item: T, items: T[]) => boolean;
   // Must be a node, because it can be either a spinner, or the comments skeleton
   loadingNode?: InfernoNode;
-  emptyIcon?: string;
+  emptyIcon?: IconType;
   emptyTranslationKey?: NoOptionI18nKeys;
 };
 export function ListView<T>({
@@ -51,7 +51,7 @@ export function ErrorComponent({ error }: ErrorComponentProps) {
 
 type NoResultsProps = {
   translationKey?: NoOptionI18nKeys; // TODO optional?
-  icon?: string;
+  icon?: IconType;
 };
 function NoResults({ icon, translationKey = "no_results" }: NoResultsProps) {
   return (
