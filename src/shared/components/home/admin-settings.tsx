@@ -1,4 +1,3 @@
-// TODO search for s=> and prev => , newState
 import { fetchThemeList, setIsoData, showLocal, WithHead } from "@utils/app";
 import { capitalizeFirstLetter, resourcesSettled } from "@utils/helpers";
 import { scrollMixin } from "../mixins/scroll-mixin";

@@ -51,10 +51,9 @@ const passwordStrengthOptions: Options<PasswordStrength> = [
 ];
 
 function handleToggleShow(i: PasswordInput) {
-  i.setState(prev => ({
-    ...prev,
-    show: !prev.show,
-  }));
+  i.setState({
+    show: !i.state.show,
+  });
 }
 
 class PasswordInput extends Component<PasswordInputProps, PasswordInputState> {
