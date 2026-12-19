@@ -74,6 +74,9 @@ import { FilterChipSelect } from "@components/common/filter-chip-select";
 import { PostName } from "./common";
 import { NoOptionI18nKeys } from "i18next";
 import classNames from "classnames";
+import { match } from "ts-pattern";
+import { create } from "mutative";
+import { ErrorComponent, ListView } from "@components/common/list-view";
 
 interface PostFormProps {
   post_view?: PostView; // If a post is given, that means this is an edit
@@ -678,13 +681,14 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
     );
   }
 
-  renderSuggestedTitleCopy(): InfernoNode | void {
-    switch (this.state.metadataRes.state) {
-      case "loading":
-        return <Spinner />;
-      case "success": {
+  renderSuggestedTitleCopy(): InfernoNode {
+    return match(this.state.metadataRes)
+      .with({ state: "loading" }, () => <Spinner />)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, res => {
         // Clean up the title of any extra whitespace and replace &nbsp; with a space
-        const suggestedTitle = this.state.metadataRes.data.metadata.title
+        const suggestedTitle = res.data.metadata.title
           ?.trim()
           .replace(/\s+/g, " ");
         return (
@@ -699,30 +703,29 @@ export class PostForm extends Component<PostFormProps, PostFormState> {
             </button>
           )
         );
-      }
-    }
+      })
+      .exhaustive();
   }
 
-  renderSuggestedPosts(): InfernoNode | void {
-    switch (this.state.suggestedPostsRes.state) {
-      case "loading":
-        return <Spinner />;
-      case "success": {
-        const suggestedPosts = this.state.suggestedPostsRes.data.items;
-
-        return (
-          suggestedPosts &&
-          suggestedPosts.length > 0 && (
-            <>
-              <div className="mt-1 mb-1 text-muted text-xs fw-bold">
-                {I18NextService.i18n.t("related_posts")}
-              </div>
-              {this.renderReadOnlyPosts(suggestedPosts)}
-            </>
-          )
-        );
-      }
-    }
+  renderSuggestedPosts(): InfernoNode {
+    return (
+      <ListView
+        state={this.state.suggestedPostsRes}
+        loadingNode={<Spinner />}
+        renderItems={items => {
+          return (
+            items.length > 0 && (
+              <>
+                <div className="mt-1 mb-1 text-muted text-xs fw-bold">
+                  {I18NextService.i18n.t("related_posts")}
+                </div>
+                {this.renderReadOnlyPosts(items)}
+              </>
+            )
+          );
+        }}
+      />
+    );
   }
 
   renderReadOnlyPosts(posts: PostView[]): InfernoNode {
@@ -884,7 +887,11 @@ function handlePostSubmit(i: PostForm, event: FormEvent<HTMLFormElement>) {
   }
 }
 function handlePostBodyChange(i: PostForm, val: string) {
-  i.setState(s => ((s.form.body = val), s));
+  i.setState(
+    create(draft => {
+      draft.form.body = val;
+    }),
+  );
 }
 
 function handlePostBodyBlur(i: PostForm, val: string) {
@@ -892,7 +899,11 @@ function handlePostBodyBlur(i: PostForm, val: string) {
 }
 
 function handleLanguageChange(i: PostForm, val: number[]) {
-  i.setState(s => ((s.form.language_id = val.at(0)), s));
+  i.setState(
+    create(draft => {
+      draft.form.language_id = val.at(0);
+    }),
+  );
   updateUrl(i, () => i.props.onLanguageChange?.(val.at(0)));
 }
 
@@ -931,10 +942,9 @@ function handleCommunitySelect(i: PostForm, choice: Choice) {
 async function handleCopySuggestedTitle(i: PostForm, suggestedTitle?: string) {
   if (suggestedTitle) {
     i.setState(
-      s => (
-        (s.form.name = suggestedTitle?.substring(0, postTitleMaxLength)),
-        s
-      ),
+      create(draft => {
+        draft.form.name = suggestedTitle?.substring(0, postTitleMaxLength);
+      }),
     );
     await fetchSimilarPosts(i);
     i.setState({ suggestedPostsRes: EMPTY_REQUEST });
@@ -954,22 +964,22 @@ async function handlePostUrlChange(
   i: PostForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  const url = event.target.value;
-
-  i.setState(prev => ({
-    ...prev,
-    form: {
-      ...prev.form,
-      url,
-    },
-    uploadedImage: undefined,
-  }));
+  i.setState(
+    create(draft => {
+      draft.form.url = event.target.value;
+      draft.uploadedImage = undefined;
+    }),
+  );
 
   await fetchPageTitle(i);
 }
 
 function handlePostNsfwChange(i: PostForm, event: FormEvent<HTMLInputElement>) {
-  i.setState(s => ((s.form.nsfw = event.target.checked), s));
+  i.setState(
+    create(draft => {
+      draft.form.nsfw = event.target.checked;
+    }),
+  );
 
   updateUrl(i, () =>
     i.props.onNsfwChange?.(event.target.checked ? "true" : "false"),
@@ -983,23 +993,37 @@ function handlePostScheduleChange(
   const scheduled_publish_time = event.target.value;
 
   i.setState(
-    s => ((s.form.scheduled_publish_time_at = scheduled_publish_time), s),
+    create(draft => {
+      draft.form.scheduled_publish_time_at = scheduled_publish_time;
+    }),
   );
 }
 
 function handleHoneyPotChange(i: PostForm, event: FormEvent<HTMLInputElement>) {
-  i.setState(s => ((s.form.honeypot = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.honeypot = event.target.value;
+    }),
+  );
 }
 
 function handleAltTextChange(i: PostForm, event: FormEvent<HTMLInputElement>) {
-  i.setState(s => ((s.form.alt_text = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.alt_text = event.target.value;
+    }),
+  );
 }
 
 function handleCustomThumbnailChange(
   i: PostForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.custom_thumbnail = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.custom_thumbnail = event.target.value;
+    }),
+  );
 }
 
 function handleCancel(i: PostForm) {
@@ -1032,33 +1056,44 @@ async function handleImageUpload(
 
   if (file) {
     const res = await HttpService.client.uploadImage({ image: file });
-    if (res.state === "success") {
-      const url = res.data.image_url;
-      i.setState(prev => ({
-        ...prev,
-        form: {
-          ...prev.form,
-          url,
-        },
-        uploadedImage: res.data,
-      }));
-    } else if (res.state === "failed") {
-      console.error(res.err.name);
-      toast(I18NextService.i18n.t(res.err.name as NoOptionI18nKeys), "danger");
-    }
+    match(res)
+      .with({ state: "success" }, res => {
+        const url = res.data.image_url;
+        i.setState(
+          create(draft => {
+            draft.form.url = url;
+            draft.uploadedImage = res.data;
+          }),
+        );
+      })
+      .with({ state: "failed" }, res => {
+        console.error(res.err.name);
+        toast(
+          I18NextService.i18n.t(res.err.name as NoOptionI18nKeys),
+          "danger",
+        );
+      });
     i.setState({ imageLoading: false });
   }
 }
 
 function handleTagsChange(i: PostForm, choices: Choice[]) {
-  i.setState(s => ((s.form.tags = choices.map(c => Number(c.value))), s));
+  i.setState(
+    create(draft => {
+      draft.form.tags = choices.map(c => Number(c.value));
+    }),
+  );
 }
 
 async function handlePostNameChange(
   i: PostForm,
   event: FormEvent<HTMLTextAreaElement>,
 ) {
-  i.setState(s => ((s.form.name = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.name = event.target.value;
+    }),
+  );
   await fetchSimilarPosts(i);
 }
 
@@ -1071,13 +1106,11 @@ async function handleImageDelete(i: PostForm) {
     });
   }
 
-  i.setState(prev => ({
-    ...prev,
-    uploadedImage: undefined,
-    imageLoading: false,
-    form: {
-      ...prev.form,
-      url: "",
-    },
-  }));
+  i.setState(
+    create(draft => {
+      draft.uploadedImage = undefined;
+      draft.imageLoading = false;
+      draft.form.url = "";
+    }),
+  );
 }

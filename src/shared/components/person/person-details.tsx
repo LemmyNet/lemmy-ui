@@ -1,4 +1,3 @@
-import { Component, InfernoNode } from "inferno";
 import {
   AddAdmin,
   AddModToCommunity,
@@ -44,8 +43,9 @@ import {
 import { CommentNodes } from "../comment/comment-nodes";
 import { PostListing } from "../post/post-listing";
 import { commentToFlatNode } from "@utils/app";
+import { match } from "ts-pattern";
 
-interface PersonDetailsProps {
+type PersonDetailsProps = {
   content: PostCommentCombinedView[];
   admins: PersonView[];
   allLanguages: Language[];
@@ -92,117 +92,107 @@ interface PersonDetailsProps {
   onLockComment: (form: LockComment) => void;
   onWarnComment: (form: CreateCommentWarning) => void;
   onHidePost: (form: HidePost) => void;
-}
+};
 
-export class PersonDetails extends Component<PersonDetailsProps, never> {
-  renderItemType(i: PostCommentCombinedView): InfernoNode {
-    switch (i.type_) {
-      case "comment": {
-        return (
-          <CommentNodes
-            key={i.comment.id}
-            nodes={[commentToFlatNode(i)]}
-            viewType={"flat"}
-            admins={this.props.admins}
-            showCommunity
-            showContext
-            showMarkRead={"hide"}
-            showBadgeForPostCreator={false}
-            mutePersonName
-            muteCommunityName={false}
-            hideAvatar
-            markReadLoading={undefined}
-            fetchChildrenLoading={undefined}
-            createLoading={this.props.createCommentLoading}
-            editLoading={this.props.editCommentLoading}
-            voteLoading={this.props.voteCommentLoading}
-            hideImages={false}
-            allLanguages={this.props.allLanguages}
-            siteLanguages={this.props.siteLanguages}
-            myUserInfo={this.props.myUserInfo}
-            localSite={this.props.localSite}
-            onCreateComment={this.props.onCreateComment}
-            onEditComment={this.props.onEditComment}
-            onCommentVote={this.props.onCommentVote}
-            onBlockPerson={this.props.onBlockPerson}
-            onBlockCommunity={this.props.onBlockCommunity}
-            onSaveComment={this.props.onSaveComment}
-            onDeleteComment={this.props.onDeleteComment}
-            onRemoveComment={this.props.onRemoveComment}
-            onDistinguishComment={this.props.onDistinguishComment}
-            onAddModToCommunity={this.props.onAddModToCommunity}
-            onAddAdmin={this.props.onAddAdmin}
-            onBanPersonFromCommunity={this.props.onBanPersonFromCommunity}
-            onBanPerson={this.props.onBanPerson}
-            onTransferCommunity={this.props.onTransferCommunity}
-            onFetchChildren={this.props.onFetchChildren}
-            onCommentReport={this.props.onCommentReport}
-            onPurgePerson={this.props.onPurgePerson}
-            onPurgeComment={this.props.onPurgeComment}
-            onPersonNote={this.props.onPersonNote}
-            onLockComment={this.props.onLockComment}
-            onWarnComment={this.props.onWarnComment}
-            onMarkRead={async () => {}}
-          />
-        );
-      }
-      case "post": {
-        return (
-          <PostListing
-            key={i.post.id}
-            postView={i}
-            showCrossPosts="show_separately"
-            admins={this.props.admins}
-            postListingMode="small_card"
-            showCommunity
-            topBorder
-            crossPosts={[]}
-            showBody={"preview"}
-            hideImage={false}
-            viewOnly={false}
-            disableAutoMarkAsRead={false}
-            markReadLoading={false}
-            mutePersonName
-            muteCommunityName={false}
-            hideAvatar
-            voteLoading={this.props.votePostLoading === i.post.id}
-            enableNsfw={this.props.enableNsfw}
-            showAdultConsentModal={this.props.showAdultConsentModal}
-            allLanguages={this.props.allLanguages}
-            siteLanguages={this.props.siteLanguages}
-            myUserInfo={this.props.myUserInfo}
-            localSite={this.props.localSite}
-            onPostVote={this.props.onPostVote}
-            onPostReport={this.props.onPostReport}
-            onBlockPerson={this.props.onBlockPerson}
-            onBlockCommunity={this.props.onBlockCommunity}
-            onLockPost={this.props.onLockPost}
-            onWarnPost={this.props.onWarnPost}
-            onDeletePost={this.props.onDeletePost}
-            onRemovePost={this.props.onRemovePost}
-            onSavePost={this.props.onSavePost}
-            onFeaturePost={this.props.onFeaturePost}
-            onPurgePerson={this.props.onPurgePerson}
-            onPurgePost={this.props.onPurgePost}
-            onBanPersonFromCommunity={this.props.onBanPersonFromCommunity}
-            onBanPerson={this.props.onBanPerson}
-            onAddModToCommunity={this.props.onAddModToCommunity}
-            onAddAdmin={this.props.onAddAdmin}
-            onTransferCommunity={this.props.onTransferCommunity}
-            onHidePost={this.props.onHidePost}
-            showMarkRead="dropdown"
-            onMarkPostAsRead={this.props.onMarkPostAsRead}
-            onPersonNote={this.props.onPersonNote}
-            onScrollIntoCommentsClick={() => {}}
-          />
-        );
-      }
-    }
-  }
-
-  render(): InfernoNode {
-    const combined: PostCommentCombinedView[] = this.props.content;
-
-    return <div>{combined.map(i => [this.renderItemType(i)])}</div>;
-  }
+export function PersonDetails(props: PersonDetailsProps) {
+  return props.content.map(i =>
+    match(i)
+      .with({ type_: "comment" }, i => (
+        <CommentNodes
+          key={i.comment.id}
+          nodes={[commentToFlatNode(i)]}
+          viewType={"flat"}
+          admins={props.admins}
+          showCommunity
+          showContext
+          showMarkRead={"hide"}
+          showBadgeForPostCreator={false}
+          mutePersonName
+          muteCommunityName={false}
+          hideAvatar
+          markReadLoading={undefined}
+          fetchChildrenLoading={undefined}
+          createLoading={props.createCommentLoading}
+          editLoading={props.editCommentLoading}
+          voteLoading={props.voteCommentLoading}
+          hideImages={false}
+          allLanguages={props.allLanguages}
+          siteLanguages={props.siteLanguages}
+          myUserInfo={props.myUserInfo}
+          localSite={props.localSite}
+          onCreateComment={props.onCreateComment}
+          onEditComment={props.onEditComment}
+          onCommentVote={props.onCommentVote}
+          onBlockPerson={props.onBlockPerson}
+          onBlockCommunity={props.onBlockCommunity}
+          onSaveComment={props.onSaveComment}
+          onDeleteComment={props.onDeleteComment}
+          onRemoveComment={props.onRemoveComment}
+          onDistinguishComment={props.onDistinguishComment}
+          onAddModToCommunity={props.onAddModToCommunity}
+          onAddAdmin={props.onAddAdmin}
+          onBanPersonFromCommunity={props.onBanPersonFromCommunity}
+          onBanPerson={props.onBanPerson}
+          onTransferCommunity={props.onTransferCommunity}
+          onFetchChildren={props.onFetchChildren}
+          onCommentReport={props.onCommentReport}
+          onPurgePerson={props.onPurgePerson}
+          onPurgeComment={props.onPurgeComment}
+          onPersonNote={props.onPersonNote}
+          onLockComment={props.onLockComment}
+          onWarnComment={props.onWarnComment}
+          onMarkRead={async () => {}}
+        />
+      ))
+      .with({ type_: "post" }, i => (
+        <PostListing
+          key={i.post.id}
+          postView={i}
+          showCrossPosts="show_separately"
+          admins={props.admins}
+          postListingMode="small_card"
+          showCommunity
+          topBorder
+          crossPosts={[]}
+          showBody={"preview"}
+          hideImage={false}
+          viewOnly={false}
+          disableAutoMarkAsRead={false}
+          markReadLoading={false}
+          mutePersonName
+          muteCommunityName={false}
+          hideAvatar
+          voteLoading={props.votePostLoading === i.post.id}
+          enableNsfw={props.enableNsfw}
+          showAdultConsentModal={props.showAdultConsentModal}
+          allLanguages={props.allLanguages}
+          siteLanguages={props.siteLanguages}
+          myUserInfo={props.myUserInfo}
+          localSite={props.localSite}
+          onPostVote={props.onPostVote}
+          onPostReport={props.onPostReport}
+          onBlockPerson={props.onBlockPerson}
+          onBlockCommunity={props.onBlockCommunity}
+          onLockPost={props.onLockPost}
+          onWarnPost={props.onWarnPost}
+          onDeletePost={props.onDeletePost}
+          onRemovePost={props.onRemovePost}
+          onSavePost={props.onSavePost}
+          onFeaturePost={props.onFeaturePost}
+          onPurgePerson={props.onPurgePerson}
+          onPurgePost={props.onPurgePost}
+          onBanPersonFromCommunity={props.onBanPersonFromCommunity}
+          onBanPerson={props.onBanPerson}
+          onAddModToCommunity={props.onAddModToCommunity}
+          onAddAdmin={props.onAddAdmin}
+          onTransferCommunity={props.onTransferCommunity}
+          onHidePost={props.onHidePost}
+          showMarkRead="dropdown"
+          onMarkPostAsRead={props.onMarkPostAsRead}
+          onPersonNote={props.onPersonNote}
+          onScrollIntoCommentsClick={() => {}}
+        />
+      ))
+      .exhaustive(),
+  );
 }

@@ -23,6 +23,7 @@ import {
 import { signupTitleName } from "../authenticate/signup";
 import { RegistrationLegalInfo } from "../authenticate/registration-legal-info";
 import { RegistrationCheckboxes } from "../authenticate/registration-checkboxes";
+import { match } from "ts-pattern";
 
 interface OAuthCallbackProps {
   code?: string;
@@ -102,42 +103,38 @@ export class OAuthCallback extends Component<OAuthCallbackRouteProps, State> {
         answer: local_oauth_state.answer,
       });
 
-      switch (loginRes.state) {
-        case "success": {
-          if (loginRes.data.jwt) {
-            await handleOAuthLoginSuccess(
-              this,
-              local_oauth_state.prev,
-              loginRes.data,
-            );
+      match(loginRes)
+        .with({ state: "success" }, async res => {
+          const data = res.data;
+          if (data.jwt) {
+            await handleOAuthLoginSuccess(this, local_oauth_state.prev, data);
           } else {
-            if (loginRes.data.verify_email_sent) {
+            if (data.verify_email_sent) {
               toast(I18NextService.i18n.t("verify_email_sent"));
             }
-            if (loginRes.data.registration_created) {
+            if (data.registration_created) {
               toast(I18NextService.i18n.t("registration_application_sent"));
             }
             this.props.history.push("/login");
           }
-          break;
-        }
-        case "failed": {
+        })
+        .with({ state: "failed" }, res => {
           const err_redirect = "/login";
-          switch (loginRes.err.name) {
-            case "registration_application_answer_required":
-            case "registration_username_required":
-              this.setState({ username_required: true });
-              return;
-            default:
+          match(res.err.name)
+            .with(
+              "registration_application_answer_required",
+              "registration_username_required",
+              () => this.setState({ username_required: true }),
+            )
+            .otherwise(() =>
               toast(
-                I18NextService.i18n.t(loginRes.err.name as NoOptionI18nKeys),
+                I18NextService.i18n.t(res.err.name as NoOptionI18nKeys),
                 "danger",
-              );
-              break;
-          }
+              ),
+            );
+
           this.props.history.push(err_redirect);
-        }
-      }
+        });
     }
   }
   get documentTitle(): string {
@@ -235,33 +232,23 @@ function handleUsernameChange(
   i: OAuthCallback,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState({
-    username: event.target.value,
-  });
+  i.setState({ username: event.target.value });
 }
 
 function handleAnswerChange(i: OAuthCallback, answer: string) {
-  i.setState({
-    answer,
-  });
+  i.setState({ answer });
 }
 
 function handleRegisterShowNsfwChange(i: OAuthCallback, show_nsfw: boolean) {
-  i.setState({
-    show_nsfw,
-  });
+  i.setState({ show_nsfw });
 }
 
 function handleStayLoggedInChange(i: OAuthCallback, stay_logged_in: boolean) {
-  i.setState({
-    stay_logged_in,
-  });
+  i.setState({ stay_logged_in });
 }
 
 function handleSubmit(i: OAuthCallback) {
-  i.setState({
-    username_required: false,
-  });
+  i.setState({ username_required: false });
   const local_oauth_state = JSON.parse(
     localStorage.getItem("oauth_state") || "{ }",
   ) as LocalOauthState;

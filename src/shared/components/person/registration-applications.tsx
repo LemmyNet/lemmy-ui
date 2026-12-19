@@ -50,6 +50,7 @@ import {
 } from "@components/common/registration-state-dropdown";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { Separator } from "@components/common/separators";
+import { match } from "ts-pattern";
 
 type RegistrationApplicationsData = RouteDataResponse<{
   listRegistrationApplicationsResponse: PagedResponse<RegistrationApplicationView>;
@@ -70,14 +71,9 @@ interface RegistrationApplicationsProps {
 }
 
 function registrationStateFromQuery(view?: string): RegistrationState {
-  switch (view) {
-    case "unread":
-    case "all":
-    case "denied":
-      return view;
-    default:
-      return "unread";
-  }
+  return match(view)
+    .with("unread", "all", "denied", view => view)
+    .otherwise(() => "unread");
 }
 
 export function getRegistrationApplicationQueryParams(

@@ -422,12 +422,10 @@ type PersonContentCombined = Post | Comment;
 export function getUncombinedPersonContent(
   content: PostCommentCombinedView,
 ): PersonContentCombined {
-  switch (content.type_) {
-    case "post":
-      return content.post;
-    case "comment":
-      return content.comment;
-  }
+  return match(content)
+    .with({ type_: "post" }, i => i.post)
+    .with({ type_: "comment" }, i => i.comment)
+    .exhaustive();
 }
 
 type ReportCombined =
@@ -436,16 +434,12 @@ type ReportCombined =
 export function getUncombinedReport(
   report: ReportCombinedView,
 ): ReportCombined {
-  switch (report.type_) {
-    case "post":
-      return report.post_report;
-    case "comment":
-      return report.comment_report;
-    case "private_message":
-      return report.private_message_report;
-    case "community":
-      return report.community_report;
-  }
+  return match(report)
+    .with({ type_: "post" }, i => i.post_report)
+    .with({ type_: "comment" }, i => i.comment_report)
+    .with({ type_: "private_message" }, i => i.private_message_report)
+    .with({ type_: "community" }, i => i.community_report)
+    .exhaustive();
 }
 
 export function insertCommentIntoTree<T extends CommentSlimView>(
@@ -539,8 +533,6 @@ export function personToChoice(pvs: PersonView): Choice {
   };
 }
 
-function assertType<T>(_: T) {}
-
 export function mixedToCommentSortType(
   sort: CommentSortType | PostSortType,
 ): CommentSortType {
@@ -554,21 +546,20 @@ export function mixedToCommentSortType(
 export function mixedToPostSortType(
   sort: PostSortType | CommentSortType,
 ): PostSortType {
-  switch (sort) {
-    case "active":
-    case "hot":
-    case "new":
-    case "old":
-    case "top":
-    case "most_comments":
-    case "new_comments":
-    case "controversial":
-    case "scaled":
-      return sort;
-    default:
-      assertType<never>(sort);
-      return "active";
-  }
+  return match(sort)
+    .with(
+      "active",
+      "hot",
+      "new",
+      "old",
+      "top",
+      "most_comments",
+      "new_comments",
+      "controversial",
+      "scaled",
+      sort => sort,
+    )
+    .exhaustive();
 }
 
 export function searchCommentTree<T extends CommentSlimView>(
