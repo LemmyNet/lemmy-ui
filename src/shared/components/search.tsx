@@ -70,6 +70,8 @@ import { CommentNode } from "./comment/comment-node";
 import { PaginatorCursor } from "./common/paginator-cursor";
 import { MultiCommunityListItem } from "./multi-community/multi-community-list-item";
 import { CommunityListItem } from "./community/community-list-item";
+import { create } from "mutative";
+import { match } from "ts-pattern";
 
 type ResAndFilterData =
   | PostData
@@ -809,10 +811,11 @@ export class Search extends Component<SearchRouteProps, SearchState> {
     const { data } = this.state;
     const token = (this.searchToken = Symbol());
     // Loading
-    this.setState(s => {
-      s.data.res = LOADING_REQUEST;
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        draft.data.res = LOADING_REQUEST;
+      }),
+    );
 
     // Setting data
     if (token === this.searchToken) {
@@ -831,10 +834,11 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           search_url_only: data.postUrlOnly,
           page_cursor: data.cursor,
         });
-        this.setState(s => {
-          s.data.res = res;
-          return s;
-        });
+        this.setState(
+          create(draft => {
+            draft.data.res = res;
+          }),
+        );
       } else if (data.type_ === "comments") {
         const res = await HttpService.client.getComments({
           search_term: data.searchTerm,
@@ -845,10 +849,11 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           time_range_seconds: intervalToSeconds(data.time),
           page_cursor: data.cursor,
         });
-        this.setState(s => {
-          s.data.res = res;
-          return s;
-        });
+        this.setState(
+          create(draft => {
+            draft.data.res = res;
+          }),
+        );
       } else if (data.type_ === "communities") {
         const res = await HttpService.client.listCommunities({
           search_term: data.searchTerm,
@@ -858,10 +863,11 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           search_title_only: data.titleOnly,
           page_cursor: data.cursor,
         });
-        this.setState(s => {
-          s.data.res = res;
-          return s;
-        });
+        this.setState(
+          create(draft => {
+            draft.data.res = res;
+          }),
+        );
       } else if (data.type_ === "multi_communities") {
         const res = await HttpService.client.listMultiCommunities({
           search_term: data.searchTerm,
@@ -872,10 +878,11 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           search_title_only: data.titleOnly,
           page_cursor: data.cursor,
         });
-        this.setState(s => {
-          s.data.res = res;
-          return s;
-        });
+        this.setState(
+          create(draft => {
+            draft.data.res = res;
+          }),
+        );
       } else if (data.type_ === "users") {
         const res = await HttpService.client.listPersons({
           search_term: data.searchTerm,
@@ -884,18 +891,20 @@ export class Search extends Component<SearchRouteProps, SearchState> {
           search_title_only: data.titleOnly,
           page_cursor: data.cursor,
         });
-        this.setState(s => {
-          s.data.res = res;
-          return s;
-        });
+        this.setState(
+          create(draft => {
+            draft.data.res = res;
+          }),
+        );
       } else if (data.type_ === "resolve") {
         const res = await HttpService.client.resolveObject({
           q: data.searchTerm ?? "",
         });
-        this.setState(s => {
-          s.data.res = res;
-          return s;
-        });
+        this.setState(
+          create(draft => {
+            draft.data.res = res;
+          }),
+        );
       }
     }
   }
@@ -920,12 +929,16 @@ const handleCreatorSearch = debounce(async (i: Search, text: string) => {
       .filter(choice => getIdFromString(choice.value) === selectedCreatorId)
       .concat((await searchUsers(text)).map(personToChoice));
 
-    i.setState(s => {
-      if (isPostOrCommentType(s.data) || s.data.type_ === "multi_communities") {
-        s.data.creatorSearchOptions = newOptions;
-      }
-      return s;
-    });
+    i.setState(
+      create(draft => {
+        if (
+          isPostOrCommentType(draft.data) ||
+          draft.data.type_ === "multi_communities"
+        ) {
+          draft.data.creatorSearchOptions = newOptions;
+        }
+      }),
+    );
   }
 });
 
@@ -939,12 +952,13 @@ const handleCommunitySearch = debounce(async (i: Search, text: string) => {
       .filter(choice => getIdFromString(choice.value) === selectedCommunityId)
       .concat((await searchCommunities(text)).map(communityToChoice));
 
-    i.setState(s => {
-      if (isPostOrCommentType(s.data)) {
-        s.data.communitySearchOptions = newOptions;
-      }
-      return s;
-    });
+    i.setState(
+      create(draft => {
+        if (isPostOrCommentType(draft.data)) {
+          draft.data.communitySearchOptions = newOptions;
+        }
+      }),
+    );
   }
 });
 
@@ -953,12 +967,13 @@ async function handlePostListingModeChange(
   val: PostListingMode,
   myUserInfo: MyUserInfo | undefined,
 ) {
-  i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.listingMode = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "posts") {
+        draft.data.listingMode = val;
+      }
+    }),
+  );
 
   // Also, save your user settings to this mode
   if (myUserInfo) {
@@ -969,190 +984,202 @@ async function handlePostListingModeChange(
 }
 
 function handleListingTypeChange(i: Search, val: ListingType) {
-  i.setState(s => {
-    if (s.data.type_ !== "resolve") {
-      s.data.listingType = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ !== "resolve") {
+        draft.data.listingType = val;
+      }
+    }),
+  );
 }
 
 function handlePostSortChange(i: Search, val: PostSortType) {
-  i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.sort = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "posts") {
+        draft.data.sort = val;
+      }
+    }),
+  );
 }
 
 function handleCommentSortChange(i: Search, val: CommentSortType) {
-  i.setState(s => {
-    if (s.data.type_ === "comments") {
-      s.data.sort = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "comments") {
+        draft.data.sort = val;
+      }
+    }),
+  );
 }
 
 function handleCommunitySortChange(i: Search, val: CommunitySortType) {
-  i.setState(s => {
-    if (s.data.type_ === "communities") {
-      s.data.sort = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "communities") {
+        draft.data.sort = val;
+      }
+    }),
+  );
 }
 
 function handleMultiCommunitySortChange(
   i: Search,
   val: MultiCommunitySortType,
 ) {
-  i.setState(s => {
-    if (s.data.type_ === "multi_communities") {
-      s.data.sort = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "multi_communities") {
+        draft.data.sort = val;
+      }
+    }),
+  );
 }
 
 function handlePersonSortChange(i: Search, val: PersonSortType) {
-  i.setState(s => {
-    if (s.data.type_ === "users") {
-      s.data.sort = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "users") {
+        draft.data.sort = val;
+      }
+    }),
+  );
 }
 
 function handleTimeIntervalChange(i: Search, val: Interval) {
-  i.setState(s => {
-    if (s.data.type_ !== "users" && s.data.type_ !== "resolve") {
-      s.data.time = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ !== "users" && draft.data.type_ !== "resolve") {
+        draft.data.time = val;
+      }
+    }),
+  );
 }
 
 function handlePostHideSelectButtons(i: Search) {
-  i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.selectButtonsHidden = !s.data.selectButtonsHidden;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "posts") {
+        draft.data.selectButtonsHidden = !draft.data.selectButtonsHidden;
+      }
+    }),
+  );
 }
 
 function handlePostHideShowHiddenChange(i: Search, val: boolean) {
-  i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.showHidden = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "posts") {
+        draft.data.showHidden = val;
+      }
+    }),
+  );
 }
 
 function handlePostHideReadChange(i: Search, hideRead: boolean) {
-  i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.showRead = !hideRead;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "posts") {
+        draft.data.showRead = !hideRead;
+      }
+    }),
+  );
 }
 
 function handlePostHidePostsWithMediaChange(i: Search, val: boolean) {
-  i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.hidePostsWithMedia = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "posts") {
+        draft.data.hidePostsWithMedia = val;
+      }
+    }),
+  );
 }
 
 function handlePostTitleOnlyChange(i: Search, val: boolean) {
-  i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.titleOnly = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "posts") {
+        draft.data.titleOnly = val;
+      }
+    }),
+  );
 }
 
 function handlePostUrlOnlyChange(i: Search, val: boolean) {
-  i.setState(s => {
-    if (s.data.type_ === "posts") {
-      s.data.titleOnly = val;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ === "posts") {
+        draft.data.titleOnly = val;
+      }
+    }),
+  );
 }
 
 function handleSearchTermChange(i: Search, searchTerm: string) {
-  i.setState(s => {
-    s.data.searchTerm = searchTerm;
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      draft.data.searchTerm = searchTerm;
+    }),
+  );
 }
 
 async function handleSearch(i: Search) {
-  i.setState(s => {
-    // Reset the cursor on new searches
-    if (s.data.type_ !== "resolve") {
-      s.data.cursor = undefined;
-    }
-
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      // Reset the cursor on new searches
+      if (draft.data.type_ !== "resolve") {
+        draft.data.cursor = undefined;
+      }
+    }),
+  );
   await i.search();
 }
 
 function handleCommunitySelectChange(i: Search, choice?: Choice) {
-  i.setState(s => {
-    if (isPostOrCommentType(s.data)) {
-      s.data.selectedCommunityId = choice
-        ? getIdFromString(choice.value)
-        : undefined;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (isPostOrCommentType(draft.data)) {
+        draft.data.selectedCommunityId = choice
+          ? getIdFromString(choice.value)
+          : undefined;
+      }
+    }),
+  );
 }
 
 function handleCreatorSelectChange(i: Search, choice?: Choice) {
-  i.setState(s => {
-    if (isPostOrCommentType(s.data)) {
-      s.data.selectedCreatorId = choice
-        ? getIdFromString(choice.value)
-        : undefined;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (isPostOrCommentType(draft.data)) {
+        draft.data.selectedCreatorId = choice
+          ? getIdFromString(choice.value)
+          : undefined;
+      }
+    }),
+  );
 }
 
 async function handlePageChange(i: Search, cursor: string | undefined) {
-  i.setState(s => {
-    if (s.data.type_ !== "resolve") {
-      s.data.cursor = cursor;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.data.type_ !== "resolve") {
+        draft.data.cursor = cursor;
+      }
+    }),
+  );
   await i.search();
 }
 
 function handleSearchTypeChange(i: Search, type_: SearchTypeNoAll) {
-  let data: ResAndFilterData = defaultPostData;
-  if (type_ === "posts") {
-    data = defaultPostData;
-  } else if (type_ === "comments") {
-    data = defaultCommentData;
-  } else if (type_ === "communities") {
-    data = defaultCommunityData;
-  } else if (type_ === "multi_communities") {
-    data = defaultMultiCommunityData;
-  } else if (type_ === "users") {
-    data = defaultPersonData;
-  } else if (type_ === "resolve") {
-    data = defaultResolveData;
-  }
+  const data = match(type_)
+    .with("posts", () => defaultPostData)
+    .with("comments", () => defaultCommentData)
+    .with("communities", () => defaultCommunityData)
+    .with("multi_communities", () => defaultMultiCommunityData)
+    .with("users", () => defaultPersonData)
+    .with("resolve", () => defaultResolveData)
+    .exhaustive();
+
   i.setState({ type_, data });
 }
