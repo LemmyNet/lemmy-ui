@@ -25,6 +25,8 @@ import { NoOptionI18nKeys } from "i18next";
 import { OAuthLogin } from "../oauth/oauth-login";
 import { Action } from "history";
 import { displayNameMinLength } from "@utils/config";
+import { match } from "ts-pattern";
+import { create } from "mutative";
 
 interface LoginProps {
   prev?: string;
@@ -243,34 +245,36 @@ async function handleLoginSubmit(i: Login, event: FormEvent<HTMLFormElement>) {
     });
     i.setState({ loginRes });
 
-    switch (loginRes.state) {
-      case "failed": {
-        if (loginRes.err.name === "missing_totp_token") {
-          i.setState({ show2faModal: true });
-        } else if (loginRes.err.name === "not_found") {
-          toast(I18NextService.i18n.t("incorrect_login"), "danger");
-        } else if (loginRes.err.name === "email_not_verified") {
-          toast(I18NextService.i18n.t(loginRes.err.name), "danger");
-        } else {
-          let errStr: string = I18NextService.i18n.t(
-            loginRes.err.name === "registration_application_is_pending"
-              ? "registration_application_pending"
-              : (loginRes.err.name as NoOptionI18nKeys),
-          );
-          // If there's an error message, append it
-          if (loginRes.err.message) {
-            errStr = `${errStr}: ${loginRes.err.message}`;
-          }
-          toast(errStr, "danger");
-        }
-        break;
-      }
-
-      case "success": {
-        await handleLoginSuccess(i, loginRes.data);
-        break;
-      }
-    }
+    match(loginRes)
+      .with({ state: "failed" }, res =>
+        match(res.err.name)
+          .with("missing_totp_token", () => i.setState({ show2faModal: true }))
+          .with("not_found", () =>
+            toast(I18NextService.i18n.t("incorrect_login"), "danger"),
+          )
+          .with("email_not_verified", () =>
+            toast(
+              I18NextService.i18n.t(res.err.name as NoOptionI18nKeys),
+              "danger",
+            ),
+          )
+          .otherwise(() => {
+            let errStr: string = I18NextService.i18n.t(
+              res.err.name === "registration_application_is_pending"
+                ? "registration_application_pending"
+                : (res.err.name as NoOptionI18nKeys),
+            );
+            // If there's an error message, append it
+            if (res.err.message) {
+              errStr = `${errStr}: ${res.err.message}`;
+            }
+            toast(errStr, "danger");
+          }),
+      )
+      .with(
+        { state: "success" },
+        async res => await handleLoginSuccess(i, res.data),
+      );
   }
 }
 
@@ -278,21 +282,33 @@ function handleLoginUsernameChange(
   i: Login,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.username_or_email = event.target.value.trim()), s));
+  i.setState(
+    create(draft => {
+      draft.form.username_or_email = event.target.value.trim();
+    }),
+  );
 }
 
 function handleLoginPasswordChange(
   i: Login,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.password = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.password = event.target.value;
+    }),
+  );
 }
 
 function handleStayLoggedInChange(
   i: Login,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.stay_logged_in = event.target.checked), s));
+  i.setState(
+    create(draft => {
+      draft.form.stay_logged_in = event.target.checked;
+    }),
+  );
 }
 
 function handleClose2faModal(i: Login) {
