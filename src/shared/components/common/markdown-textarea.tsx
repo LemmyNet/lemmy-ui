@@ -29,6 +29,7 @@ import { LanguageSelect } from "./language-select";
 import ProgressBar from "./progress-bar";
 import { validURL } from "@utils/helpers";
 import { createRef, RefObject } from "inferno";
+import { match } from "ts-pattern";
 
 const listIndentReg = /^(?<indent>[ ]*[-*+][ ]*)(?<rest>[^-*+][^$]*)?$/;
 const numberListIndentReg =
@@ -401,21 +402,10 @@ export class MarkdownTextArea extends Component<
     type: NoOptionI18nKeys,
     handleClick: (i: MarkdownTextArea) => void,
   ) {
-    let iconType: string;
-
-    switch (type) {
-      case "spoiler": {
-        iconType = "alert-triangle";
-        break;
-      }
-      case "quote": {
-        iconType = "format_quote";
-        break;
-      }
-      default: {
-        iconType = type;
-      }
-    }
+    const iconType = match(type)
+      .with("spoiler", () => "alert-triangle")
+      .with("quote", () => "format_quote")
+      .otherwise(type => type);
 
     return (
       <button
@@ -665,55 +655,25 @@ function handleContentChange(
 // Keybinds inspired by github comment area
 function handleKeyBinds(i: MarkdownTextArea, event: KeyboardEvent) {
   if (platform.isMac() ? event.metaKey : event.ctrlKey) {
-    switch (event.key) {
-      case "k": {
-        handleInsertLink(i);
-        event.preventDefault();
-        break;
-      }
-      case "Enter": {
+    match(event.key)
+      .with("k", () => handleInsertLink(i))
+      .with("b", () => handleInsertBold(i))
+      .with("i", () => handleInsertItalic(i))
+      .with("e", () => handleInsertCode(i))
+      .with("8", () => handleInsertList(i))
+      .with("s", () => handleInsertSpoiler(i))
+      .with("Enter", () => {
         if (!i.isDisabled) {
           handleSubmit(i, event);
         }
-        event.preventDefault();
-        break;
-      }
-      case "b": {
-        handleInsertBold(i);
-        event.preventDefault();
-        break;
-      }
-      case "i": {
-        handleInsertItalic(i);
-        event.preventDefault();
-        break;
-      }
-      case "e": {
-        handleInsertCode(i);
-        event.preventDefault();
-        break;
-      }
-      case "8": {
-        handleInsertList(i);
-        event.preventDefault();
-        break;
-      }
-      case "s": {
-        handleInsertSpoiler(i);
-        event.preventDefault();
-        break;
-      }
-      case "p": {
-        if (i.state.content) handlePreviewToggle(i);
-        event.preventDefault();
-        break;
-      }
-      case ".": {
-        handleInsertQuote(i);
-        event.preventDefault();
-        break;
-      }
-    }
+      })
+      .with("p", () => {
+        if (i.state.content) {
+          handlePreviewToggle(i);
+        }
+      })
+      .with(".", () => handleInsertQuote(i));
+    event.preventDefault();
   }
 }
 

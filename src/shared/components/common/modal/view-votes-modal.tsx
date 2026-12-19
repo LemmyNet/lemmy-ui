@@ -24,12 +24,11 @@ import { Separator } from "../separators";
 import classNames from "classnames";
 import { match } from "ts-pattern";
 import { ListView } from "../list-view";
-
-type CommentOrPost = "comment" | "post";
+import { PostOrCommentType } from "@utils/types";
 
 type ViewVotesModalProps = {
   children?: InfernoNode;
-  type: CommentOrPost;
+  type: PostOrCommentType;
   id: number;
   show: boolean;
   myUserInfo: MyUserInfo | undefined;
