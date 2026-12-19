@@ -802,7 +802,11 @@ async function handleAddAdmin(i: Notifications, form: AddAdmin) {
   const addAdminRes = await HttpService.client.addAdmin(form);
 
   if (addAdminRes.state === "success") {
-    i.setState(s => ((s.siteRes.admins = addAdminRes.data.admins), s));
+    i.setState(
+      create(draft => {
+        draft.siteRes.admins = addAdminRes.data.admins;
+      }),
+    );
   }
 }
 

@@ -427,12 +427,12 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
 
     const type_ = view === "uploads" ? undefined : view;
 
-    this.setState(s => ({
-      personRes: needPerson ? LOADING_REQUEST : s.personRes,
+    this.setState({
+      personRes: needPerson ? LOADING_REQUEST : this.state.personRes,
       personContentRes: LOADING_REQUEST,
       personSavedRes: LOADING_REQUEST,
       uploadsRes: LOADING_REQUEST,
-    }));
+    });
 
     await Promise.all([
       needPerson &&
@@ -484,16 +484,19 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
         personHiddenRes,
       ] = args;
       if (token === this.fetchUserDataToken) {
-        this.setState(s => ({
-          personRes: personRes || s.personRes,
+        this.setState({
+          personRes: personRes || this.state.personRes,
           personContentRes: personContentRes || EMPTY_REQUEST,
           personSavedRes: personSavedRes || EMPTY_REQUEST,
           uploadsRes: uploadsRes || EMPTY_REQUEST,
-          personBlocked: isPersonBlocked(s.personRes, this.isoData.myUserInfo),
+          personBlocked: isPersonBlocked(
+            this.state.personRes,
+            this.isoData.myUserInfo,
+          ),
           personLikedRes: personLikedRes || EMPTY_REQUEST,
           personReadRes: personReadRes || EMPTY_REQUEST,
           personHiddenRes: personHiddenRes || EMPTY_REQUEST,
-        }));
+        });
       }
     });
   }
@@ -598,7 +601,10 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
       .with({ state: "loading" }, () => <Spinner large />)
       .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
       .with({ state: "success" }, res => (
-        <MediaUploads uploads={res.data} myUserInfo={this.isoData.myUserInfo} />
+        <MediaUploads
+          uploads={res.data.items}
+          myUserInfo={this.isoData.myUserInfo}
+        />
       ))
       .exhaustive();
   }
@@ -1661,7 +1667,11 @@ async function handleAddAdmin(i: Profile, form: AddAdmin) {
   const addAdminRes = await HttpService.client.addAdmin(form);
 
   if (addAdminRes.state === "success") {
-    i.setState(s => ((s.siteRes.admins = addAdminRes.data.admins), s));
+    i.setState(
+      create(draft => {
+        draft.siteRes.admins = addAdminRes.data.admins;
+      }),
+    );
   }
 }
 

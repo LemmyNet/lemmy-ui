@@ -1534,7 +1534,11 @@ async function handleAddAdmin(i: Post, form: AddAdmin) {
   const addAdminRes = await HttpService.client.addAdmin(form);
 
   if (addAdminRes.state === "success") {
-    i.setState(s => ((s.siteRes.admins = addAdminRes.data.admins), s));
+    i.setState(
+      create(draft => {
+        draft.siteRes.admins = addAdminRes.data.admins;
+      }),
+    );
     toast(
       I18NextService.i18n.t(form.added ? "appointed_admin" : "removed_admin"),
     );

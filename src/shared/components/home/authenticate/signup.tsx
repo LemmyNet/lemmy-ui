@@ -102,12 +102,13 @@ export class Signup extends Component<SignupRouteProps, State> {
       captchaRes: await HttpService.client.getCaptcha(),
     });
 
-    this.setState(s => {
-      if (s.captchaRes.state === "success") {
-        s.form.captcha_uuid = s.captchaRes.data.ok?.uuid;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.captchaRes.state === "success") {
+          draft.form.captcha_uuid = draft.captchaRes.data.ok?.uuid;
+        }
+      }),
+    );
   }
 
   get documentTitle(): string {
