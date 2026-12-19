@@ -21,15 +21,20 @@ import { UserBadges } from "../user-badges";
 import { isBrowser } from "@utils/browser";
 import { PaginatorCursor } from "../paginator-cursor";
 import { Separator } from "../separators";
+import classNames from "classnames";
+import { match } from "ts-pattern";
+import { ListView } from "../list-view";
 
-interface ViewVotesModalProps {
+type CommentOrPost = "comment" | "post";
+
+type ViewVotesModalProps = {
   children?: InfernoNode;
-  type: "comment" | "post";
+  type: CommentOrPost;
   id: number;
   show: boolean;
   myUserInfo: MyUserInfo | undefined;
   onCancel: () => void;
-}
+};
 
 interface ViewVotesModalState {
   postLikesRes: RequestState<PagedResponse<VoteView>>;
@@ -37,7 +42,11 @@ interface ViewVotesModalState {
   cursor?: PaginationCursor;
 }
 
-function voteViewTable(votes: VoteView[], myUserInfo: MyUserInfo | undefined) {
+type VoteViewTableProps = {
+  votes: VoteView[];
+  myUserInfo: MyUserInfo | undefined;
+};
+function VoteViewTable({ votes, myUserInfo }: VoteViewTableProps) {
   return (
     <div id="votes-table">
       {votes.map(v => (
@@ -70,10 +79,14 @@ function voteViewTable(votes: VoteView[], myUserInfo: MyUserInfo | undefined) {
 }
 
 function scoreToIcon(isUpvote: boolean) {
-  return isUpvote === true ? (
-    <Icon icon="arrow-up1" classes="icon-inline small text-info" />
-  ) : (
-    <Icon icon="arrow-down1" classes="icon-inline small text-danger" />
+  return (
+    <Icon
+      icon={isUpvote ? "arrow-up1" : "arrow-down1"}
+      classes={classNames(
+        "icon-inline small",
+        isUpvote ? "text-info" : "text-danger",
+      )}
+    />
   );
 }
 
@@ -111,14 +124,6 @@ export default class ViewVotesModal extends Component<
     }
   }
 
-  get currentRes() {
-    if (this.props.type === "post") {
-      return this.state.postLikesRes;
-    } else {
-      return this.state.commentLikesRes;
-    }
-  }
-
   render() {
     return (
       <div
@@ -144,13 +149,12 @@ export default class ViewVotesModal extends Component<
               ></button>
             </header>
             <div className="modal-body text-center align-middle text-body">
-              {this.postLikes()}
-              {this.commentLikes()}
-              <PaginatorCursor
-                resource={this.currentRes}
-                current={this.state.cursor}
-                onPageChange={cursor => handlePageChange(this, cursor)}
-              />
+              {this.likeList(
+                match(this.props.type)
+                  .with("post", () => this.state.postLikesRes)
+                  .with("comment", () => this.state.commentLikesRes)
+                  .exhaustive(),
+              )}
             </div>
           </div>
         </div>
@@ -158,34 +162,23 @@ export default class ViewVotesModal extends Component<
     );
   }
 
-  postLikes(): InfernoNode | void {
-    switch (this.state.postLikesRes.state) {
-      case "loading":
-        return (
-          <h1 className="h4">
-            <Spinner large />
-          </h1>
-        );
-      case "success": {
-        const likes = this.state.postLikesRes.data.items;
-        return voteViewTable(likes, this.props.myUserInfo);
-      }
-    }
-  }
-
-  commentLikes(): InfernoNode | void {
-    switch (this.state.commentLikesRes.state) {
-      case "loading":
-        return (
-          <h1 className="h4">
-            <Spinner large />
-          </h1>
-        );
-      case "success": {
-        const likes = this.state.commentLikesRes.data.items;
-        return voteViewTable(likes, this.props.myUserInfo);
-      }
-    }
+  likeList(res: RequestState<PagedResponse<VoteView>>): InfernoNode {
+    return (
+      <>
+        <ListView
+          state={res}
+          loadingNode={<Spinner large />}
+          renderItems={items => (
+            <VoteViewTable votes={items} myUserInfo={this.props.myUserInfo} />
+          )}
+        />
+        <PaginatorCursor
+          resource={res}
+          current={this.state.cursor}
+          onPageChange={cursor => handlePageChange(this, cursor)}
+        />
+      </>
+    );
   }
 
   handleDismiss() {
@@ -197,25 +190,28 @@ export default class ViewVotesModal extends Component<
     const cursor = this.state.cursor;
     const limit = fetchLimit;
 
-    if (this.props.type === "post") {
-      this.setState({ postLikesRes: LOADING_REQUEST });
-      this.setState({
-        postLikesRes: await HttpService.client.listPostLikes({
-          post_id: this.props.id,
-          page_cursor: cursor,
-          limit,
-        }),
-      });
-    } else {
-      this.setState({ commentLikesRes: LOADING_REQUEST });
-      this.setState({
-        commentLikesRes: await HttpService.client.listCommentLikes({
-          comment_id: this.props.id,
-          page_cursor: cursor,
-          limit,
-        }),
-      });
-    }
+    await match(this.props.type)
+      .with("post", async () => {
+        this.setState({ postLikesRes: LOADING_REQUEST });
+        this.setState({
+          postLikesRes: await HttpService.client.listPostLikes({
+            post_id: this.props.id,
+            page_cursor: cursor,
+            limit,
+          }),
+        });
+      })
+      .with("comment", async () => {
+        this.setState({ commentLikesRes: LOADING_REQUEST });
+        this.setState({
+          commentLikesRes: await HttpService.client.listCommentLikes({
+            comment_id: this.props.id,
+            page_cursor: cursor,
+            limit,
+          }),
+        });
+      })
+      .exhaustive();
   }
 }
 
