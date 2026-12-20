@@ -131,6 +131,10 @@ import { Separator } from "@components/common/separators";
 import { create } from "mutative";
 import { match } from "ts-pattern";
 import { ErrorComponent } from "@components/common/list-view";
+import {
+  CommentsLoadingSkeleton,
+  PostsLoadingSkeleton,
+} from "@components/common/loading-skeleton";
 
 const commentsShownInterval = 15;
 const defaultCommentView: CommentViewType = "tree";
@@ -558,6 +562,7 @@ export class Post extends Component<PostRouteProps, PostState> {
       editPostRes,
       votePostRes,
       createCommentRes,
+      markPostAsReadRes,
       lastCreatedCommentId,
       showSidebarMobile,
       notifications,
@@ -567,7 +572,7 @@ export class Post extends Component<PostRouteProps, PostState> {
 
     return match(postRes)
       .with({ state: "empty" }, () => {})
-      .with({ state: "loading" }, () => <Spinner large />)
+      .with({ state: "loading" }, () => <PostsLoadingSkeleton />)
       .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
       .with({ state: "success" }, item => {
         const res = item.data;
@@ -646,9 +651,7 @@ export class Post extends Component<PostRouteProps, PostState> {
                   handleScrollIntoCommentsClick(this, e)
                 }
                 showMarkRead="dropdown"
-                markReadLoading={
-                  this.state.markPostAsReadRes.state === "loading"
-                }
+                markReadLoading={markPostAsReadRes.state === "loading"}
                 onMarkPostAsRead={form =>
                   handleMarkPostAsRead(this, form, myUserInfo)
                 }
@@ -753,10 +756,8 @@ export class Post extends Component<PostRouteProps, PostState> {
     const { myUserInfo } = this.isoData;
 
     return match([commentsRes, postRes])
-      .with([{ state: "loading" }, {}], () => (
-        <div className="text-center">
-          <Spinner large />
-        </div>
+      .with([{ state: "loading" }, {}], [{}, { state: "loading" }], () => (
+        <CommentsLoadingSkeleton />
       ))
       .with(
         [{ state: "success" }, { state: "success" }],
@@ -825,7 +826,8 @@ export class Post extends Component<PostRouteProps, PostState> {
             onMarkRead={async () => {}}
           />
         ),
-      );
+      )
+      .otherwise(() => {});
   }
 
   sidebar(): InfernoNode {
@@ -838,26 +840,31 @@ export class Post extends Component<PostRouteProps, PostState> {
     } = this.state;
     const { myUserInfo } = this.isoData;
 
-    return match(postRes).with({ state: "success" }, res => (
-      <CommunitySidebar
-        communityView={res.data.community_view}
-        moderators={res.data.moderators}
-        admins={siteRes.admins}
-        enableNsfw={enableNsfw(siteRes)}
-        showIcon
-        allLanguages={siteRes.all_languages}
-        siteLanguages={siteRes.discussion_languages}
-        myUserInfo={myUserInfo}
-        onFollow={form => handleFollow(this, form, myUserInfo)}
-        onBlock={form => handleBlockCommunity(this, form, myUserInfo)}
-        onEditNotifs={form => handleEditCommunityNotifs(form)}
-        onRemove={form => handleModRemoveCommunity(this, form)}
-        onPurge={form => handlePurgeCommunity(this, form)}
-        removeLoading={removeCommunityRes.state === "loading"}
-        purgeLoading={purgeCommunityRes.state === "loading"}
-        followLoading={followCommunityRes.state === "loading"}
-      />
-    ));
+    return match(postRes)
+      .with({ state: "loading" }, () => <Spinner large />)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, res => (
+        <CommunitySidebar
+          communityView={res.data.community_view}
+          moderators={res.data.moderators}
+          admins={siteRes.admins}
+          enableNsfw={enableNsfw(siteRes)}
+          showIcon
+          allLanguages={siteRes.all_languages}
+          siteLanguages={siteRes.discussion_languages}
+          myUserInfo={myUserInfo}
+          onFollow={form => handleFollow(this, form, myUserInfo)}
+          onBlock={form => handleBlockCommunity(this, form, myUserInfo)}
+          onEditNotifs={form => handleEditCommunityNotifs(form)}
+          onRemove={form => handleModRemoveCommunity(this, form)}
+          onPurge={form => handlePurgeCommunity(this, form)}
+          removeLoading={removeCommunityRes.state === "loading"}
+          purgeLoading={purgeCommunityRes.state === "loading"}
+          followLoading={followCommunityRes.state === "loading"}
+        />
+      ))
+      .exhaustive();
   }
 
   commentsTree() {
@@ -876,10 +883,8 @@ export class Post extends Component<PostRouteProps, PostState> {
     const commentIdFromProps = getCommentIdFromProps(this.props);
 
     return match([commentsRes, postRes])
-      .with([{ state: "loading" }, {}], () => (
-        <div className="text-center">
-          <Spinner large />
-        </div>
+      .with([{ state: "loading" }, {}], [{}, { state: "loading" }], () => (
+        <CommentsLoadingSkeleton />
       ))
       .with(
         [{ state: "success" }, { state: "success" }],
@@ -976,7 +981,8 @@ export class Post extends Component<PostRouteProps, PostState> {
             />
           </div>
         ),
-      );
+      )
+      .otherwise(() => {});
   }
 
   updateBanFromCommunity(
