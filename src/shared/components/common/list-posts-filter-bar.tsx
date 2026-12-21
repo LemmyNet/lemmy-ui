@@ -289,11 +289,11 @@ function getRss(
     rss = match(listingType)
       .with("all", () => allRSSUrl(queryString))
       .with("local", () => localRSSUrl(queryString))
-
       .with("subscribed", () =>
         feedToken ? subscribedRSSUrl(feedToken, queryString) : undefined,
       )
-      .otherwise(() => undefined);
+      .with("moderator_view", "suggested", () => undefined)
+      .exhaustive();
   }
 
   return (
