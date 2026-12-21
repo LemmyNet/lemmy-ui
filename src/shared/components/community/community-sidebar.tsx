@@ -482,22 +482,6 @@ async function handleSubmitReport(i: CommunitySidebar, reason: string) {
       i.setState({ reportLoading: false }),
     )
     .exhaustive();
-
-  if (res.state === "success") {
-    i.setState({
-      showReportModal: false,
-      reportLoading: false,
-      reportError: undefined,
-    });
-    reportToast(res);
-  } else if (res.state === "failed") {
-    i.setState({
-      reportLoading: false,
-      reportError: I18NextService.i18n.t(res.err.name as NoOptionI18nKeys),
-    });
-  } else {
-    i.setState({ reportLoading: false });
-  }
 }
 
 function handleShowRemoveDialog(i: CommunitySidebar) {
