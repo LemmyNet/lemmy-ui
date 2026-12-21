@@ -20,6 +20,9 @@ import { ResponsiveTableRowHeader, TableHr } from "@components/common/tables";
 import { fetchLimit } from "@utils/config";
 import { Separator } from "@components/common/separators";
 import { Badge } from "@components/ui/badge";
+import { ListView } from "@components/common/list-view";
+import { create } from "mutative";
+import { match } from "ts-pattern";
 
 const UNLIMITED = "unlimited";
 const NEVER = "never";
@@ -200,22 +203,12 @@ export class Invites extends Component<InvitesProps, InvitesState> {
   }
 
   invitesList() {
-    switch (this.state.invitesRes.state) {
-      case "loading":
-        return <Spinner large centered />;
-      case "failed":
-        return (
-          <div className="alert alert-danger mb-0">
-            {I18NextService.i18n.t("couldnt_fetch_invites")}
-          </div>
-        );
-      case "success": {
-        const invites = this.state.invitesRes.data.items;
-        return !invites.length ? (
-          <p className="text-body-secondary mb-0">
-            {I18NextService.i18n.t("no_invites")}
-          </p>
-        ) : (
+    return (
+      <ListView
+        state={this.state.invitesRes}
+        loadingNode={<Spinner large centered />}
+        emptyTranslationKey="no_invites"
+        renderItems={items => (
           <div id="invites_table">
             <div className="d-none d-md-block">
               <div className="row fw-bold text-body-secondary small mb-2">
@@ -237,7 +230,7 @@ export class Invites extends Component<InvitesProps, InvitesState> {
               </div>
               <TableHr />
             </div>
-            {invites.map(invite => {
+            {items.map(invite => {
               const fullUrl = `${this.inviteUrlBase}${invite.token}`;
               return (
                 <div key={invite.id}>
@@ -307,32 +300,26 @@ export class Invites extends Component<InvitesProps, InvitesState> {
               );
             })}
           </div>
-        );
-      }
-      default:
-        return null;
-    }
+        )}
+      />
+    );
   }
 }
 
 function handleMaxUsesChange(i: Invites, val: string) {
-  i.setState(s => ({
-    ...s,
-    form: {
-      ...s.form,
-      max_uses: val === UNLIMITED ? undefined : Number(val),
-    },
-  }));
+  i.setState(
+    create(draft => {
+      draft.form.max_uses = val === UNLIMITED ? undefined : Number(val);
+    }),
+  );
 }
 
 function handleExpiresAtChange(i: Invites, val: string) {
-  i.setState(s => ({
-    ...s,
-    form: {
-      ...s.form,
-      expires_at: val === NEVER ? undefined : Number(val),
-    },
-  }));
+  i.setState(
+    create(draft => {
+      draft.form.expires_at = val === NEVER ? undefined : Number(val);
+    }),
+  );
 }
 
 async function handleCreate(i: Invites, e: Event) {
@@ -349,20 +336,19 @@ async function handleCreate(i: Invites, e: Event) {
     expires_at: expiresAtIso,
   });
 
-  switch (res.state) {
-    case "failed":
+  match(res)
+    .with({ state: "failed" }, res => {
       toast(I18NextService.i18n.t(res.err.name as NoOptionI18nKeys), "danger");
       i.setState({ createRes: EMPTY_REQUEST });
-      break;
-    case "success":
+    })
+    .with({ state: "success" }, async () => {
       toast(I18NextService.i18n.t("invite_created"));
       i.setState({
         createRes: EMPTY_REQUEST,
         form: { max_uses: undefined, expires_at: undefined },
       });
       await i.fetchInvites();
-      break;
-  }
+    });
 }
 
 async function handleRevoke(i: Invites, token: string) {
@@ -370,17 +356,16 @@ async function handleRevoke(i: Invites, token: string) {
   const res = await HttpService.client.revokeRegistrationInvitation({
     token,
   });
-  switch (res.state) {
-    case "failed":
+  match(res)
+    .with({ state: "failed" }, res => {
       toast(I18NextService.i18n.t(res.err.name as NoOptionI18nKeys), "danger");
       i.setState({ revokeRes: EMPTY_REQUEST });
-      break;
-    case "success":
+    })
+    .with({ state: "success" }, async () => {
       toast(I18NextService.i18n.t("invite_revoked"));
       i.setState({ revokeRes: EMPTY_REQUEST });
       await i.fetchInvites();
-      break;
-  }
+    });
 }
 
 function copyLink(i: Invites, token: string) {

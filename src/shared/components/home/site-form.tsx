@@ -51,6 +51,7 @@ import {
   displayNameMinLength,
   validActorRegexPattern,
 } from "@utils/config";
+import { create } from "mutative";
 
 interface SiteFormProps {
   showLocal?: boolean;
@@ -907,15 +908,27 @@ function handleSubmit(i: SiteForm, event: FormEvent<HTMLFormElement>) {
 }
 
 function handleSiteNameChange(i: SiteForm, event: FormEvent<HTMLInputElement>) {
-  i.setState(s => ((s.siteForm.name = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.name = event.target.value;
+    }),
+  );
 }
 
 function handleSiteSidebarChange(i: SiteForm, val: string) {
-  i.setState(s => ((s.siteForm.sidebar = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.sidebar = val;
+    }),
+  );
 }
 
 function handleSiteLegalInfoChange(i: SiteForm, val: string) {
-  i.setState(s => ((s.siteForm.legal_information = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.legal_information = val;
+    }),
+  );
 }
 
 function handleDefaultItemsPerPageChange(
@@ -923,46 +936,72 @@ function handleDefaultItemsPerPageChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => ((s.siteForm.default_items_per_page = Number(event.target.value)), s),
+    create(draft => {
+      draft.siteForm.default_items_per_page = Number(event.target.value);
+    }),
   );
 }
 
 function handleSiteApplicationQuestionChange(i: SiteForm, val: string) {
-  i.setState(s => ((s.siteForm.application_question = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.application_question = val;
+    }),
+  );
 }
 
 function handleSiteSummaryChange(
   i: SiteForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.siteForm.summary = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.summary = event.target.value;
+    }),
+  );
 }
 
 function handleSiteEnableNsfwChange(i: SiteForm, val: boolean) {
-  const newState = i.state;
-  newState.siteForm.nsfw_content_disallowed = val;
-  if (val) {
-    newState.siteForm.content_warning = "";
-  }
-  i.setState(newState);
+  i.setState(
+    create(draft => {
+      draft.siteForm.nsfw_content_disallowed = val;
+      if (val) {
+        draft.siteForm.content_warning = "";
+      }
+    }),
+  );
 }
 
 function handleMaxInvitesPerUserChange(i: SiteForm, val: string) {
   i.setState(
-    s => ((s.siteForm.max_invites_per_user_allowed = Number(val) || 0), s),
+    create(draft => {
+      draft.siteForm.max_invites_per_user_allowed = Number(val) || 0;
+    }),
   );
 }
 
 function handleSiteRegistrationModeChange(i: SiteForm, val: RegistrationMode) {
-  i.setState(s => ((s.siteForm.registration_mode = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.registration_mode = val;
+    }),
+  );
 }
 
 function handleSiteOauthRegistration(i: SiteForm, val: boolean) {
-  i.setState(s => ((s.siteForm.oauth_registration = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.oauth_registration = val;
+    }),
+  );
 }
 
 function handleSiteCommunityCreationAdminOnly(i: SiteForm, val: boolean) {
-  i.setState(s => ((s.siteForm.community_creation_admin_only = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.community_creation_admin_only = val;
+    }),
+  );
 }
 
 function handleSiteVoteModeChange(
@@ -970,33 +1009,59 @@ function handleSiteVoteModeChange(
   val: VoteSettings,
   voteKind: `default_${"post" | "comment"}_${"upvotes" | "downvotes"}`,
 ) {
-  const newState = i.state;
-  newState.siteForm[voteKind] = val;
-  i.setState(newState);
+  i.setState(
+    create(draft => {
+      draft.siteForm[voteKind] = val;
+    }),
+  );
 }
 
 function handleSiteRequireEmailVerification(i: SiteForm, val: boolean) {
-  i.setState(s => ((s.siteForm.email_verification_required = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.email_verification_required = val;
+    }),
+  );
 }
 
 function handleSiteApplicationEmailAdmins(i: SiteForm, val: boolean) {
-  i.setState(s => ((s.siteForm.application_email_admins = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.application_email_admins = val;
+    }),
+  );
 }
 
 function handleSiteDisableEmailNotifications(i: SiteForm, val: boolean) {
-  i.setState(s => ((s.siteForm.email_notifications_disabled = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.email_notifications_disabled = val;
+    }),
+  );
 }
 
 function handleSiteReportsEmailAdmins(i: SiteForm, val: boolean) {
-  i.setState(s => ((s.siteForm.reports_email_admins = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.reports_email_admins = val;
+    }),
+  );
 }
 
 function handleSitePrivateInstance(i: SiteForm, val: boolean) {
-  i.setState(s => ((s.siteForm.private_instance = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.private_instance = val;
+    }),
+  );
 }
 
 function handleSiteDefaultTheme(i: SiteForm, val: string) {
-  i.setState(s => ((s.siteForm.default_theme = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.default_theme = val;
+    }),
+  );
 }
 
 function handleIconChange(i: SiteForm, url?: string) {
@@ -1011,59 +1076,102 @@ function handleSiteSlurFilterRegex(
   i: SiteForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.siteForm.slur_filter_regex = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.slur_filter_regex = event.target.value;
+    }),
+  );
 }
 
 function handleSiteFederationEnabled(i: SiteForm, val: boolean) {
-  i.setState(s => ((s.siteForm.federation_enabled = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.federation_enabled = val;
+    }),
+  );
 }
 
 function handleDiscussionLanguageChange(i: SiteForm, val: number[]) {
-  i.setState(s => ((s.siteForm.discussion_languages = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.discussion_languages = val;
+    }),
+  );
 }
 
 function handleDefaultPostListingTypeChange(i: SiteForm, val: ListingType) {
-  i.setState(s => ((s.siteForm.default_post_listing_type = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.default_post_listing_type = val;
+    }),
+  );
 }
 
 function handleCommentSortTypeChange(i: SiteForm, val: CommentSortType) {
-  i.setState(s => ((s.siteForm.default_comment_sort_type = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.default_comment_sort_type = val;
+    }),
+  );
 }
 
 function handlePostSortTypeChange(i: SiteForm, val: PostSortType) {
-  i.setState(s => ((s.siteForm.default_post_sort_type = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.default_post_sort_type = val;
+    }),
+  );
 }
 
 function handlePostListingModeChange(i: SiteForm, val: PostListingMode) {
-  i.setState(s => ((s.siteForm.default_post_listing_mode = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.default_post_listing_mode = val;
+    }),
+  );
 }
 
 function handlePostTimeRangeChange(i: SiteForm, val: Interval) {
   i.setState(
-    s => (
-      (s.siteForm.default_post_time_range_seconds = intervalToSeconds(val)),
-      s
-    ),
+    create(draft => {
+      draft.siteForm.default_post_time_range_seconds = intervalToSeconds(val);
+    }),
   );
 }
 
 function handleBlockedUrlsUpdate(i: SiteForm, newBlockedUrls: string[]) {
-  i.setState(s => ((s.siteForm.blocked_urls = newBlockedUrls), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.blocked_urls = newBlockedUrls;
+    }),
+  );
 }
 
 function handleSiteContentWarningChange(i: SiteForm, val: string) {
-  i.setState(s => ((s.siteForm.content_warning = val), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.content_warning = val;
+    }),
+  );
 }
 
 function handleSelectSuggestedMultiComm(
   i: SiteForm,
   suggested: MultiCommunityId,
 ) {
-  i.setState(s => ((s.siteForm.suggested_multi_community_id = suggested), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.suggested_multi_community_id = suggested;
+    }),
+  );
 }
 
 function handleChangeImageMode(i: SiteForm, image_mode: ImageMode) {
-  i.setState(s => ((s.siteForm.image_mode = image_mode), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.image_mode = image_mode;
+    }),
+  );
 }
 
 function handleImageProxyBypassDomains(
@@ -1071,7 +1179,9 @@ function handleImageProxyBypassDomains(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => ((s.siteForm.image_proxy_bypass_domains = event.target.value), s),
+    create(draft => {
+      draft.siteForm.image_proxy_bypass_domains = event.target.value;
+    }),
   );
 }
 
@@ -1080,10 +1190,9 @@ function handleImageUploadTimeout(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => (
-      (s.siteForm.image_upload_timeout_seconds = Number(event.target.value)),
-      s
-    ),
+    create(draft => {
+      draft.siteForm.image_upload_timeout_seconds = Number(event.target.value);
+    }),
   );
 }
 
@@ -1092,10 +1201,9 @@ function handleImageMaxThumbnailSize(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => (
-      (s.siteForm.image_max_thumbnail_size = Number(event.target.value)),
-      s
-    ),
+    create(draft => {
+      draft.siteForm.image_max_thumbnail_size = Number(event.target.value);
+    }),
   );
 }
 
@@ -1104,7 +1212,9 @@ function handleImageMaxAvatarSize(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => ((s.siteForm.image_max_avatar_size = Number(event.target.value)), s),
+    create(draft => {
+      draft.siteForm.image_max_avatar_size = Number(event.target.value);
+    }),
   );
 }
 
@@ -1113,7 +1223,9 @@ function handleImageMaxBannerSize(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => ((s.siteForm.image_max_banner_size = Number(event.target.value)), s),
+    create(draft => {
+      draft.siteForm.image_max_banner_size = Number(event.target.value);
+    }),
   );
 }
 
@@ -1122,18 +1234,32 @@ function handleImageMaxUploadSize(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => ((s.siteForm.image_max_upload_size = Number(event.target.value)), s),
+    create(draft => {
+      draft.siteForm.image_max_upload_size = Number(event.target.value);
+    }),
   );
 }
 
 function handleImageAllowVideoUploads(i: SiteForm, value: boolean) {
-  i.setState(s => ((s.siteForm.image_allow_video_uploads = value), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.image_allow_video_uploads = value;
+    }),
+  );
 }
 
 function handleImageUploadsDisabled(i: SiteForm, value: boolean) {
-  i.setState(s => ((s.siteForm.image_upload_disabled = value), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.image_upload_disabled = value;
+    }),
+  );
 }
 
 function handleFederationSignedFetch(i: SiteForm, value: boolean) {
-  i.setState(s => ((s.siteForm.federation_signed_fetch = value), s));
+  i.setState(
+    create(draft => {
+      draft.siteForm.federation_signed_fetch = value;
+    }),
+  );
 }

@@ -9,6 +9,7 @@ import { Spinner } from "../../common/icon";
 import { simpleScrollMixin } from "../../mixins/scroll-mixin";
 import { RouteComponentProps, RouterContext } from "inferno-router";
 import { displayNameMinLength } from "@utils/config";
+import { create } from "mutative";
 
 interface State {
   form: {
@@ -109,7 +110,11 @@ export class LoginReset extends Component<RouteProps, State> {
   }
 
   handleEmailInputChange(i: LoginReset, event: FormEvent<HTMLInputElement>) {
-    i.setState(s => ((s.form.email = event.target.value.trim()), s));
+    i.setState(
+      create(draft => {
+        draft.form.email = event.target.value.trim();
+      }),
+    );
   }
 
   async handlePasswordReset(
@@ -121,7 +126,11 @@ export class LoginReset extends Component<RouteProps, State> {
     const email = i.state.form.email;
 
     if (email && validEmail(email)) {
-      i.setState(s => ((s.form.loading = true), s));
+      i.setState(
+        create(draft => {
+          draft.form.loading = true;
+        }),
+      );
 
       const res = await HttpService.client.resetPassword({ email });
 
@@ -131,7 +140,11 @@ export class LoginReset extends Component<RouteProps, State> {
         context.router.history.push("/login");
       }
 
-      i.setState(s => ((s.form.loading = false), s));
+      i.setState(
+        create(draft => {
+          draft.form.loading = false;
+        }),
+      );
     }
   }
 }

@@ -92,12 +92,14 @@ import {
   secondsToLargestInterval,
   TimeIntervalFilter,
 } from "@components/common/time-interval-filter";
-import { LoadingEllipses } from "@components/common/loading-ellipses";
 import { MultiCommunityLink } from "./multi-community-link";
 import { PostListingModeDropdown } from "@components/common/post-listing-mode-dropdown";
 import { MultiCommunityEntryList } from "./multi-community-entry-form";
 import { FilterChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
+import { ErrorComponent, ListView } from "@components/common/list-view";
+import { match } from "ts-pattern";
+import { create } from "mutative";
 
 type MultiCommunityData = RouteDataResponse<{
   multiCommunityRes: GetMultiCommunityResponse;
@@ -431,33 +433,33 @@ export class MultiCommunity extends Component<RouteProps, State> {
   }
 
   listings(): InfernoNode | void {
-    const { siteRes, myUserInfo } = this.isoData;
-
-    switch (this.state.postsRes.state) {
-      case "loading":
-        return <PostsLoadingSkeleton />;
-      case "success":
-        return (
+    const { siteRes, myUserInfo, showAdultConsentModal } = this.isoData;
+    const { postsRes, postListingMode, votePostRes } = this.state;
+    return (
+      <ListView
+        state={postsRes}
+        loadingNode={<PostsLoadingSkeleton />}
+        renderItems={items => (
           <PostListings
-            posts={this.state.postsRes.data.items}
+            posts={items}
             showCrossPosts="small"
             showCommunity
             showNoPosts
             showSubscribe={false}
             viewOnly={false}
-            postListingMode={this.state.postListingMode}
+            postListingMode={postListingMode}
             showMarkRead="dropdown"
             enableNsfw={enableNsfw(siteRes)}
-            showAdultConsentModal={this.isoData.showAdultConsentModal}
+            showAdultConsentModal={showAdultConsentModal}
             allLanguages={siteRes.all_languages}
             siteLanguages={siteRes.discussion_languages}
             myUserInfo={myUserInfo}
             localSite={siteRes.site_view.local_site}
-            admins={this.isoData.siteRes.admins}
+            admins={siteRes.admins}
             mutePersonName
             muteCommunityName={false}
             hideAvatar
-            voteLoading={itemLoading(this.state.votePostRes)}
+            voteLoading={itemLoading(votePostRes)}
             onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
             onBlockCommunity={form => handleBlockCommunity(form, myUserInfo)}
             onPostVote={form => handlePostVote(this, form)}
@@ -484,53 +486,46 @@ export class MultiCommunity extends Component<RouteProps, State> {
             onPersonNote={form => handlePersonNote(this, form)}
             onScrollIntoCommentsClick={() => {}}
           />
-        );
-    }
+        )}
+      />
+    );
   }
 
   multiCommunityInfo() {
-    const res =
-      (this.state.multiCommunityRes.state === "success" &&
-        this.state.multiCommunityRes.data) ||
-      undefined;
-    const multi = res && res.multi_community_view.multi;
-
-    return (
-      <div className="mb-2">
-        <div>
-          <h1 className="h4 mb-0 overflow-wrap-anywhere d-inline">
-            {multi ? multi.title || multi.name : <LoadingEllipses />}
-          </h1>
-        </div>
-        {multi && (
+    match(this.state.multiCommunityRes)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "loading" }, () => <Spinner large />)
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, res => (
+        <div className="mb-2">
           <MultiCommunityLink
-            multiCommunity={multi}
+            multiCommunity={res.data.multi_community_view.multi}
             realLink
             useApubName
             muted
             myUserInfo={this.isoData.myUserInfo}
           />
-        )}
-      </div>
-    );
+        </div>
+      ))
+      .exhaustive();
   }
 
   selects() {
     const { sort, time, showHidden } = this.props;
-    const { selectButtonsHidden } = this.state;
-
+    const { multiCommunityRes, selectButtonsHidden, postListingMode } =
+      this.state;
     const { myUserInfo } = this.isoData;
-    const res =
-      this.state.multiCommunityRes.state === "success" &&
-      this.state.multiCommunityRes.data;
-    const multiCommunityRss = res
-      ? multiCommunityRSSUrl(res.multi_community_view.multi, sort)
-      : undefined;
+
+    const multiCommunityRss = match(multiCommunityRes)
+      .with({ state: "success" }, res =>
+        multiCommunityRSSUrl(res.data.multi_community_view.multi, sort),
+      )
+      .otherwise(() => undefined);
     const hideTimeSelect = sort === "new" || sort === "old";
 
     return (
       <div className="row row-cols-auto align-items-center g-3 mb-3">
-        {this.isoData.myUserInfo && (
+        {myUserInfo && (
           <div className="col">
             <FilterChipCheckbox
               option={"show_hidden_posts"}
@@ -541,7 +536,7 @@ export class MultiCommunity extends Component<RouteProps, State> {
         )}
         <div className="col">
           <PostListingModeDropdown
-            currentOption={this.state.postListingMode}
+            currentOption={postListingMode}
             onSelect={val => handlePostListingModeChange(this, val, myUserInfo)}
             showLabel
           />
@@ -704,19 +699,20 @@ async function handleMarkPostAsRead(
 ) {
   const res = await HttpService.client.markPostAsRead(form);
   if (res.state === "success") {
-    i.setState(s => {
-      if (s.postsRes.state === "success") {
-        s.postsRes.data.items.forEach(p => {
-          if (p.post.id === form.post_id && myUserInfo) {
-            if (!p.post_actions) {
-              p.post_actions = {};
+    i.setState(
+      create(draft => {
+        if (draft.postsRes.state === "success") {
+          draft.postsRes.data.items.forEach(p => {
+            if (p.post.id === form.post_id && myUserInfo) {
+              if (!p.post_actions) {
+                p.post_actions = {};
+              }
+              p.post_actions.read_at = nowBoolean(form.read);
             }
-            p.post_actions.read_at = nowBoolean(form.read);
-          }
-        });
-      }
-      return { postsRes: s.postsRes };
-    });
+          });
+        }
+      }),
+    );
   }
 }
 
@@ -747,20 +743,20 @@ async function handleHidePost(
   const hideRes = await HttpService.client.hidePost(form);
 
   if (hideRes.state === "success") {
-    i.setState(prev => {
-      if (prev.postsRes.state === "success" && myUserInfo) {
-        for (const post of prev.postsRes.data.items.filter(
-          p => form.post_id === p.post.id,
-        )) {
-          if (!post.post_actions) {
-            post.post_actions = {};
+    i.setState(
+      create(draft => {
+        if (draft.postsRes.state === "success" && myUserInfo) {
+          for (const post of draft.postsRes.data.items.filter(
+            p => form.post_id === p.post.id,
+          )) {
+            if (!post.post_actions) {
+              post.post_actions = {};
+            }
+            post.post_actions.hidden_at = nowBoolean(form.hide);
           }
-          post.post_actions.hidden_at = nowBoolean(form.hide);
         }
-      }
-
-      return prev;
-    });
+      }),
+    );
 
     toast(I18NextService.i18n.t(form.hide ? "post_hidden" : "post_unhidden"));
   }
@@ -770,17 +766,16 @@ async function handlePersonNote(i: MultiCommunity, form: NotePerson) {
   const res = await HttpService.client.notePerson(form);
 
   if (res.state === "success") {
-    i.setState(s => {
-      if (s.postsRes.state === "success") {
-        s.postsRes.data.items = editPersonNotes(
-          form.note,
-          form.person_id,
-          s.postsRes.data.items,
+    i.setState(
+      create(draft => {
+        if (draft.postsRes.state === "success") {
+          editPersonNotes(form.note, form.person_id, draft.postsRes.data.items);
+        }
+        toast(
+          I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"),
         );
-      }
-      toast(I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"));
-      return s;
-    });
+      }),
+    );
   }
 }
 
@@ -788,7 +783,11 @@ async function handleAddAdmin(i: MultiCommunity, form: AddAdmin) {
   const addAdminRes = await HttpService.client.addAdmin(form);
 
   if (addAdminRes.state === "success") {
-    i.setState(s => ((s.siteRes.admins = addAdminRes.data.admins), s));
+    i.setState(
+      create(draft => {
+        draft.siteRes.admins = addAdminRes.data.admins;
+      }),
+    );
   }
 }
 
@@ -834,16 +833,17 @@ function updateBanFromCommunity(
 ) {
   // Maybe not necessary
   if (banRes.state === "success") {
-    i.setState(s => {
-      if (s.postsRes.state === "success") {
-        s.postsRes.data.items
-          .filter(c => c.creator.id === banRes.data.person_view.person.id)
-          .forEach(c => {
-            c.creator_banned_from_community = banned;
-          });
-      }
-      return s;
-    });
+    i.setState(
+      create(draft => {
+        if (draft.postsRes.state === "success") {
+          draft.postsRes.data.items
+            .filter(c => c.creator.id === banRes.data.person_view.person.id)
+            .forEach(c => {
+              c.creator_banned_from_community = banned;
+            });
+        }
+      }),
+    );
   }
 }
 
@@ -854,14 +854,15 @@ function updateBan(
 ) {
   // Maybe not necessary
   if (banRes.state === "success") {
-    i.setState(s => {
-      if (s.postsRes.state === "success") {
-        s.postsRes.data.items
-          .filter(c => c.creator.id === banRes.data.person_view.person.id)
-          .forEach(c => (c.creator_banned = banned));
-      }
-      return s;
-    });
+    i.setState(
+      create(draft => {
+        if (draft.postsRes.state === "success") {
+          draft.postsRes.data.items
+            .filter(c => c.creator.id === banRes.data.person_view.person.id)
+            .forEach(c => (c.creator_banned = banned));
+        }
+      }),
+    );
   }
 }
 
@@ -869,13 +870,17 @@ function updateMultiCommunity(
   i: MultiCommunity,
   res: RequestState<MultiCommunityResponse>,
 ) {
-  i.setState(s => {
-    if (s.multiCommunityRes.state === "success" && res.state === "success") {
-      s.multiCommunityRes.data.multi_community_view =
-        res.data.multi_community_view;
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (
+        draft.multiCommunityRes.state === "success" &&
+        res.state === "success"
+      ) {
+        draft.multiCommunityRes.data.multi_community_view =
+          res.data.multi_community_view;
+      }
+    }),
+  );
 }
 
 function purgeItem(i: MultiCommunity, purgeRes: RequestState<SuccessResponse>) {
@@ -887,16 +892,14 @@ function purgeItem(i: MultiCommunity, purgeRes: RequestState<SuccessResponse>) {
 }
 
 function findAndUpdatePost(i: MultiCommunity, res: RequestState<PostResponse>) {
-  i.setState(s => {
-    if (s.postsRes.state === "success" && res.state === "success") {
-      removeLocalStorageMarkdown();
-      s.postsRes.data.items = editPost(
-        res.data.post_view,
-        s.postsRes.data.items,
-      );
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.postsRes.state === "success" && res.state === "success") {
+        removeLocalStorageMarkdown();
+        editPost(res.data.post_view, draft.postsRes.data.items);
+      }
+    }),
+  );
 }
 
 function handlePageChange(i: MultiCommunity, cursor?: PaginationCursor) {
@@ -943,19 +946,21 @@ async function handleMarkPageAsRead(
       read: true,
     });
     if (res.state === "success") {
-      i.setState(s => {
-        if (s.postsRes.state === "success") {
-          s.postsRes.data.items.forEach(p => {
-            if (post_ids.includes(p.post.id) && myUserInfo) {
-              if (!p.post_actions) {
-                p.post_actions = {};
+      i.setState(
+        create(draft => {
+          if (draft.postsRes.state === "success") {
+            draft.postsRes.data.items.forEach(p => {
+              if (post_ids.includes(p.post.id) && myUserInfo) {
+                if (!p.post_actions) {
+                  p.post_actions = {};
+                }
+                p.post_actions.read_at = nowBoolean(true);
               }
-              p.post_actions.read_at = nowBoolean(true);
-            }
-          });
-        }
-        return { postsRes: s.postsRes, markPageAsReadLoading: false };
-      });
+            });
+          }
+          draft.markPageAsReadLoading = false;
+        }),
+      );
     } else {
       i.setState({ markPageAsReadLoading: false });
     }

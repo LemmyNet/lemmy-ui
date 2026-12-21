@@ -27,6 +27,7 @@ import { userNotLoggedInOrBanned } from "@utils/app";
 import { CommunityVisibilityDropdown } from "@components/common/community-visibility-dropdown";
 import { VoteSettingsDropdown } from "@components/common/vote-settings-dropdown";
 import { Separator } from "@components/common/separators";
+import { create } from "mutative";
 
 interface CommunityFormProps {
   communityView?: CommunityView; // If a community is given, that means this is an edit
@@ -468,32 +469,52 @@ function handleCommunityNameChange(
   i: CommunityForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.name = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.name = event.target.value;
+    }),
+  );
 }
 
 function handleCommunityTitleChange(
   i: CommunityForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.title = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.title = event.target.value;
+    }),
+  );
 }
 
 function handleCommunitySummaryChange(
   i: CommunityForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.summary = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.summary = event.target.value;
+    }),
+  );
 }
 
 function handleCommunitySidebarChange(i: CommunityForm, val: string) {
-  i.setState(s => ((s.form.sidebar = val), s));
+  i.setState(
+    create(draft => {
+      draft.form.sidebar = val;
+    }),
+  );
 }
 
 function handleCommunityNsfwChange(
   i: CommunityForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.nsfw = event.target.checked), s));
+  i.setState(
+    create(draft => {
+      draft.form.nsfw = event.target.checked;
+    }),
+  );
 }
 
 function handleCommunityPostingRestrictedToMods(
@@ -501,7 +522,9 @@ function handleCommunityPostingRestrictedToMods(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => ((s.form.posting_restricted_to_mods = event.target.checked), s),
+    create(draft => {
+      draft.form.posting_restricted_to_mods = event.target.checked;
+    }),
   );
 }
 
@@ -509,7 +532,11 @@ function handleCommunityVisibilityChange(
   i: CommunityForm,
   val: CommunityVisibility,
 ) {
-  i.setState(s => ((s.form.visibility = val), s));
+  i.setState(
+    create(draft => {
+      draft.form.visibility = val;
+    }),
+  );
 }
 
 function handleCommunityVoteModeChange(
@@ -517,19 +544,33 @@ function handleCommunityVoteModeChange(
   val: VoteSettings,
   voteKind: `${"post" | "comment"}_${"upvotes" | "downvotes"}`,
 ) {
-  const newState = i.state;
-  newState.form[voteKind] = val;
-  i.setState(newState);
+  i.setState(
+    create(draft => {
+      draft.form[voteKind] = val;
+    }),
+  );
 }
 
 function handleIconChange(i: CommunityForm, url?: string) {
-  i.setState(s => ((s.form.icon = url), s));
+  i.setState(
+    create(draft => {
+      draft.form.icon = url;
+    }),
+  );
 }
 
 function handleBannerChange(i: CommunityForm, url?: string) {
-  i.setState(s => ((s.form.banner = url), s));
+  i.setState(
+    create(draft => {
+      draft.form.banner = url;
+    }),
+  );
 }
 
 function handleDiscussionLanguageChange(i: CommunityForm, val: number[]) {
-  i.setState(s => ((s.form.discussion_languages = val), s));
+  i.setState(
+    create(draft => {
+      draft.form.discussion_languages = val;
+    }),
+  );
 }

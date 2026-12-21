@@ -17,6 +17,7 @@ import { Link } from "inferno-router";
 import { PostView, MyUserInfo } from "lemmy-js-client";
 import { Badge } from "@components/ui/badge";
 import { masonryUpdatePostListings } from "@utils/browser";
+import { match } from "ts-pattern";
 
 const INITIAL_SMALL_CROSS_POSTS = 2;
 
@@ -26,16 +27,13 @@ type CrossPostsProps = {
   myUserInfo: MyUserInfo | undefined;
 };
 export function CrossPosts({ crossPosts, type_, myUserInfo }: CrossPostsProps) {
-  switch (type_) {
-    case "small":
-      return <SmallCrossPosts crossPosts={crossPosts} />;
-    case "expanded":
-      return (
-        <ExpandedCrossPosts crossPosts={crossPosts} myUserInfo={myUserInfo} />
-      );
-    case "show_separately":
-      return <></>;
-  }
+  return match(type_)
+    .with("small", () => <SmallCrossPosts crossPosts={crossPosts} />)
+    .with("expanded", () => (
+      <ExpandedCrossPosts crossPosts={crossPosts} myUserInfo={myUserInfo} />
+    ))
+    .with("show_separately", () => {})
+    .exhaustive();
 }
 
 type SmallCrossPostsProps = {

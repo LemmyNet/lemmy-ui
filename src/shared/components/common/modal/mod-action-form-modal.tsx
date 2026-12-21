@@ -13,59 +13,59 @@ import classNames from "classnames";
 import { Community, Person } from "lemmy-js-client";
 import { LoadingEllipses } from "../loading-ellipses";
 import { modalMixin } from "../../mixins/modal-mixin";
-import { NoOptionI18nKeys } from "i18next";
+import { match } from "ts-pattern";
 
-export interface BanUpdateForm {
+export type BanUpdateForm = {
   reason: string;
   shouldRemoveOrRestoreData?: boolean;
   daysUntilExpires?: number;
-}
+};
 
-interface ModActionFormModalPropsSiteBan {
+type ModActionFormModalPropsSiteBan = {
   modActionType: "site-ban";
   creator: Person;
   isBanned: boolean;
   onSubmit: (form: BanUpdateForm) => void;
-}
+};
 
-interface ModActionFormModalPropsCommunityBan {
+type ModActionFormModalPropsCommunityBan = {
   modActionType: "community-ban";
   creator: Person;
   community?: Community;
   isBanned: boolean;
   onSubmit: (form: BanUpdateForm) => void;
-}
+};
 
-interface ModActionFormModalPropsPurgePerson {
+type ModActionFormModalPropsPurgePerson = {
   modActionType: "purge-person";
   creator: Person;
   onSubmit: (reason: string) => void;
-}
+};
 
-interface ModActionFormModalPropsPurgeCommunity {
+type ModActionFormModalPropsPurgeCommunity = {
   modActionType: "purge-community";
   community: Community;
   onSubmit: (reason: string) => void;
-}
+};
 
-interface ModActionFormModalPropsRemove {
+type ModActionFormModalPropsRemove = {
   modActionType: "remove-post" | "remove-comment" | "remove-community";
   isRemoved: boolean;
   onSubmit: (reason: string) => void;
-}
+};
 
-interface ModActionFormModalPropsLock {
+type ModActionFormModalPropsLock = {
   modActionType: "lock-post" | "lock-comment";
   isLocked: boolean;
   onSubmit: (reason: string) => void;
-}
+};
 
-interface ModActionFormModalPropsWarn {
+type ModActionFormModalPropsWarn = {
   modActionType: "warn-post" | "warn-comment";
   onSubmit: (reason: string) => void;
-}
+};
 
-interface ModActionFormModalPropsRest {
+type ModActionFormModalPropsRest = {
   modActionType:
     | "report-post"
     | "report-comment"
@@ -73,7 +73,7 @@ interface ModActionFormModalPropsRest {
     | "purge-post"
     | "purge-comment";
   onSubmit: (reason: string) => void;
-}
+};
 
 type ModActionFormModalProps = (
   | ModActionFormModalPropsSiteBan
@@ -91,12 +91,12 @@ type ModActionFormModalProps = (
   children?: InfernoNode;
 };
 
-interface ModActionFormFormState {
+type ModActionFormFormState = {
   reason: string;
   daysUntilExpire?: number;
   shouldRemoveOrRestoreData?: boolean;
   shouldPermaBan?: boolean;
-}
+};
 
 function handleReasonChange(
   i: ModActionFormModal,
@@ -113,18 +113,14 @@ function handleExpiryChange(
 }
 
 function handleToggleRemove(i: ModActionFormModal) {
-  i.setState(prev => ({
-    ...prev,
-    shouldRemoveOrRestoreData: !prev.shouldRemoveOrRestoreData,
-  }));
+  i.setState({ shouldRemoveOrRestoreData: !i.state.shouldRemoveOrRestoreData });
 }
 
 function handleTogglePermaBan(i: ModActionFormModal) {
-  i.setState(prev => ({
-    ...prev,
-    shouldPermaBan: !prev.shouldPermaBan,
+  i.setState({
+    shouldPermaBan: !i.state.shouldPermaBan,
     daysUntilExpire: undefined,
-  }));
+  });
 }
 
 function handleSubmit(
@@ -341,190 +337,162 @@ export default class ModActionFormModal extends Component<
   }
 
   get headerText() {
-    switch (this.props.modActionType) {
-      case "site-ban": {
-        return I18NextService.i18n.t(
-          this.props.isBanned ? "unban_with_name" : "ban_with_name",
+    return match(this.props)
+      .with({ modActionType: "site-ban" }, p =>
+        I18NextService.i18n.t(
+          p.isBanned ? "unban_with_name" : "ban_with_name",
           {
-            user: getApubName(this.props.creator),
+            user: getApubName(p.creator),
           },
-        );
-      }
-
-      case "community-ban": {
-        return I18NextService.i18n.t(
-          this.props.isBanned
+        ),
+      )
+      .with({ modActionType: "community-ban" }, p =>
+        I18NextService.i18n.t(
+          p.isBanned
             ? "unban_from_community_with_name"
             : "ban_from_community_with_name",
           {
-            user: getApubName(this.props.creator),
+            user: getApubName(p.creator),
             community: getApubName(
-              this.props.community ?? {
+              p.community ?? {
                 ap_id: "",
                 name: "",
               },
             ),
           },
-        );
-      }
-
-      case "purge-post": {
-        return I18NextService.i18n.t("purge_post");
-      }
-
-      case "purge-comment": {
-        return I18NextService.i18n.t("purge_comment");
-      }
-
-      case "purge-person": {
-        return I18NextService.i18n.t("purge_user_with_name", {
-          user: getApubName(this.props.creator),
-        });
-      }
-
-      case "purge-community": {
-        return I18NextService.i18n.t("purge_community_with_name", {
-          community: getApubName(this.props.community),
-        });
-      }
-
-      case "remove-post": {
-        return I18NextService.i18n.t(
-          this.props.isRemoved ? "restore_post" : "remove_post",
-        );
-      }
-
-      case "remove-comment": {
-        return I18NextService.i18n.t(
-          this.props.isRemoved ? "restore_comment" : "remove_comment",
-        );
-      }
-
-      case "remove-community": {
-        return I18NextService.i18n.t(
-          this.props.isRemoved ? "restore_community" : "remove_community",
-        );
-      }
-
-      case "report-post": {
-        return I18NextService.i18n.t("report_post");
-      }
-
-      case "report-comment": {
-        return I18NextService.i18n.t("report_comment");
-      }
-
-      case "report-message": {
-        return I18NextService.i18n.t("report_message");
-      }
-      case "lock-post": {
-        return I18NextService.i18n.t(
-          this.props.isLocked ? "unlock_post" : "lock_post",
-        );
-      }
-      case "lock-comment": {
-        return I18NextService.i18n.t(
-          this.props.isLocked ? "unlock_comment" : "lock_comment",
-        );
-      }
-      case "warn-post":
-      case "warn-comment": {
-        return I18NextService.i18n.t("warn_user");
-      }
-    }
+        ),
+      )
+      .with({ modActionType: "purge-post" }, () =>
+        I18NextService.i18n.t("purge_post"),
+      )
+      .with({ modActionType: "purge-comment" }, () =>
+        I18NextService.i18n.t("purge_comment"),
+      )
+      .with({ modActionType: "purge-person" }, p =>
+        I18NextService.i18n.t("purge_user_with_name", {
+          user: getApubName(p.creator),
+        }),
+      )
+      .with({ modActionType: "purge-community" }, p =>
+        I18NextService.i18n.t("purge_community_with_name", {
+          community: getApubName(p.community),
+        }),
+      )
+      .with({ modActionType: "remove-post" }, p =>
+        I18NextService.i18n.t(p.isRemoved ? "restore_post" : "remove_post"),
+      )
+      .with({ modActionType: "remove-comment" }, p =>
+        I18NextService.i18n.t(
+          p.isRemoved ? "restore_comment" : "remove_comment",
+        ),
+      )
+      .with({ modActionType: "remove-community" }, p =>
+        I18NextService.i18n.t(
+          p.isRemoved ? "restore_community" : "remove_community",
+        ),
+      )
+      .with({ modActionType: "report-post" }, () =>
+        I18NextService.i18n.t("report_post"),
+      )
+      .with({ modActionType: "report-comment" }, () =>
+        I18NextService.i18n.t("report_comment"),
+      )
+      .with({ modActionType: "report-message" }, () =>
+        I18NextService.i18n.t("report_message"),
+      )
+      .with({ modActionType: "lock-post" }, p =>
+        I18NextService.i18n.t(p.isLocked ? "unlock_post" : "lock_post"),
+      )
+      .with({ modActionType: "lock-comment" }, p =>
+        I18NextService.i18n.t(p.isLocked ? "unlock_comment" : "lock_comment"),
+      )
+      .with(
+        { modActionType: "warn-post" },
+        { modActionType: "warn-comment" },
+        () => I18NextService.i18n.t("warn_user"),
+      )
+      .exhaustive();
   }
 
   get buttonText() {
-    switch (this.props.modActionType) {
-      case "site-ban":
-      case "community-ban": {
-        return I18NextService.i18n.t(this.props.isBanned ? "unban" : "ban");
-      }
-
-      case "purge-post":
-      case "purge-comment":
-      case "purge-community":
-      case "purge-person": {
-        return I18NextService.i18n.t("purge");
-      }
-
-      case "remove-post":
-      case "remove-community":
-      case "remove-comment": {
-        return I18NextService.i18n.t(
-          this.props.isRemoved ? "restore" : "remove",
-        );
-      }
-
-      case "report-post":
-      case "report-comment":
-      case "report-message": {
-        return I18NextService.i18n.t("create_report");
-      }
-      case "lock-post": {
-        return I18NextService.i18n.t(
-          this.props.isLocked ? "unlock_post" : "lock_post",
-        );
-      }
-      case "lock-comment": {
-        return I18NextService.i18n.t(
-          this.props.isLocked ? "unlock_comment" : "lock_comment",
-        );
-      }
-      case "warn-post":
-      case "warn-comment": {
-        return I18NextService.i18n.t("warn_user");
-      }
-    }
+    return match(this.props)
+      .with(
+        { modActionType: "site-ban" },
+        { modActionType: "community-ban" },
+        p => I18NextService.i18n.t(p.isBanned ? "unban" : "ban"),
+      )
+      .with(
+        { modActionType: "purge-post" },
+        { modActionType: "purge-comment" },
+        { modActionType: "purge-community" },
+        { modActionType: "purge-person" },
+        () => I18NextService.i18n.t("purge"),
+      )
+      .with(
+        { modActionType: "remove-post" },
+        { modActionType: "remove-community" },
+        { modActionType: "remove-comment" },
+        p => I18NextService.i18n.t(p.isRemoved ? "restore" : "remove"),
+      )
+      .with(
+        { modActionType: "report-post" },
+        { modActionType: "report-comment" },
+        { modActionType: "report-message" },
+        () => I18NextService.i18n.t("create_report"),
+      )
+      .with({ modActionType: "lock-post" }, p =>
+        I18NextService.i18n.t(p.isLocked ? "unlock_post" : "lock_post"),
+      )
+      .with({ modActionType: "lock-comment" }, p =>
+        I18NextService.i18n.t(p.isLocked ? "unlock_comment" : "lock_comment"),
+      )
+      .with(
+        { modActionType: "warn-post" },
+        { modActionType: "warn-comment" },
+        () => I18NextService.i18n.t("warn_user"),
+      )
+      .exhaustive();
   }
 
   get loadingText() {
-    let translation: NoOptionI18nKeys;
-
-    switch (this.props.modActionType) {
-      case "site-ban":
-      case "community-ban": {
-        return I18NextService.i18n.t(
-          this.props.isBanned ? "unbanning" : "banning",
-          {
-            user: getApubName(this.props.creator),
-          },
-        );
-      }
-
-      case "purge-post":
-      case "purge-comment":
-      case "purge-community":
-      case "purge-person": {
-        translation = "purging";
-        break;
-      }
-
-      case "remove-post":
-      case "remove-community":
-      case "remove-comment": {
-        translation = this.props.isRemoved ? "restoring" : "removing";
-        break;
-      }
-
-      case "report-post":
-      case "report-comment":
-      case "report-message": {
-        translation = "creating_report";
-        break;
-      }
-
-      case "lock-post":
-      case "lock-comment": {
-        translation = this.props.isLocked ? "unlocking" : "locking";
-        break;
-      }
-      case "warn-post":
-      case "warn-comment": {
-        return I18NextService.i18n.t("warn_user");
-      }
-    }
-
-    return I18NextService.i18n.t(translation);
+    return match(this.props)
+      .with(
+        { modActionType: "site-ban" },
+        { modActionType: "community-ban" },
+        p =>
+          I18NextService.i18n.t(p.isBanned ? "unbanning" : "banning", {
+            user: getApubName(p.creator),
+          }),
+      )
+      .with(
+        { modActionType: "purge-post" },
+        { modActionType: "purge-comment" },
+        { modActionType: "purge-community" },
+        { modActionType: "purge-person" },
+        () => I18NextService.i18n.t("purging"),
+      )
+      .with(
+        { modActionType: "remove-post" },
+        { modActionType: "remove-community" },
+        { modActionType: "remove-comment" },
+        p => I18NextService.i18n.t(p.isRemoved ? "restoring" : "removing"),
+      )
+      .with(
+        { modActionType: "report-post" },
+        { modActionType: "report-comment" },
+        { modActionType: "report-message" },
+        () => I18NextService.i18n.t("creating_report"),
+      )
+      .with(
+        { modActionType: "lock-post" },
+        { modActionType: "lock-comment" },
+        p => I18NextService.i18n.t(p.isLocked ? "unlocking" : "locking"),
+      )
+      .with(
+        { modActionType: "warn-post" },
+        { modActionType: "warn-comment" },
+        () => I18NextService.i18n.t("warn_user"),
+      )
+      .exhaustive();
   }
 }

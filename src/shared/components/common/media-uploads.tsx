@@ -1,10 +1,4 @@
-import { Component } from "inferno";
-import {
-  LocalImage,
-  LocalImageView,
-  MyUserInfo,
-  PagedResponse,
-} from "lemmy-js-client";
+import { LocalImage, LocalImageView, MyUserInfo } from "lemmy-js-client";
 import { HttpService, I18NextService } from "../../services";
 import { PersonListing } from "../person/person-listing";
 import { MomentTime } from "./moment-time";
@@ -15,101 +9,104 @@ import { ResponsiveTableRowHeader, TableHr } from "./tables";
 import classNames from "classnames";
 import { Separator } from "./separators";
 
-interface Props {
-  uploads: PagedResponse<LocalImageView>;
+type MediaUploadsProps = {
+  uploads: LocalImageView[];
   showUploader?: boolean;
   myUserInfo: MyUserInfo | undefined;
+};
+
+export function MediaUploads({
+  uploads,
+  showUploader,
+  myUserInfo,
+}: MediaUploadsProps) {
+  const cols = "col-6 col-md-3";
+  const imageCols = "col-12 col-md-3";
+
+  return (
+    <div className="media-uploads">
+      <div className="d-none d-md-block">
+        <div className="row">
+          {showUploader && (
+            <div className={`${cols} fw-bold`}>
+              {I18NextService.i18n.t("uploader")}
+            </div>
+          )}
+          <div className={`${cols} fw-bold`}>
+            {I18NextService.i18n.t("time")}
+          </div>
+        </div>
+        <TableHr />
+      </div>
+      {uploads.map(i => (
+        <>
+          <div className="row" key={i.local_image.pictrs_alias}>
+            {showUploader && (
+              <>
+                <ResponsiveTableRowHeader title={"uploader"} />
+                <div className={cols}>
+                  <PersonListing
+                    person={i.person}
+                    banned={false}
+                    myUserInfo={myUserInfo}
+                    muted={false}
+                  />
+                </div>
+              </>
+            )}
+            <ResponsiveTableRowHeader title={"time"} />
+            <div className={cols}>
+              <MomentTime published={i.local_image.published_at} />
+            </div>
+            <div className={imageCols}>
+              <PictrsImage
+                src={buildImageUrl(i.local_image.pictrs_alias)}
+                type="large_thumbnail"
+              />
+            </div>
+            <div className={classNames(imageCols, "my-2 my-md-0")}>
+              <DeleteImageBtn image={i.local_image} />
+            </div>
+            <Separator />
+          </div>
+        </>
+      ))}
+    </div>
+  );
 }
 
-export class MediaUploads extends Component<Props, never> {
-  render() {
-    const images = this.props.uploads.items;
+type DeleteImageBtnProps = {
+  image: LocalImage;
+};
+function DeleteImageBtn({ image }: DeleteImageBtnProps) {
+  return (
+    <div className="d-grid gap-2 d-md-block">
+      <button
+        onClick={() => handleDeleteImage(image)}
+        className="btn btn-danger"
+      >
+        {I18NextService.i18n.t("delete")}
+      </button>
+    </div>
+  );
+}
 
-    const cols = "col-6 col-md-3";
-    const imageCols = "col-12 col-md-3";
-
-    return (
-      <div className="media-uploads">
-        <div className="d-none d-md-block">
-          <div className="row">
-            {this.props.showUploader && (
-              <div className={`${cols} fw-bold`}>
-                {I18NextService.i18n.t("uploader")}
-              </div>
-            )}
-            <div className={`${cols} fw-bold`}>
-              {I18NextService.i18n.t("time")}
-            </div>
-          </div>
-          <TableHr />
-        </div>
-        {images.map(i => (
-          <>
-            <div className="row" key={i.local_image.pictrs_alias}>
-              {this.props.showUploader && (
-                <>
-                  <ResponsiveTableRowHeader title={"uploader"} />
-                  <div className={cols}>
-                    <PersonListing
-                      person={i.person}
-                      banned={false}
-                      myUserInfo={this.props.myUserInfo}
-                      muted={false}
-                    />
-                  </div>
-                </>
-              )}
-              <ResponsiveTableRowHeader title={"time"} />
-              <div className={cols}>
-                <MomentTime published={i.local_image.published_at} />
-              </div>
-              <div className={imageCols}>
-                <PictrsImage
-                  src={buildImageUrl(i.local_image.pictrs_alias)}
-                  type="large_thumbnail"
-                />
-              </div>
-              <div className={classNames(imageCols, "my-2 my-md-0")}>
-                {this.deleteImageBtn(i.local_image)}
-              </div>
-              <Separator />
-            </div>
-          </>
-        ))}
-      </div>
-    );
-  }
-
-  deleteImageBtn(image: LocalImage) {
-    return (
-      <div className="d-grid gap-2 d-md-block">
-        <button
-          onClick={() => this.handleDeleteImage(image)}
-          className="btn btn-danger"
-        >
-          {I18NextService.i18n.t("delete")}
-        </button>
-      </div>
-    );
-  }
-
-  async handleDeleteImage(image: LocalImage) {
-    const filename = image.pictrs_alias;
-    const res = await HttpService.client.deleteMedia({ filename });
-    if (res.state === "success") {
-      const deletePictureText = I18NextService.i18n.t("picture_deleted", {
+async function handleDeleteImage(image: LocalImage) {
+  const filename = image.pictrs_alias;
+  const res = await HttpService.client.deleteMedia({ filename });
+  if (res.state === "success") {
+    const deletePictureText = I18NextService.i18n.t("picture_deleted", {
+      filename,
+    });
+    toast(deletePictureText);
+  } else if (res.state === "failed") {
+    const failedDeletePictureText = I18NextService.i18n.t(
+      "failed_to_delete_picture",
+      {
         filename,
-      });
-      toast(deletePictureText);
-    } else if (res.state === "failed") {
-      const failedDeletePictureText = I18NextService.i18n.t(
-        "failed_to_delete_picture",
-        {
-          filename,
-        },
-      );
-      toast(failedDeletePictureText, "danger");
-    }
+      },
+    );
+    toast(failedDeletePictureText, "danger");
   }
 }
 

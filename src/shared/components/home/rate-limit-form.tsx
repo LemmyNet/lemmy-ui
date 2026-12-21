@@ -5,6 +5,7 @@ import { EditSite, LocalSiteRateLimit } from "lemmy-js-client";
 import { I18NextService } from "../../services";
 import { Icon, Spinner } from "../common/icon";
 import Tabs from "../common/tabs";
+import { create } from "mutative";
 
 const rateLimitTypes = [
   "message",
@@ -82,13 +83,11 @@ function handleMaxRequestsChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   const limit: keyof RateLimitFormState["form"] = `${rateLimitType}_max_requests`;
-  i.setState(prev => ({
-    ...prev,
-    form: {
-      ...prev.form,
-      [limit]: Number(event.target.value),
-    },
-  }));
+  i.setState(
+    create(draft => {
+      draft.form[limit] = Number(event.target.value);
+    }),
+  );
 }
 
 function handleIntervalSecondsChange(
@@ -96,13 +95,13 @@ function handleIntervalSecondsChange(
   rateLimitType: RateLimitType,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(prev => ({
-    ...prev,
-    form: {
-      ...prev.form,
-      [`${rateLimitType}_interval_seconds`]: Number(event.target.value),
-    },
-  }));
+  i.setState(
+    create(draft => {
+      draft.form[`${rateLimitType}_interval_seconds`] = Number(
+        event.target.value,
+      );
+    }),
+  );
 }
 
 function submitRateLimitForm(

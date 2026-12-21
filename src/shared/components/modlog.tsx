@@ -56,7 +56,6 @@ import { PersonListing } from "./person/person-listing";
 import { getHttpBaseInternal } from "../utils/env";
 import { IRoutePropsWithFetch } from "@utils/routes";
 import { isBrowser } from "@utils/browser";
-import { LoadingEllipses } from "./common/loading-ellipses";
 import { PaginatorCursor } from "./common/paginator-cursor";
 import { ResponsiveTableRowHeader, TableHr } from "./common/tables";
 import { NoOptionI18nKeys } from "i18next";
@@ -64,6 +63,8 @@ import { ModlogKindFilterDropdown } from "./common/modlog-kind-filter-dropdown";
 import { FilterChipSelect } from "./common/filter-chip-select";
 import { FilterChipCheckbox } from "./common/filter-chip-checkbox";
 import { Separator } from "./common/separators";
+import { match } from "ts-pattern";
+import { ErrorComponent, ListView } from "./common/list-view";
 
 const TIME_COLS = "col-6 col-md-2";
 const MOD_COLS = "col-6 col-md-4";
@@ -146,8 +147,9 @@ export function processModlogEntry(
     target_post,
   } = view;
 
-  switch (view.modlog.kind) {
-    case "admin_allow_instance": {
+  return match(view.modlog.kind)
+    .returnType<ModlogEntry>()
+    .with("admin_allow_instance", () => {
       return {
         modlog,
         moderator,
@@ -158,9 +160,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_block_instance": {
+    })
+    .with("admin_block_instance", () => {
       return {
         modlog,
         moderator,
@@ -171,9 +172,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_purge_comment": {
+    })
+    .with("admin_purge_comment", () => {
       return {
         modlog,
         moderator,
@@ -191,9 +191,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_purge_community": {
+    })
+    .with("admin_purge_community", () => {
       return {
         modlog,
         moderator,
@@ -208,9 +207,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_purge_person": {
+    })
+    .with("admin_purge_person", () => {
       return {
         modlog,
         moderator,
@@ -225,9 +223,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_purge_post": {
+    })
+    .with("admin_purge_post", () => {
       return {
         modlog,
         moderator,
@@ -247,9 +244,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_add": {
+    })
+    .with("admin_add", () => {
       return {
         modlog,
         moderator,
@@ -268,9 +264,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_add_to_community": {
+    })
+    .with("mod_add_to_community", () => {
       return {
         modlog,
         moderator,
@@ -296,9 +291,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_ban": {
+    })
+    .with("admin_ban", () => {
       return {
         modlog,
         moderator,
@@ -333,9 +327,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_ban_from_community": {
+    })
+    .with("mod_ban_from_community", () => {
       return {
         modlog,
         moderator,
@@ -378,9 +371,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_change_community_visibility": {
+    })
+    .with("mod_change_community_visibility", () => {
       return {
         modlog,
         moderator,
@@ -397,9 +389,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_feature_post_community": {
+    })
+    .with("mod_feature_post_community", () => {
       return {
         modlog,
         moderator,
@@ -419,9 +410,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_feature_post_site": {
+    })
+    .with("admin_feature_post_site", () => {
       return {
         modlog,
         moderator,
@@ -435,9 +425,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_lock_post": {
+    })
+    .with("mod_lock_post", () => {
       return {
         modlog,
         moderator,
@@ -456,9 +445,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_remove_comment": {
+    })
+    .with("mod_remove_comment", () => {
       return {
         modlog,
         moderator,
@@ -489,9 +477,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_lock_comment": {
+    })
+    .with("mod_lock_comment", () => {
       return {
         modlog,
         moderator,
@@ -522,9 +509,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "admin_remove_community": {
+    })
+    .with("admin_remove_community", () => {
       return {
         modlog,
         moderator,
@@ -547,9 +533,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_remove_post": {
+    })
+    .with("mod_remove_post", () => {
       return {
         modlog,
         moderator,
@@ -568,9 +553,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_transfer_community": {
+    })
+    .with("mod_transfer_community", () => {
       return {
         modlog,
         moderator,
@@ -596,9 +580,8 @@ export function processModlogEntry(
           </>
         ),
       };
-    }
-
-    case "mod_warn_comment":
+    })
+    .with("mod_warn_comment", () => {
       return {
         modlog,
         moderator,
@@ -623,8 +606,8 @@ export function processModlogEntry(
           </>
         ),
       };
-
-    case "mod_warn_post":
+    })
+    .with("mod_warn_post", () => {
       return {
         modlog,
         moderator,
@@ -647,7 +630,8 @@ export function processModlogEntry(
           </>
         ),
       };
-  }
+    })
+    .exhaustive();
 }
 
 const Filter = ({
@@ -826,12 +810,10 @@ export class Modlog extends Component<ModlogRouteProps, ModlogState> {
     }
   }
 
-  get combined() {
-    const res = this.state.res;
-    const combined = res.state === "success" ? res.data.items : [];
+  combined(items: ModlogView[]) {
     const { myUserInfo } = this.isoData;
 
-    return combined.map(i => {
+    return items.map(i => {
       const {
         modlog: { published_at },
         moderator,
@@ -886,21 +868,6 @@ export class Modlog extends Component<ModlogRouteProps, ModlogState> {
   }
 
   render() {
-    const {
-      loadingModSearch,
-      loadingUserSearch,
-      loadingCommunitySearch,
-      userSearchOptions,
-      modSearchOptions,
-      communitySearchOptions,
-    } = this.state;
-    const { actionType, modId, userId, communityId, bulkActionParentId } =
-      this.props;
-
-    const communityState = this.state.communityRes.state;
-    const communityResp =
-      communityState === "success" && this.state.communityRes.data;
-
     htmlTags({
       head: this.props.head,
       title: this.documentTitle,
@@ -923,94 +890,106 @@ export class Modlog extends Component<ModlogRouteProps, ModlogState> {
             #<strong>#</strong>#
           </T>
         </div>
-        {communityId && (
-          <h5>
-            {communityResp ? (
-              <>
-                <Link
-                  className="text-body"
-                  to={
-                    communityLink(communityResp.community_view.community).link
-                  }
-                >
-                  {communityLink(communityResp.community_view.community).link}
-                </Link>{" "}
-                <span>{I18NextService.i18n.t("modlog")}</span>
-              </>
-            ) : (
-              communityState === "loading" && (
-                <>
-                  <LoadingEllipses />
-                  &nbsp;
-                </>
-              )
-            )}
-          </h5>
-        )}
-        <div className="row row-cols-auto align-items-center g-3 mb-2">
-          <div className="col">
-            <ModlogKindFilterDropdown
-              currentOption={actionType}
-              onSelect={val => handleFilterActionChange(this, val)}
-            />
-          </div>
-          <div className="col">
-            <Filter
-              title="all_users"
-              onChange={choices => handleUserChange(this, choices)}
-              onSearch={text => handleSearchUsers(this, text)}
-              value={userId}
-              options={userSearchOptions}
-              loading={loadingUserSearch}
-            />
-          </div>
-          <div className="col">
-            <Filter
-              title="all_communities"
-              onChange={choices => handleCommunityChange(this, choices)}
-              onSearch={text => handleSearchCommunities(this, text)}
-              value={communityId}
-              options={communitySearchOptions}
-              loading={loadingCommunitySearch}
-            />
-          </div>
-          {this.amAdminOrMod && (
-            <div className="col">
-              <Filter
-                title="all_mods"
-                onChange={choices => handleModChange(this, choices)}
-                onSearch={text => handleSearchMods(this, text)}
-                value={modId}
-                options={modSearchOptions}
-                loading={loadingModSearch}
-              />
-            </div>
-          )}
-          {bulkActionParentId && (
-            <div className="col">
-              <FilterChipCheckbox
-                option="children_for_modlog_item"
-                isChecked={false}
-                onCheck={_ => handleClearBulkActionParentId(this)}
-              />
-            </div>
-          )}
-        </div>
+        {this.renderCommunityHeader()}
+        {this.renderFilters()}
         {this.renderModlogTable()}
       </div>
     );
   }
 
-  renderModlogTable(): InfernoNode | void {
-    switch (this.state.res.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        return (
+  renderCommunityHeader(): InfernoNode {
+    const node = match(this.state.communityRes)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "loading" }, () => <Spinner large />)
+
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, req => (
+        <h5>
+          <>
+            <Link
+              className="text-body"
+              to={communityLink(req.data.community_view.community).link}
+            >
+              {communityLink(req.data.community_view.community).link}
+            </Link>{" "}
+            <span>{I18NextService.i18n.t("modlog")}</span>
+          </>
+        </h5>
+      ));
+    return this.props.communityId ? node : <></>;
+  }
+
+  renderFilters(): InfernoNode {
+    const {
+      loadingModSearch,
+      loadingUserSearch,
+      loadingCommunitySearch,
+      userSearchOptions,
+      modSearchOptions,
+      communitySearchOptions,
+    } = this.state;
+    const { actionType, modId, userId, communityId, bulkActionParentId } =
+      this.props;
+
+    return (
+      <div className="row row-cols-auto align-items-center g-3 mb-2">
+        <div className="col">
+          <ModlogKindFilterDropdown
+            currentOption={actionType}
+            onSelect={val => handleFilterActionChange(this, val)}
+          />
+        </div>
+        <div className="col">
+          <Filter
+            title="all_users"
+            onChange={choices => handleUserChange(this, choices)}
+            onSearch={text => handleSearchUsers(this, text)}
+            value={userId}
+            options={userSearchOptions}
+            loading={loadingUserSearch}
+          />
+        </div>
+        <div className="col">
+          <Filter
+            title="all_communities"
+            onChange={choices => handleCommunityChange(this, choices)}
+            onSearch={text => handleSearchCommunities(this, text)}
+            value={communityId}
+            options={communitySearchOptions}
+            loading={loadingCommunitySearch}
+          />
+        </div>
+        {this.amAdminOrMod && (
+          <div className="col">
+            <Filter
+              title="all_mods"
+              onChange={choices => handleModChange(this, choices)}
+              onSearch={text => handleSearchMods(this, text)}
+              value={modId}
+              options={modSearchOptions}
+              loading={loadingModSearch}
+            />
+          </div>
+        )}
+        {bulkActionParentId && (
+          <div className="col">
+            <FilterChipCheckbox
+              option="children_for_modlog_item"
+              isChecked={false}
+              onCheck={_ => handleClearBulkActionParentId(this)}
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  renderModlogTable(): InfernoNode {
+    return (
+      <ListView
+        state={this.state.res}
+        loadingNode={<Spinner large />}
+        renderItems={items => (
           <>
             <div id="modlog_table">
               <div className="d-none d-md-block">
@@ -1027,7 +1006,7 @@ export class Modlog extends Component<ModlogRouteProps, ModlogState> {
                 </div>
                 <TableHr />
               </div>
-              {this.combined}
+              {this.combined(items)}
             </div>
             <PaginatorCursor
               current={this.props.cursor}
@@ -1035,9 +1014,9 @@ export class Modlog extends Component<ModlogRouteProps, ModlogState> {
               onPageChange={cursor => handlePageChange(this, cursor)}
             />
           </>
-        );
-      }
-    }
+        )}
+      />
+    );
   }
 
   get modlogItemsCount(): number {

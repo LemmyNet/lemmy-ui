@@ -91,6 +91,8 @@ import { FilterChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import classNames from "classnames";
 import { NotificationStatusIndicator } from "../notifications/notification-status-indicator";
+import { create } from "mutative";
+import { match } from "ts-pattern";
 
 const messageTypeOptions: FilterOption<NotificationTypeFilter>[] = [
   { value: "all", i18n: "all" },
@@ -296,156 +298,146 @@ export class Notifications extends Component<
   // A NotificationWrapper should display a checkmark that exists outside the component.
   renderItemType(item: NotificationView) {
     const siteRes = this.state.siteRes;
-    const data = item.data;
     const myUserInfo = this.isoData.myUserInfo;
 
-    switch (data.type_) {
-      case "comment":
-        return (
-          <CommentNode
-            key={item.notification.id}
-            node={commentToFlatNode(data)}
-            createLoading={itemLoading(this.state.createCommentRes)}
-            editLoading={itemLoading(this.state.editCommentRes)}
-            voteLoading={itemLoading(this.state.voteCommentRes)}
-            fetchChildrenLoading={undefined}
-            viewType={"flat"}
-            showCommunity
-            showContext
-            hideImages={false}
-            read={item.notification.read}
-            showMarkRead="main_bar"
-            showBadgeForPostCreator={false}
-            mutePersonName={false}
-            muteCommunityName
-            hideAvatar
-            noBorder
-            markReadLoading={itemLoading(this.state.markCommentReadLoadingRes)}
-            allLanguages={siteRes.all_languages}
-            siteLanguages={siteRes.discussion_languages}
-            myUserInfo={myUserInfo}
-            localSite={siteRes.site_view.local_site}
-            admins={this.isoData.siteRes.admins}
-            onSaveComment={form => handleSaveComment(this, form)}
-            onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
-            onBlockCommunity={form => handleBlockCommunity(form, myUserInfo)}
-            onDeleteComment={form => handleDeleteComment(this, form)}
-            onRemoveComment={form => handleRemoveComment(this, form)}
-            onCommentVote={form => handleCommentVote(this, form)}
-            onCommentReport={form => handleCommentReport(form)}
-            onDistinguishComment={form => handleDistinguishComment(this, form)}
-            onAddModToCommunity={form => handleAddModToCommunity(form)}
-            onAddAdmin={form => handleAddAdmin(this, form)}
-            onTransferCommunity={form => handleTransferCommunity(form)}
-            onPurgeComment={form => handlePurgeComment(this, form)}
-            onPurgePerson={form => handlePurgePerson(this, form)}
-            onBanPersonFromCommunity={form =>
-              handleBanFromCommunity(this, form)
-            }
-            onBanPerson={form => handleBanPerson(this, form)}
-            onCreateComment={form => handleCreateComment(this, form)}
-            onEditComment={form => handleEditComment(this, form)}
-            onPersonNote={form => handlePersonNote(this, form)}
-            onLockComment={form => handleLockComment(this, form)}
-            onWarnComment={form => handleWarnComment(form)}
-            onMarkRead={(id, read) => handleMarkCommentAsRead(this, id, read)}
-            onFetchChildren={() => {}}
-          />
-        );
-      case "private_message":
-        return (
-          <PrivateMessage
-            key={item.notification.id}
-            private_message_view={data}
-            read={item.notification.read}
-            myUserInfo={myUserInfo}
-            imageUploadDisabled={
-              siteRes.site_view.local_site.image_upload_disabled
-            }
-            onDelete={form => handleDeleteMessage(this, form)}
-            onReport={form => handleMessageReport(form)}
-            onCreate={form => handleCreateMessage(this, form)}
-            onEdit={form => handleEditMessage(this, form)}
-            onMarkRead={(id, read) => handleMarkMessageAsRead(this, id, read)}
-            createOrEditLoading={
-              itemLoading(this.state.privateMessageRes) ===
-              data.private_message.id
-            }
-            deleteLoading={
-              itemLoading(this.state.privateMessageDeleteRes) ===
-              data.private_message.id
-            }
-            readLoading={
-              itemLoading(this.state.privateMessageReadRes) ===
-              data.private_message.id
-            }
-          />
-        );
-      case "post":
-        return (
-          myUserInfo && (
-            <PostListing
-              postView={data}
-              notificationRead={item.notification.read}
-              markReadLoading={
-                itemLoading(this.state.markPostReadLoadingRes) === data.post.id
-              }
-              topBorder
-              voteLoading={false}
-              showCommunity
-              showCrossPosts="show_separately"
-              enableNsfw={enableNsfw(this.isoData.siteRes)}
-              showAdultConsentModal={this.isoData.showAdultConsentModal}
-              allLanguages={[]}
-              siteLanguages={[]}
-              hideImage
-              myUserInfo={myUserInfo}
-              localSite={this.isoData.siteRes.site_view.local_site}
-              admins={this.isoData.siteRes.admins}
-              postListingMode="small_card"
-              crossPosts={[]}
-              showBody={"preview"}
-              mutePersonName={false}
-              muteCommunityName
-              hideAvatar={false}
-              viewOnly
-              onPostVote={() => {}}
-              onPostReport={() => {}}
-              onBlockPerson={() => {}}
-              onBlockCommunity={() => {}}
-              onLockPost={() => {}}
-              onWarnPost={form => handleWarnPost(form)}
-              onDeletePost={() => {}}
-              onRemovePost={() => {}}
-              onSavePost={() => {}}
-              onFeaturePost={() => {}}
-              onPurgePerson={() => {}}
-              onPurgePost={() => {}}
-              onBanPersonFromCommunity={() => {}}
-              onBanPerson={() => {}}
-              onAddModToCommunity={() => {}}
-              onAddAdmin={() => {}}
-              onTransferCommunity={() => {}}
-              onHidePost={() => {}}
-              showMarkRead="main_bar"
-              disableAutoMarkAsRead
-              onMarkPostAsRead={form => handleMarkPostAsRead(this, form)}
-              onPersonNote={form => handlePersonNote(this, form)}
-              onScrollIntoCommentsClick={() => {}}
-            />
-          )
-        );
-      case "mod_action": {
-        return (
-          <NotificationModlogItem
-            notification={item.notification}
-            modlog_view={data}
-            myUserInfo={myUserInfo}
-            onMarkRead={form => handleMarkNotificationAsRead(this, form)}
-          />
-        );
-      }
-    }
+    return match(item)
+      .with({ data: { type_: "comment" } }, item => (
+        <CommentNode
+          key={item.notification.id}
+          node={commentToFlatNode(item.data)}
+          createLoading={itemLoading(this.state.createCommentRes)}
+          editLoading={itemLoading(this.state.editCommentRes)}
+          voteLoading={itemLoading(this.state.voteCommentRes)}
+          fetchChildrenLoading={undefined}
+          viewType={"flat"}
+          showCommunity
+          showContext
+          hideImages={false}
+          read={item.notification.read}
+          showMarkRead="main_bar"
+          showBadgeForPostCreator={false}
+          mutePersonName={false}
+          muteCommunityName
+          hideAvatar
+          noBorder
+          markReadLoading={itemLoading(this.state.markCommentReadLoadingRes)}
+          allLanguages={siteRes.all_languages}
+          siteLanguages={siteRes.discussion_languages}
+          myUserInfo={myUserInfo}
+          localSite={siteRes.site_view.local_site}
+          admins={this.isoData.siteRes.admins}
+          onSaveComment={form => handleSaveComment(this, form)}
+          onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
+          onBlockCommunity={form => handleBlockCommunity(form, myUserInfo)}
+          onDeleteComment={form => handleDeleteComment(this, form)}
+          onRemoveComment={form => handleRemoveComment(this, form)}
+          onCommentVote={form => handleCommentVote(this, form)}
+          onCommentReport={form => handleCommentReport(form)}
+          onDistinguishComment={form => handleDistinguishComment(this, form)}
+          onAddModToCommunity={form => handleAddModToCommunity(form)}
+          onAddAdmin={form => handleAddAdmin(this, form)}
+          onTransferCommunity={form => handleTransferCommunity(form)}
+          onPurgeComment={form => handlePurgeComment(this, form)}
+          onPurgePerson={form => handlePurgePerson(this, form)}
+          onBanPersonFromCommunity={form => handleBanFromCommunity(this, form)}
+          onBanPerson={form => handleBanPerson(this, form)}
+          onCreateComment={form => handleCreateComment(this, form)}
+          onEditComment={form => handleEditComment(this, form)}
+          onPersonNote={form => handlePersonNote(this, form)}
+          onLockComment={form => handleLockComment(this, form)}
+          onWarnComment={form => handleWarnComment(form)}
+          onMarkRead={(id, read) => handleMarkCommentAsRead(this, id, read)}
+          onFetchChildren={() => {}}
+        />
+      ))
+      .with({ data: { type_: "private_message" } }, item => (
+        <PrivateMessage
+          key={item.notification.id}
+          private_message_view={item.data}
+          read={item.notification.read}
+          myUserInfo={myUserInfo}
+          imageUploadDisabled={
+            siteRes.site_view.local_site.image_upload_disabled
+          }
+          onDelete={form => handleDeleteMessage(this, form)}
+          onReport={form => handleMessageReport(form)}
+          onCreate={form => handleCreateMessage(this, form)}
+          onEdit={form => handleEditMessage(this, form)}
+          onMarkRead={(id, read) => handleMarkMessageAsRead(this, id, read)}
+          createOrEditLoading={
+            itemLoading(this.state.privateMessageRes) ===
+            item.data.private_message.id
+          }
+          deleteLoading={
+            itemLoading(this.state.privateMessageDeleteRes) ===
+            item.data.private_message.id
+          }
+          readLoading={
+            itemLoading(this.state.privateMessageReadRes) ===
+            item.data.private_message.id
+          }
+        />
+      ))
+      .with({ data: { type_: "post" } }, item => (
+        <PostListing
+          postView={item.data}
+          notificationRead={item.notification.read}
+          markReadLoading={
+            itemLoading(this.state.markPostReadLoadingRes) === item.data.post.id
+          }
+          topBorder
+          voteLoading={false}
+          showCommunity
+          showCrossPosts="show_separately"
+          enableNsfw={enableNsfw(this.isoData.siteRes)}
+          showAdultConsentModal={this.isoData.showAdultConsentModal}
+          allLanguages={[]}
+          siteLanguages={[]}
+          hideImage
+          myUserInfo={myUserInfo}
+          localSite={this.isoData.siteRes.site_view.local_site}
+          admins={this.isoData.siteRes.admins}
+          postListingMode="small_card"
+          crossPosts={[]}
+          showBody={"preview"}
+          mutePersonName={false}
+          muteCommunityName
+          hideAvatar={false}
+          viewOnly
+          onPostVote={() => {}}
+          onPostReport={() => {}}
+          onBlockPerson={() => {}}
+          onBlockCommunity={() => {}}
+          onLockPost={() => {}}
+          onWarnPost={form => handleWarnPost(form)}
+          onDeletePost={() => {}}
+          onRemovePost={() => {}}
+          onSavePost={() => {}}
+          onFeaturePost={() => {}}
+          onPurgePerson={() => {}}
+          onPurgePost={() => {}}
+          onBanPersonFromCommunity={() => {}}
+          onBanPerson={() => {}}
+          onAddModToCommunity={() => {}}
+          onAddAdmin={() => {}}
+          onTransferCommunity={() => {}}
+          onHidePost={() => {}}
+          showMarkRead="main_bar"
+          disableAutoMarkAsRead
+          onMarkPostAsRead={form => handleMarkPostAsRead(this, form)}
+          onPersonNote={form => handlePersonNote(this, form)}
+          onScrollIntoCommentsClick={() => {}}
+        />
+      ))
+      .with({ data: { type_: "mod_action" } }, item => (
+        <NotificationModlogItem
+          notification={item.notification}
+          modlog_view={item.data}
+          myUserInfo={myUserInfo}
+          onMarkRead={form => handleMarkNotificationAsRead(this, form)}
+        />
+      ))
+      .exhaustive();
   }
 
   renderStatusIndicatorAndItem(item: NotificationView): InfernoNode {
@@ -478,7 +470,7 @@ export class Notifications extends Component<
     return (
       <ListView
         state={notifsRes}
-        renderItem={r => this.renderStatusIndicatorAndItem(r)}
+        renderItems={items => items.map(i => this.renderItemType(i))}
         emptyIcon="bell"
         emptyTranslationKey="no_notifications_unread"
         loadingNode={<CommentsLoadingSkeleton />}
@@ -533,29 +525,24 @@ export class Notifications extends Component<
   }
 
   findAndUpdateMessage(res: RequestState<PrivateMessageResponse>) {
-    this.setState(s => {
-      if (s.notifsRes.state === "success" && res.state === "success") {
-        const notif = s.notifsRes.data.items.find(
-          n =>
-            n.data.type_ === "private_message" &&
-            n.data.private_message.id ===
-              res.data.private_message_view.private_message.id,
-        );
-        s.notifsRes.data.items = s.notifsRes.data.items.map(n => {
-          if (n !== notif) {
-            return n;
-          }
-          return {
-            notification: { ...n.notification },
-            data: {
+    this.setState(
+      create(draft => {
+        if (draft.notifsRes.state === "success" && res.state === "success") {
+          const notifIndex = draft.notifsRes.data.items.findIndex(
+            n =>
+              n.data.type_ === "private_message" &&
+              n.data.private_message.id ===
+                res.data.private_message_view.private_message.id,
+          );
+          if (notifIndex !== -1) {
+            draft.notifsRes.data.items[notifIndex].data = {
               type_: "private_message",
               ...res.data.private_message_view,
-            },
-          };
-        });
-      }
-      return s;
-    });
+            };
+          }
+        }
+      }),
+    );
   }
 
   updateBanFromCommunity(
@@ -565,58 +552,41 @@ export class Notifications extends Component<
   ) {
     // Maybe not necessary
     if (banRes.state === "success") {
-      this.setState(s => {
-        if (s.notifsRes.state === "success") {
-          s.notifsRes.data.items = s.notifsRes.data.items.map(c => {
-            const notif: NotificationView = {
-              notification: { ...c.notification },
-              data: { ...c.data },
-            };
-            switch (notif.data.type_) {
-              case "comment":
-              case "post":
-                {
-                  if (
-                    notif.data.community.id === communityId &&
-                    notif.data.creator.id === banRes.data.person_view.person.id
-                  ) {
-                    notif.data.creator_banned_from_community = banned;
-
-                    break;
-                  }
+      this.setState(
+        create(draft => {
+          if (draft.notifsRes.state === "success") {
+            draft.notifsRes.data.items.forEach(c => {
+              match(c.data).with({ type_: "comment" }, { type_: "post" }, c => {
+                if (
+                  c.community.id === communityId &&
+                  c.creator.id === banRes.data.person_view.person.id
+                ) {
+                  c.creator_banned_from_community = banned;
                 }
-                return notif;
-            }
-            return c;
-          });
-        }
-        return { notifsRes: s.notifsRes };
-      });
+              });
+            });
+          }
+        }),
+      );
     }
   }
 
   updateBan(banRes: RequestState<PersonResponse>, banned: boolean) {
     // Maybe not necessary
     if (banRes.state === "success") {
-      this.setState(s => {
-        if (s.notifsRes.state === "success") {
-          s.notifsRes.data.items = s.notifsRes.data.items.map(c => {
-            const notif: NotificationView = {
-              notification: { ...c.notification },
-              data: { ...c.data },
-            };
-            switch (notif.data.type_) {
-              case "comment":
-              case "post": {
-                notif.data.creator_banned = banned;
-                break;
-              }
-            }
-            return notif;
-          });
-        }
-        return { notifsRes: s.notifsRes };
-      });
+      this.setState(
+        create(draft => {
+          if (draft.notifsRes.state === "success") {
+            draft.notifsRes.data.items.forEach(c => {
+              match(c.data).with({ type_: "comment" }, { type_: "post" }, c => {
+                if (c.creator.id === banRes.data.person_view.person.id) {
+                  c.creator_banned_from_community = banned;
+                }
+              });
+            });
+          }
+        }),
+      );
     }
   }
 
@@ -630,25 +600,23 @@ export class Notifications extends Component<
 
   // A weird case, since you have only replies and mentions, not comment responses
   findAndUpdateComment(res: RequestState<CommentResponse>) {
-    this.setState(s => {
-      if (s.notifsRes.state === "success" && res.state === "success") {
-        const notif = s.notifsRes.data.items.find(
-          n =>
-            n.data.type_ === "comment" &&
-            n.data.comment.id === res.data.comment_view.comment.id,
-        );
-        s.notifsRes.data.items = s.notifsRes.data.items.map(n => {
-          if (n !== notif) {
-            return n;
+    this.setState(
+      create(draft => {
+        if (draft.notifsRes.state === "success" && res.state === "success") {
+          const notifIndex = draft.notifsRes.data.items.findIndex(
+            n =>
+              n.data.type_ === "comment" &&
+              n.data.comment.id === res.data.comment_view.comment.id,
+          );
+          if (notifIndex !== -1) {
+            draft.notifsRes.data.items[notifIndex].data = {
+              type_: "comment",
+              ...res.data.comment_view,
+            };
           }
-          return {
-            notification: { ...n.notification },
-            data: { type_: "comment", ...res.data.comment_view },
-          };
-        });
-      }
-      return s;
-    });
+        }
+      }),
+    );
   }
 }
 
@@ -683,20 +651,15 @@ async function handleMarkAllAsRead(i: Notifications) {
     await HttpService.client.markAllNotificationsAsRead();
 
   if (markAllAsReadRes.state === "success") {
-    i.setState(s => {
-      if (s.notifsRes.state === "success") {
-        s.notifsRes.data.items = s.notifsRes.data.items.map(nv => {
-          const a = {
-            notification: { ...nv.notification },
-            data: { ...nv.data },
-          };
-          setRead(a, true);
-          return a;
-        });
-      }
-      // Refetch to reload the data
-      return { notifsRes: s.notifsRes, markAllAsReadRes };
-    });
+    i.setState(
+      create(draft => {
+        if (draft.notifsRes.state === "success") {
+          draft.notifsRes.data.items.forEach(nv => {
+            setRead(nv, true);
+          });
+        }
+      }),
+    );
     await i.refetch();
   } else {
     i.setState({ markAllAsReadRes });
@@ -839,7 +802,11 @@ async function handleAddAdmin(i: Notifications, form: AddAdmin) {
   const addAdminRes = await HttpService.client.addAdmin(form);
 
   if (addAdminRes.state === "success") {
-    i.setState(s => ((s.siteRes.admins = addAdminRes.data.admins), s));
+    i.setState(
+      create(draft => {
+        draft.siteRes.admins = addAdminRes.data.admins;
+      }),
+    );
   }
 }
 
@@ -944,22 +911,18 @@ async function handleMarkNotificationAsRead(
   form: MarkNotificationAsRead,
 ) {
   const res = await HttpService.client.markNotificationAsRead(form);
-  i.setState(s => {
-    if (res.state === "success" && s.notifsRes.state === "success") {
-      s.notifsRes.data.items = s.notifsRes.data.items.map(n => {
-        if (n.notification.id !== form.notification_id) {
-          return n;
+  i.setState(
+    create(draft => {
+      if (res.state === "success" && draft.notifsRes.state === "success") {
+        const notifIndex = draft.notifsRes.data.items.findIndex(
+          n => n.notification.id === form.notification_id,
+        );
+        if (notifIndex !== -1) {
+          setRead(draft.notifsRes.data.items[notifIndex], form.read);
         }
-        const updated: NotificationView = {
-          notification: { ...n.notification },
-          data: { ...n.data },
-        };
-        setRead(updated, form.read);
-        return updated;
-      });
-    }
-    return { notifsRes: s.notifsRes };
-  });
+      }
+    }),
+  );
   return res;
 }
 
@@ -976,26 +939,27 @@ async function handleCreateMessage(
   const res = await HttpService.client.createPrivateMessage(form);
   i.setState({ privateMessageRes: { id: 0, res } });
 
-  i.setState(s => {
-    if (s.notifsRes.state === "success" && res.state === "success") {
-      s.notifsRes.data.items.unshift({
-        // FIXME: maybe just let it disappear, comments do too (own comments don't show in notifs)
-        notification: {
-          id: 0,
-          creator_id: 0,
-          recipient_id: 0,
-          read: true,
-          published_at: nowBoolean(true) ?? "",
-          kind: "private_message",
-        },
-        data: {
-          type_: "private_message",
-          ...res.data.private_message_view,
-        },
-      });
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (draft.notifsRes.state === "success" && res.state === "success") {
+        draft.notifsRes.data.items.unshift({
+          // FIXME: maybe just let it disappear, comments do too (own comments don't show in notifs)
+          notification: {
+            id: 0,
+            creator_id: 0,
+            recipient_id: 0,
+            read: true,
+            published_at: nowBoolean(true) ?? "",
+            kind: "private_message",
+          },
+          data: {
+            type_: "private_message",
+            ...res.data.private_message_view,
+          },
+        });
+      }
+    }),
+  );
   if (res.state === "failed") {
     toast(I18NextService.i18n.t(res.err.name as NoOptionI18nKeys), "danger");
   }
@@ -1026,28 +990,25 @@ async function handlePersonNote(i: Notifications, form: NotePerson) {
 
   if (res.state === "success") {
     // Update the content lists
-    i.setState(s => {
-      if (s.notifsRes.state === "success") {
-        s.notifsRes.data.items = s.notifsRes.data.items.map(c => {
-          const notif: NotificationView = {
-            notification: { ...c.notification },
-            data: { ...c.data },
-          };
-          switch (notif.data.type_) {
-            case "post":
-            case "comment":
-              if (
-                notif.data.creator.id === form.person_id &&
-                notif.data.person_actions
-              ) {
-                notif.data.person_actions.note = form.note;
-              }
-              break;
-          }
-          return notif;
-        });
-      }
-      toast(I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"));
-    });
+    i.setState(
+      create(draft => {
+        if (draft.notifsRes.state === "success") {
+          draft.notifsRes.data.items.forEach(notif => {
+            match(notif.data).with(
+              { type_: "post" },
+              { type_: "comment" },
+              view => {
+                if (view.creator.id === form.person_id && view.person_actions) {
+                  view.person_actions.note = form.note;
+                }
+              },
+            );
+          });
+          toast(
+            I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"),
+          );
+        }
+      }),
+    );
   }
 }

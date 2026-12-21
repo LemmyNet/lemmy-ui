@@ -1,68 +1,65 @@
-import { Component, InfernoNode } from "inferno";
+import { InfernoNode } from "inferno";
 import { NoOptionI18nKeys } from "i18next";
 import { I18NextService } from "../../services";
 import { Icon, IconType } from "./icon";
 import { RequestState } from "lemmy-js-client";
+import { match } from "ts-pattern";
 
-export interface ListViewProps<T> {
-  state?: RequestState<{ items: T[] }>;
-  items?: T[];
-  renderItem: (item: T, index: number) => InfernoNode;
-  emptyIcon: IconType;
-  emptyTranslationKey: NoOptionI18nKeys;
+type ListViewProps<T> = {
+  state: RequestState<{ items: T[] }>;
+  renderItems: (items: T[]) => InfernoNode;
+  filterPredicate?: (item: T, items: T[]) => boolean;
+  // Must be a node, because it can be either a spinner, or the comments skeleton
   loadingNode?: InfernoNode;
+  emptyIcon?: IconType;
+  emptyTranslationKey?: NoOptionI18nKeys;
+};
+export function ListView<T>({
+  state,
+  renderItems,
+  filterPredicate,
+  emptyIcon,
+  emptyTranslationKey,
+  loadingNode,
+}: ListViewProps<T>) {
+  return match(state)
+    .with({ state: "empty" }, () => {})
+    .with({ state: "loading" }, () => loadingNode)
+    .with({ state: "success" }, req => {
+      const items = req.data.items;
+      const filteredItems = filterPredicate
+        ? items.filter(i => filterPredicate(i, items))
+        : items;
+
+      return filteredItems.length > 0 ? (
+        renderItems(filteredItems)
+      ) : (
+        <NoResults icon={emptyIcon} translationKey={emptyTranslationKey} />
+      );
+    })
+    .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+    .exhaustive();
 }
 
-function NoResults({
-  icon,
-  translationKey,
-}: {
-  icon: IconType;
-  translationKey: NoOptionI18nKeys;
-}) {
+type ErrorComponentProps = {
+  error: Error;
+};
+export function ErrorComponent({ error }: ErrorComponentProps) {
+  // TODO
+  return <div className="alert alert-danger mb-0">{error.name}</div>;
+}
+
+type NoResultsProps = {
+  translationKey?: NoOptionI18nKeys; // TODO optional?
+  icon?: IconType;
+};
+function NoResults({ icon, translationKey = "no_results" }: NoResultsProps) {
   return (
     <div className="d-flex flex-column fl-1 align-items-center justify-content-center gap-2 text-center">
-      <Icon icon={icon} classes="fs-1 text-muted" />
+      {icon && <Icon icon={icon} classes="fs-1 text-muted" />}
       <div className="fw-medium text-body fs-5">
         {I18NextService.i18n.t(translationKey)}
       </div>
     </div>
   );
-}
-
-export class ListView<T> extends Component<ListViewProps<T>> {
-  render() {
-    const {
-      state,
-      items,
-      renderItem,
-      emptyIcon,
-      emptyTranslationKey,
-      loadingNode,
-    } = this.props;
-
-    if (state) {
-      if (state.state === "loading") {
-        return loadingNode || null;
-      }
-      if (state.state !== "success" || !state.data.items.length) {
-        return (
-          <NoResults icon={emptyIcon} translationKey={emptyTranslationKey} />
-        );
-      }
-      return (
-        <div>
-          {state.data.items.map((item, index) => renderItem(item, index))}
-        </div>
-      );
-    }
-
-    if (!items || items.length === 0) {
-      return (
-        <NoResults icon={emptyIcon} translationKey={emptyTranslationKey} />
-      );
-    }
-
-    return <div>{items.map((item, index) => renderItem(item, index))}</div>;
-  }
 }

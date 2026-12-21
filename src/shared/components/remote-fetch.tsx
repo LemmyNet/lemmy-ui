@@ -4,8 +4,8 @@ import { scrollMixin } from "./mixins/scroll-mixin";
 import { RouteDataResponse } from "@utils/types";
 import { Component } from "inferno";
 import {
+  CommunityId,
   CommunityResponse,
-  CommunityView,
   LemmyHttp,
   ResolveObjectView,
 } from "lemmy-js-client";
@@ -27,6 +27,7 @@ import { getHttpBaseInternal } from "../utils/env";
 import { RouteComponentProps, RouterContext } from "inferno-router";
 import { IRoutePropsWithFetch } from "@utils/routes";
 import { isBrowser } from "@utils/browser";
+import { match } from "ts-pattern";
 
 interface RemoteFetchProps {
   uri?: string;
@@ -59,28 +60,18 @@ function uriToQuery(uri: string) {
   return match ? `!${match[2]}@${match[1]}` : "";
 }
 
-async function handleToggleFollow(i: RemoteFetch, follow: boolean) {
-  const { community } = i;
-  if (community) {
-    i.setState({ followRes: LOADING_REQUEST });
+async function handleToggleFollow(
+  i: RemoteFetch,
+  community_id: CommunityId,
+  follow: boolean,
+) {
+  i.setState({ followRes: LOADING_REQUEST });
 
-    const followRes = await HttpService.client.followCommunity({
-      community_id: community.community.id,
-      follow,
-    });
-    i.setState({ followRes });
-
-    i.setState(prev => {
-      if (followRes.state === "success") {
-        community.community_actions =
-          followRes.data.community_view.community_actions;
-      }
-
-      return {
-        ...prev,
-      };
-    });
-  }
+  const followRes = await HttpService.client.followCommunity({
+    community_id,
+    follow,
+  });
+  i.setState({ followRes });
 }
 
 type RemoteFetchPathProps = Record<string, never>;
@@ -156,103 +147,92 @@ export class RemoteFetch extends Component<
     );
   }
 
-  get community(): CommunityView | undefined {
-    const { resolveObjectRes: res } = this.state;
-    if (res.state === "success" && res.data.type_ === "community") {
-      return res.data;
-    } else {
-      return undefined;
-    }
-  }
-
   get content() {
-    const res = this.state.resolveObjectRes;
+    const { resolveObjectRes, followRes } = this.state;
+    const { myUserInfo } = this.isoData;
 
     const { uri } = this.props;
     const remoteCommunityName = uri ? uriToQuery(uri) : "remote community";
 
-    switch (res.state) {
-      case "success": {
-        const communityView = this.community;
-        if (!communityView) {
-          return (
+    return match(resolveObjectRes)
+      .with({ state: "loading" }, () => (
+        <>
+          <h1>
+            {I18NextService.i18n.t("fetching_community", {
+              community: remoteCommunityName,
+            })}
+            <LoadingEllipses />
+          </h1>
+          <h5>
+            <Spinner large />
+          </h5>
+        </>
+      ))
+      .with({ state: "success" }, res =>
+        match(res.data)
+          .with({ type_: "community" }, communityView => (
             <>
+              <h1>{I18NextService.i18n.t("community_federated")}</h1>
               <div className="card mt-5">
+                {communityView.community.banner && (
+                  <PictrsImage
+                    src={communityView.community.banner}
+                    type="card_top"
+                  />
+                )}
                 <div className="card-body">
                   <h2 className="card-title">
-                    {I18NextService.i18n.t("could_not_fetch_community")}
+                    <CommunityLink
+                      community={communityView.community}
+                      myUserInfo={myUserInfo}
+                      muted={false}
+                    />
                   </h2>
+                  {communityView.community.sidebar && (
+                    <div className="card-text mb-3 preview-lines">
+                      {communityView.community.sidebar}
+                    </div>
+                  )}
+                  <SubscribeButton
+                    followState={communityView.community_actions?.follow_state}
+                    visibility={communityView.community.visibility}
+                    apId={communityView.community.ap_id}
+                    onFollow={() =>
+                      handleToggleFollow(this, communityView.community.id, true)
+                    }
+                    onUnFollow={() =>
+                      handleToggleFollow(
+                        this,
+                        communityView.community.id,
+                        false,
+                      )
+                    }
+                    loading={followRes.state === "loading"}
+                    showRemoteFetch={!myUserInfo}
+                  />
                 </div>
               </div>
             </>
-          );
-        }
-        return (
-          <>
-            <h1>{I18NextService.i18n.t("community_federated")}</h1>
+          ))
+          .otherwise(() => (
             <div className="card mt-5">
-              {communityView.community.banner && (
-                <PictrsImage
-                  src={communityView.community.banner}
-                  type="card_top"
-                />
-              )}
               <div className="card-body">
                 <h2 className="card-title">
-                  <CommunityLink
-                    community={communityView.community}
-                    myUserInfo={this.isoData.myUserInfo}
-                    muted={false}
-                  />
+                  {I18NextService.i18n.t("could_not_fetch_community")}
                 </h2>
-                {communityView.community.sidebar && (
-                  <div className="card-text mb-3 preview-lines">
-                    {communityView.community.sidebar}
-                  </div>
-                )}
-                <SubscribeButton
-                  followState={communityView.community_actions?.follow_state}
-                  visibility={communityView.community.visibility}
-                  apId={communityView.community.ap_id}
-                  onFollow={() => handleToggleFollow(this, true)}
-                  onUnFollow={() => handleToggleFollow(this, false)}
-                  loading={this.state.followRes.state === "loading"}
-                  showRemoteFetch={!this.isoData.myUserInfo}
-                />
               </div>
             </div>
-          </>
-        );
-      }
-
-      case "loading": {
-        return (
-          <>
-            <h1>
-              {I18NextService.i18n.t("fetching_community", {
-                community: remoteCommunityName,
-              })}
-              <LoadingEllipses />
-            </h1>
-            <h5>
-              <Spinner large />
-            </h5>
-          </>
-        );
-      }
-
-      default: {
-        return (
-          <>
-            <h1>
-              {I18NextService.i18n.t("could_not_fetch_community", {
-                community: remoteCommunityName,
-              })}
-            </h1>
-          </>
-        );
-      }
-    }
+          )),
+      )
+      .with({ state: "failed" }, () => (
+        <h1>
+          {I18NextService.i18n.t("could_not_fetch_community", {
+            community: remoteCommunityName,
+          })}
+        </h1>
+      ))
+      .with({ state: "empty" }, () => {})
+      .exhaustive();
   }
 
   get documentTitle(): string {

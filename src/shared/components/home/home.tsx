@@ -120,6 +120,9 @@ import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
 import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { SubscriptionList } from "../common/subscription-list";
+import { match } from "ts-pattern";
+import { create } from "mutative";
+import { ListView } from "@components/common/list-view";
 
 interface HomeState {
   postsRes: RequestState<PagedResponse<PostView>>;
@@ -635,29 +638,34 @@ export class Home extends Component<HomeRouteProps, HomeState> {
   }
 
   get currentRes() {
-    if (this.props.postOrCommentType === "post") {
-      return this.state.postsRes;
-    } else {
-      return this.state.commentsRes;
-    }
+    return match(this.props.postOrCommentType)
+      .with("post", () => this.state.postsRes)
+      .with("comment", () => this.state.commentsRes)
+      .exhaustive();
   }
 
   get listings(): InfernoNode | void {
     const { postOrCommentType } = this.props;
-    const siteRes = this.state.siteRes;
-    const myUserInfo = this.isoData.myUserInfo;
+    const {
+      postsRes,
+      votePostRes,
+      postListingMode,
+      commentsRes,
+      createCommentRes,
+      editCommentRes,
+      voteCommentRes,
+      siteRes,
+    } = this.state;
+    const { myUserInfo, showAdultConsentModal } = this.isoData;
 
-    if (postOrCommentType === "post") {
-      switch (this.state.postsRes?.state) {
-        case "empty":
-          return <div style="min-height: 20000px;"></div>;
-        case "loading":
-          return <PostsLoadingSkeleton />;
-        case "success": {
-          const posts = this.state.postsRes.data.items;
-          return (
+    return match(postOrCommentType)
+      .with("post", () => (
+        <ListView
+          state={postsRes}
+          loadingNode={<PostsLoadingSkeleton />}
+          renderItems={items => (
             <PostListings
-              posts={posts}
+              posts={items}
               showCommunity
               showNoPosts
               showSubscribe
@@ -665,13 +673,13 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               showMarkRead="dropdown"
               viewOnly={false}
               enableNsfw={enableNsfw(siteRes)}
-              showAdultConsentModal={this.isoData.showAdultConsentModal}
+              showAdultConsentModal={showAdultConsentModal}
               allLanguages={siteRes.all_languages}
               siteLanguages={siteRes.discussion_languages}
-              myUserInfo={this.isoData.myUserInfo}
+              myUserInfo={myUserInfo}
               localSite={siteRes.site_view.local_site}
-              admins={this.isoData.siteRes.admins}
-              voteLoading={itemLoading(this.state.votePostRes)}
+              admins={siteRes.admins}
+              voteLoading={itemLoading(votePostRes)}
               mutePersonName
               muteCommunityName={false}
               hideAvatar
@@ -697,24 +705,22 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               onMarkPostAsRead={form => handleMarkPostAsRead(this, form)}
               onHidePost={form => handleHidePost(this, form)}
               onPersonNote={form => handlePersonNote(this, form)}
-              postListingMode={this.state.postListingMode}
+              postListingMode={postListingMode}
               onScrollIntoCommentsClick={() => {}}
             />
-          );
-        }
-      }
-    } else {
-      switch (this.state.commentsRes.state) {
-        case "loading":
-          return <CommentsLoadingSkeleton />;
-        case "success": {
-          const comments = this.state.commentsRes.data.items;
-          return (
+          )}
+        />
+      ))
+      .with("comment", () => (
+        <ListView
+          state={commentsRes}
+          loadingNode={<CommentsLoadingSkeleton />}
+          renderItems={items => (
             <CommentNodes
-              nodes={commentsToFlatNodes(comments)}
-              createLoading={itemLoading(this.state.createCommentRes)}
-              editLoading={itemLoading(this.state.editCommentRes)}
-              voteLoading={itemLoading(this.state.voteCommentRes)}
+              nodes={commentsToFlatNodes(items)}
+              createLoading={itemLoading(createCommentRes)}
+              editLoading={itemLoading(editCommentRes)}
+              voteLoading={itemLoading(voteCommentRes)}
               fetchChildrenLoading={undefined}
               viewType={"flat"}
               isTopLevel
@@ -729,9 +735,9 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               hideImages={false}
               allLanguages={siteRes.all_languages}
               siteLanguages={siteRes.discussion_languages}
-              myUserInfo={this.isoData.myUserInfo}
+              myUserInfo={myUserInfo}
               localSite={siteRes.site_view.local_site}
-              admins={this.isoData.siteRes.admins}
+              admins={siteRes.admins}
               onSaveComment={form => handleSaveComment(this, form)}
               onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
               onBlockCommunity={form => handleBlockCommunity(form, myUserInfo)}
@@ -759,10 +765,10 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               onMarkRead={() => {}}
               onFetchChildren={() => {}}
             />
-          );
-        }
-      }
-    }
+          )}
+        />
+      ))
+      .exhaustive();
   }
 
   get selects() {
@@ -795,55 +801,57 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               onSelect={val => handlePostOrCommentTypeChange(this, val)}
             />
           </div>
-          {postOrCommentType === "post" && (
-            <ListPostsFilterBar
-              listingType={listingType}
-              listingMode={postListingMode}
-              sort={sort}
-              time={time}
-              siteRes={siteRes}
-              communityView={undefined}
-              communityTagId={undefined}
-              myUserInfo={myUserInfo}
-              showHidden={showHidden || true}
-              showRead={showRead || true}
-              hidePostsWithMedia={hidePostsWithMedia}
-              selectButtonsHidden={selectButtonsHidden}
-              onSortChange={sort => handleSortChange(this, sort)}
-              onListingTypeChange={listingType =>
-                handleListingTypeChange(this, listingType)
-              }
-              onListingModeChange={listingMode =>
-                handlePostListingModeChange(this, listingMode, myUserInfo)
-              }
-              onTimeIntervalChange={time => handleTimeChange(this, time)}
-              onHideSelectButtons={() => handleHideSelectButtons(this)}
-              onShowHiddenChange={hidden =>
-                handleShowHiddenChange(this, hidden)
-              }
-              onHideReadChange={hideRead =>
-                handleHideReadChange(this, hideRead)
-              }
-              onHidePostsWithMediaChange={hidePostsWithMedia =>
-                handleHidePostsWithMediaChange(this, hidePostsWithMedia)
-              }
-              onCommunityTagIdChange={() => {}}
-            />
-          )}
-          {postOrCommentType === "comment" && (
-            <ListCommentsFilterBar
-              listingType={listingType}
-              sort={mixedToCommentSortType(sort)}
-              time={time}
-              siteRes={siteRes}
-              myUserInfo={myUserInfo}
-              onSortChange={sort => handleCommentSortChange(this, sort)}
-              onListingTypeChange={listingType =>
-                handleListingTypeChange(this, listingType)
-              }
-              onTimeIntervalChange={time => handleTimeChange(this, time)}
-            />
-          )}
+          {match(postOrCommentType)
+            .with("post", () => (
+              <ListPostsFilterBar
+                listingType={listingType}
+                listingMode={postListingMode}
+                sort={sort}
+                time={time}
+                siteRes={siteRes}
+                communityView={undefined}
+                communityTagId={undefined}
+                myUserInfo={myUserInfo}
+                showHidden={showHidden || true}
+                showRead={showRead || true}
+                hidePostsWithMedia={hidePostsWithMedia}
+                selectButtonsHidden={selectButtonsHidden}
+                onSortChange={sort => handleSortChange(this, sort)}
+                onListingTypeChange={listingType =>
+                  handleListingTypeChange(this, listingType)
+                }
+                onListingModeChange={listingMode =>
+                  handlePostListingModeChange(this, listingMode, myUserInfo)
+                }
+                onTimeIntervalChange={time => handleTimeChange(this, time)}
+                onHideSelectButtons={() => handleHideSelectButtons(this)}
+                onShowHiddenChange={hidden =>
+                  handleShowHiddenChange(this, hidden)
+                }
+                onHideReadChange={hideRead =>
+                  handleHideReadChange(this, hideRead)
+                }
+                onHidePostsWithMediaChange={hidePostsWithMedia =>
+                  handleHidePostsWithMediaChange(this, hidePostsWithMedia)
+                }
+                onCommunityTagIdChange={() => {}}
+              />
+            ))
+            .with("comment", () => (
+              <ListCommentsFilterBar
+                listingType={listingType}
+                sort={mixedToCommentSortType(sort)}
+                time={time}
+                siteRes={siteRes}
+                myUserInfo={myUserInfo}
+                onSortChange={sort => handleCommentSortChange(this, sort)}
+                onListingTypeChange={listingType =>
+                  handleListingTypeChange(this, listingType)
+                }
+                onTimeIntervalChange={time => handleTimeChange(this, time)}
+              />
+            ))
+            .exhaustive()}
         </div>
       </div>
     );
@@ -861,32 +869,41 @@ export class Home extends Component<HomeRouteProps, HomeState> {
     hidePostsWithMedia,
   }: HomeProps) {
     const token = (this.fetchDataToken = Symbol());
-    if (postOrCommentType === "post") {
-      this.setState({ postsRes: LOADING_REQUEST, commentsRes: EMPTY_REQUEST });
-      const postsRes = await HttpService.client.getPosts({
-        page_cursor: cursor,
-        sort: mixedToPostSortType(sort),
-        time_range_seconds: intervalToSeconds(time),
-        type_: listingType,
-        show_hidden: showHidden,
-        show_read: showRead,
-        hide_posts_with_media: hidePostsWithMedia,
-      });
-      if (token === this.fetchDataToken) {
-        this.setState({ postsRes });
-      }
-    } else {
-      this.setState({ commentsRes: LOADING_REQUEST, postsRes: EMPTY_REQUEST });
-      const commentsRes = await HttpService.client.getComments({
-        page_cursor: cursor,
-        sort: mixedToCommentSortType(sort),
-        time_range_seconds: intervalToSeconds(time),
-        type_: listingType,
-      });
-      if (token === this.fetchDataToken) {
-        this.setState({ commentsRes });
-      }
-    }
+    await match(postOrCommentType)
+      .with("post", async () => {
+        this.setState({
+          postsRes: LOADING_REQUEST,
+          commentsRes: EMPTY_REQUEST,
+        });
+        const postsRes = await HttpService.client.getPosts({
+          page_cursor: cursor,
+          sort: mixedToPostSortType(sort),
+          time_range_seconds: intervalToSeconds(time),
+          type_: listingType,
+          show_hidden: showHidden,
+          show_read: showRead,
+          hide_posts_with_media: hidePostsWithMedia,
+        });
+        if (token === this.fetchDataToken) {
+          this.setState({ postsRes });
+        }
+      })
+      .with("comment", async () => {
+        this.setState({
+          commentsRes: LOADING_REQUEST,
+          postsRes: EMPTY_REQUEST,
+        });
+        const commentsRes = await HttpService.client.getComments({
+          page_cursor: cursor,
+          sort: mixedToCommentSortType(sort),
+          time_range_seconds: intervalToSeconds(time),
+          type_: listingType,
+        });
+        if (token === this.fetchDataToken) {
+          this.setState({ commentsRes });
+        }
+      })
+      .exhaustive();
   }
 
   updateBanFromCommunity(
@@ -895,42 +912,44 @@ export class Home extends Component<HomeRouteProps, HomeState> {
   ) {
     // Maybe not necessary
     if (banRes.state === "success") {
-      this.setState(s => {
-        if (s.postsRes.state === "success") {
-          s.postsRes.data.items
-            .filter(c => c.creator.id === banRes.data.person_view.person.id)
-            .forEach(c => {
-              c.creator_banned_from_community = banned;
-            });
-        }
-        if (s.commentsRes.state === "success") {
-          s.commentsRes.data.items
-            .filter(c => c.creator.id === banRes.data.person_view.person.id)
-            .forEach(c => {
-              c.creator_banned_from_community = banned;
-            });
-        }
-        return s;
-      });
+      this.setState(
+        create(draft => {
+          if (draft.postsRes.state === "success") {
+            draft.postsRes.data.items
+              .filter(c => c.creator.id === banRes.data.person_view.person.id)
+              .forEach(c => {
+                c.creator_banned_from_community = banned;
+              });
+          }
+          if (draft.commentsRes.state === "success") {
+            draft.commentsRes.data.items
+              .filter(c => c.creator.id === banRes.data.person_view.person.id)
+              .forEach(c => {
+                c.creator_banned_from_community = banned;
+              });
+          }
+        }),
+      );
     }
   }
 
   updateBan(banRes: RequestState<PersonResponse>, banned: boolean) {
     // Maybe not necessary
     if (banRes.state === "success") {
-      this.setState(s => {
-        if (s.postsRes.state === "success") {
-          s.postsRes.data.items
-            .filter(c => c.creator.id === banRes.data.person_view.person.id)
-            .forEach(c => (c.creator_banned = banned));
-        }
-        if (s.commentsRes.state === "success") {
-          s.commentsRes.data.items
-            .filter(c => c.creator.id === banRes.data.person_view.person.id)
-            .forEach(c => (c.creator_banned = banned));
-        }
-        return s;
-      });
+      this.setState(
+        create(draft => {
+          if (draft.postsRes.state === "success") {
+            draft.postsRes.data.items
+              .filter(c => c.creator.id === banRes.data.person_view.person.id)
+              .forEach(c => (c.creator_banned = banned));
+          }
+          if (draft.commentsRes.state === "success") {
+            draft.commentsRes.data.items
+              .filter(c => c.creator.id === banRes.data.person_view.person.id)
+              .forEach(c => (c.creator_banned = banned));
+          }
+        }),
+      );
     }
   }
 
@@ -943,52 +962,47 @@ export class Home extends Component<HomeRouteProps, HomeState> {
   }
 
   findAndUpdateCommentEdit(res: RequestState<CommentResponse>) {
-    this.setState(s => {
-      if (s.commentsRes.state === "success" && res.state === "success") {
-        removeLocalStorageMarkdown();
-        s.commentsRes.data.items = editComment(
-          res.data.comment_view,
-          s.commentsRes.data.items,
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.commentsRes.state === "success" && res.state === "success") {
+          removeLocalStorageMarkdown();
+          editComment(res.data.comment_view, draft.commentsRes.data.items);
+        }
+      }),
+    );
   }
 
   findAndUpdateComment(res: RequestState<CommentResponse>) {
-    this.setState(s => {
-      if (s.commentsRes.state === "success" && res.state === "success") {
-        removeLocalStorageMarkdown();
-        s.commentsRes.data.items = editComment(
-          res.data.comment_view,
-          s.commentsRes.data.items,
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.commentsRes.state === "success" && res.state === "success") {
+          removeLocalStorageMarkdown();
+          editComment(res.data.comment_view, draft.commentsRes.data.items);
+        }
+      }),
+    );
   }
 
   createAndUpdateComments(res: RequestState<CommentResponse>) {
-    this.setState(s => {
-      if (s.commentsRes.state === "success" && res.state === "success") {
-        removeLocalStorageMarkdown();
-        s.commentsRes.data.items.unshift(res.data.comment_view);
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.commentsRes.state === "success" && res.state === "success") {
+          removeLocalStorageMarkdown();
+          draft.commentsRes.data.items.unshift(res.data.comment_view);
+        }
+      }),
+    );
   }
 
   findAndUpdatePost(res: RequestState<PostResponse>) {
-    this.setState(s => {
-      if (s.postsRes.state === "success" && res.state === "success") {
-        removeLocalStorageMarkdown();
-        s.postsRes.data.items = editPost(
-          res.data.post_view,
-          s.postsRes.data.items,
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.postsRes.state === "success" && res.state === "success") {
+          removeLocalStorageMarkdown();
+          editPost(res.data.post_view, draft.postsRes.data.items);
+        }
+      }),
+    );
   }
 }
 
@@ -1147,24 +1161,23 @@ async function handlePersonNote(i: Home, form: NotePerson) {
   const res = await HttpService.client.notePerson(form);
 
   if (res.state === "success") {
-    i.setState(s => {
-      if (s.commentsRes.state === "success") {
-        s.commentsRes.data.items = editPersonNotes(
-          form.note,
-          form.person_id,
-          s.commentsRes.data.items,
+    i.setState(
+      create(draft => {
+        if (draft.commentsRes.state === "success") {
+          editPersonNotes(
+            form.note,
+            form.person_id,
+            draft.commentsRes.data.items,
+          );
+        }
+        if (draft.postsRes.state === "success") {
+          editPersonNotes(form.note, form.person_id, draft.postsRes.data.items);
+        }
+        toast(
+          I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"),
         );
-      }
-      if (s.postsRes.state === "success") {
-        s.postsRes.data.items = editPersonNotes(
-          form.note,
-          form.person_id,
-          s.postsRes.data.items,
-        );
-      }
-      toast(I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"));
-      return s;
-    });
+      }),
+    );
   }
 }
 
@@ -1215,19 +1228,20 @@ async function handleMarkPostAsRead(
 ) {
   const res = await HttpService.client.markPostAsRead(form);
   if (res.state === "success") {
-    i.setState(s => {
-      if (s.postsRes.state === "success") {
-        s.postsRes.data.items.forEach(p => {
-          if (p.post.id === form.post_id && myUserInfo) {
-            if (!p.post_actions) {
-              p.post_actions = {};
+    i.setState(
+      create(draft => {
+        if (draft.postsRes.state === "success") {
+          draft.postsRes.data.items.forEach(p => {
+            if (p.post.id === form.post_id && myUserInfo) {
+              if (!p.post_actions) {
+                p.post_actions = {};
+              }
+              p.post_actions.read_at = nowBoolean(form.read);
             }
-            p.post_actions.read_at = nowBoolean(form.read);
-          }
-        });
-      }
-      return { postsRes: s.postsRes };
-    });
+          });
+        }
+      }),
+    );
   }
 }
 
@@ -1272,7 +1286,11 @@ async function handleAddAdmin(i: Home, form: AddAdmin) {
   const addAdminRes = await HttpService.client.addAdmin(form);
 
   if (addAdminRes.state === "success") {
-    i.setState(s => ((s.siteRes.admins = addAdminRes.data.admins), s));
+    i.setState(
+      create(draft => {
+        draft.siteRes.admins = addAdminRes.data.admins;
+      }),
+    );
   }
 }
 
@@ -1299,20 +1317,20 @@ async function handleHidePost(
   const hideRes = await HttpService.client.hidePost(form);
 
   if (hideRes.state === "success") {
-    i.setState(prev => {
-      if (prev.postsRes.state === "success" && myUserInfo) {
-        for (const post of prev.postsRes.data.items.filter(
-          p => form.post_id === p.post.id,
-        )) {
-          if (!post.post_actions) {
-            post.post_actions = {};
-          }
-          post.post_actions.hidden_at = nowBoolean(form.hide);
+    i.setState(
+      create(draft => {
+        if (draft.postsRes.state === "success" && myUserInfo) {
+          draft.postsRes.data.items
+            .filter(p => form.post_id === p.post.id)
+            .forEach(post => {
+              if (!post.post_actions) {
+                post.post_actions = {};
+              }
+              post.post_actions.hidden_at = nowBoolean(form.hide);
+            });
         }
-      }
-
-      return prev;
-    });
+      }),
+    );
 
     toast(I18NextService.i18n.t(form.hide ? "post_hidden" : "post_unhidden"));
   }
@@ -1336,19 +1354,21 @@ async function handleMarkPageAsRead(i: Home, myUserInfo?: MyUserInfo) {
       read: true,
     });
     if (res.state === "success") {
-      i.setState(s => {
-        if (s.postsRes.state === "success") {
-          s.postsRes.data.items.forEach(p => {
-            if (post_ids.includes(p.post.id) && myUserInfo) {
-              if (!p.post_actions) {
-                p.post_actions = {};
+      i.setState(
+        create(draft => {
+          if (draft.postsRes.state === "success") {
+            draft.postsRes.data.items.forEach(p => {
+              if (post_ids.includes(p.post.id) && myUserInfo) {
+                if (!p.post_actions) {
+                  p.post_actions = {};
+                }
+                p.post_actions.read_at = nowBoolean(true);
               }
-              p.post_actions.read_at = nowBoolean(true);
-            }
-          });
-        }
-        return { postsRes: s.postsRes, markPageAsReadLoading: false };
-      });
+            });
+          }
+          draft.markPageAsReadLoading = false;
+        }),
+      );
     } else {
       i.setState({ markPageAsReadLoading: false });
     }

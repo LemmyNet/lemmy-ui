@@ -17,6 +17,7 @@ import {
   summaryMaxLength,
   validActorRegexPattern,
 } from "@utils/config";
+import { create } from "mutative";
 
 interface Props {
   multiCommunityView?: MultiCommunityView; // If a multi-community is given, that means this is an edit
@@ -219,21 +220,33 @@ function handleNameChange(
   i: MultiCommunityForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.name = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.name = event.target.value;
+    }),
+  );
 }
 
 function handleTitleChange(
   i: MultiCommunityForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.title = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.title = event.target.value;
+    }),
+  );
 }
 
 function handleSummaryChange(
   i: MultiCommunityForm,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.form.summary = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.form.summary = event.target.value;
+    }),
+  );
 }
 
 function handleDelete(i: MultiCommunityForm, deleted: boolean) {

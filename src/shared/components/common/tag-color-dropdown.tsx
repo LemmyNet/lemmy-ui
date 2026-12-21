@@ -2,6 +2,7 @@ import { BADGE_VARIANT_CLASSES, BadgeVariant } from "@components/ui/badge";
 import classNames from "classnames";
 import { TagColor } from "lemmy-js-client";
 import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
+import { match } from "ts-pattern";
 
 type TagColorDropdownProps = {
   currentOption: TagColor;
@@ -20,24 +21,22 @@ const tagColorOptions: FilterOption<TagColor>[] = [
 ];
 
 export function tagColorToBadgeVariant(tagColor: TagColor): BadgeVariant {
-  switch (tagColor) {
-    case "color02":
-      return "primary";
-    case "color03":
-      return "info";
-    case "color04":
-      return "success";
-    case "color05":
-      return "warning";
-    case "color06":
-      return "danger";
-    case "color01":
-    case "color07":
-    case "color08":
-    case "color09":
-    case "color10":
-      return "secondary";
-  }
+  return match(tagColor)
+    .returnType<BadgeVariant>()
+    .with("color02", () => "primary")
+    .with("color03", () => "info")
+    .with("color04", () => "success")
+    .with("color05", () => "warning")
+    .with("color06", () => "danger")
+    .with(
+      "color01",
+      "color07",
+      "color08",
+      "color09",
+      "color10",
+      () => "secondary",
+    )
+    .exhaustive();
 }
 
 export function TagColorDropdown({

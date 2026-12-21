@@ -1,90 +1,72 @@
-import { Component } from "inferno";
 import { I18NextService } from "../../services";
 import { PaginationCursor } from "lemmy-js-client";
 import { RequestState } from "@services/HttpService";
-import classNames from "classnames";
 
-interface PaginatedResource {
+type PaginatedResource = {
   next_page?: PaginationCursor;
   prev_page?: PaginationCursor;
-}
+};
 
-interface PaginatorCursorProps {
+type PaginatorCursorProps = {
   current: PaginationCursor | undefined;
   resource: RequestState<PaginatedResource>;
   onPageChange: (cursor?: PaginationCursor) => void;
+};
+
+function nextPage(props: PaginatorCursorProps): PaginationCursor | undefined {
+  return props.resource.state === "success"
+    ? props.resource.data.next_page
+    : undefined;
 }
 
-function handleNext(i: PaginatorCursor) {
-  if (i.nextPage) {
-    i.props.onPageChange(i.nextPage);
-  }
+function prevPage(props: PaginatorCursorProps): PaginationCursor | undefined {
+  return props.resource.state === "success"
+    ? props.current
+      ? props.resource.data.prev_page
+      : undefined
+    : undefined;
 }
 
-function handlePrev(i: PaginatorCursor) {
-  if (i.prevPage) {
-    i.props.onPageChange(i.prevPage);
-  }
-}
+export function PaginatorCursor(props: PaginatorCursorProps) {
+  const { current, resource, onPageChange } = props;
+  const nextPage_ = nextPage(props);
+  const prevPage_ = prevPage(props);
 
-function handleFirstPage(i: PaginatorCursor) {
-  i.props.onPageChange(undefined);
-}
+  const isLoading = resource.state === "loading";
+  const showBackToFirstPage =
+    !isLoading &&
+    resource.state !== "empty" &&
+    !prevPage_ &&
+    !nextPage_ &&
+    !!current;
 
-export class PaginatorCursor extends Component<PaginatorCursorProps, never> {
-  get nextPage(): PaginationCursor | undefined {
-    return this.props.resource.state === "success"
-      ? this.props.resource.data.next_page
-      : undefined;
-  }
-
-  get prevPage(): PaginationCursor | undefined {
-    return this.props.resource.state === "success"
-      ? this.props.current
-        ? this.props.resource.data.prev_page
-        : undefined
-      : undefined;
-  }
-
-  render() {
-    const isLoading = this.props.resource.state === "loading";
-    const showBackToFirstPage =
-      !isLoading &&
-      this.props.resource.state !== "empty" &&
-      !this.prevPage &&
-      !this.nextPage &&
-      !!this.props.current;
-
-    return (
-      <div className="paginator my-2">
+  return (
+    <div className="paginator d-flex align-items-center gap-2 my-2">
+      <button
+        type="button"
+        className="btn btn-sm btn-light border-light-subtle"
+        disabled={isLoading || !prevPage_}
+        onClick={() => onPageChange(prevPage_)}
+      >
+        {I18NextService.i18n.t("prev")}
+      </button>
+      <button
+        type="button"
+        className={"btn btn-sm btn-light border-light-subtle"}
+        disabled={isLoading || !nextPage_}
+        onClick={() => onPageChange(nextPage_)}
+      >
+        {I18NextService.i18n.t("next")}
+      </button>
+      {showBackToFirstPage && (
         <button
           type="button"
           className="btn btn-sm btn-light border-light-subtle"
-          disabled={isLoading || !this.prevPage}
-          onClick={() => handlePrev(this)}
+          onClick={() => onPageChange(undefined)}
         >
-          {I18NextService.i18n.t("prev")}
+          {I18NextService.i18n.t("back_to_first_page")}
         </button>
-        <button
-          type="button"
-          className={classNames("btn btn-sm btn-light border-light-subtle", {
-            "ms-2": this.prevPage,
-          })}
-          disabled={isLoading || !this.nextPage}
-          onClick={() => handleNext(this)}
-        >
-          {I18NextService.i18n.t("next")}
-        </button>
-        {showBackToFirstPage && (
-          <button
-            type="button"
-            className="btn btn-sm btn-light border-light-subtle ms-2"
-            onClick={() => handleFirstPage(this)}
-          >
-            {I18NextService.i18n.t("back_to_first_page")}
-          </button>
-        )}
-      </div>
-    );
-  }
+      )}
+    </div>
+  );
 }
