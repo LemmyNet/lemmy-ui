@@ -668,25 +668,29 @@ function handleContentChange(
 // Keybinds inspired by github comment area
 function handleKeyBinds(i: MarkdownTextArea, event: KeyboardEvent) {
   if (platform.isMac() ? event.metaKey : event.ctrlKey) {
-    match(event.key)
-      .with("k", () => handleInsertLink(i))
-      .with("b", () => handleInsertBold(i))
-      .with("i", () => handleInsertItalic(i))
-      .with("e", () => handleInsertCode(i))
-      .with("8", () => handleInsertList(i))
-      .with("s", () => handleInsertSpoiler(i))
-      .with("Enter", () => {
-        if (!i.isDisabled) {
-          handleSubmit(i, event);
-        }
-      })
-      .with("p", () => {
-        if (i.state.content) {
-          handlePreviewToggle(i);
-        }
-      })
-      .with(".", () => handleInsertQuote(i));
-    event.preventDefault();
+    const handled = match(event.key)
+      .with("k", () => (handleInsertLink(i), true))
+      .with("b", () => (handleInsertBold(i), true))
+      .with("i", () => (handleInsertItalic(i), true))
+      .with("e", () => (handleInsertCode(i), true))
+      .with("8", () => (handleInsertList(i), true))
+      .with("s", () => (handleInsertSpoiler(i), true))
+      .with("Enter", () =>
+        match(i.isDisabled)
+          .with(false, () => (handleSubmit(i, event), true))
+          .otherwise(() => false),
+      )
+      .with("p", () =>
+        match(!!i.state.content)
+          .with(true, () => (handlePreviewToggle(i), true))
+          .otherwise(() => false),
+      )
+      .with(".", () => (handleInsertQuote(i), true))
+      .otherwise(() => false);
+
+    if (handled) {
+      event.preventDefault();
+    }
   }
 }
 
