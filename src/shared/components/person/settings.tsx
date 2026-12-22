@@ -117,6 +117,7 @@ type SettingsData = RouteDataResponse<{
 interface SettingsState {
   saveRes: RequestState<SuccessResponse>;
   changePasswordRes: RequestState<LoginResponse>;
+  changeEmailRes: RequestState<SuccessResponse>;
   deleteAccountRes: RequestState<SuccessResponse>;
   instancesRes: RequestState<PagedResponse<FederatedInstanceView>>;
   generateTotpRes: RequestState<GenerateTotpSecretResponse>;
@@ -127,10 +128,20 @@ interface SettingsState {
     new_password?: string;
     new_password_verify?: string;
     old_password?: string;
+    totp_2fa_token?: string;
+  };
+  changeEmailForm: {
+    email?: string;
+    old_password?: string;
+    totp_2fa_token?: string;
+  };
+  editTotpForm: {
+    old_password?: string;
   };
   deleteAccountForm: {
     delete_content?: boolean;
     password?: string;
+    totp_2fa_token?: string;
   };
   personBlocks: Person[];
   communityBlocks: Community[];
@@ -206,9 +217,12 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     saveRes: EMPTY_REQUEST,
     deleteAccountRes: EMPTY_REQUEST,
     changePasswordRes: EMPTY_REQUEST,
+    changeEmailRes: EMPTY_REQUEST,
     instancesRes: EMPTY_REQUEST,
     saveUserSettingsForm: {},
     changePasswordForm: {},
+    changeEmailForm: {},
+    editTotpForm: {},
     deleteAccountShowConfirm: false,
     deleteAccountForm: {},
     personBlocks: [],
@@ -253,7 +267,6 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
           show_bot_accounts,
           show_read_posts,
           send_notifications_to_email,
-          email,
           open_links_in_new_tab,
           private_messages_enabled,
           auto_mark_fetched_posts_as_read,
@@ -306,7 +319,6 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
           show_upvote_percentage,
           show_person_votes,
           show_read_posts,
-          email,
           bio,
           send_notifications_to_email,
           matrix_user_id,
@@ -520,6 +532,11 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
             </div>
             <div className="col-12 col-md-6">
               <div className="card mb-3">
+                <div className="card-body">{this.changeEmailHtmlForm()}</div>
+              </div>
+            </div>
+            <div className="col-12 col-md-6">
+              <div className="card mb-3">
                 <div className="card-body">{this.totpSection()}</div>
               </div>
             </div>
@@ -591,6 +608,10 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   }
 
   changePasswordHtmlForm() {
+    const totpEnabled =
+      this.isoData.myUserInfo?.local_user_view.local_user.totp_2fa_enabled ??
+      false;
+
     return (
       <>
         <h5 className="card-title">
@@ -625,9 +646,114 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               required={false}
             />
           </div>
+          {totpEnabled && (
+            <div className="mb-3 row">
+              <label
+                className="col-sm-2 col-form-label col-form-label-sm"
+                htmlFor="change-password-totp"
+              >
+                {I18NextService.i18n.t("enter_totp_code")}
+              </label>
+              <div className="col-sm-10">
+                <input
+                  id="change-password-totp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  className="form-control form-control-sm"
+                  value={this.state.changePasswordForm.totp_2fa_token ?? ""}
+                  onInput={e => handleChangePasswordTotpChange(this, e)}
+                />
+              </div>
+            </div>
+          )}
           <div className="input-group mb-3">
             <button type="submit" className="btn btn-light border-light-subtle">
               {this.state.changePasswordRes.state === "loading" ? (
+                <Spinner />
+              ) : (
+                capitalizeFirstLetter(I18NextService.i18n.t("save"))
+              )}
+            </button>
+          </div>
+        </form>
+      </>
+    );
+  }
+
+  changeEmailHtmlForm() {
+    const currentEmail =
+      this.isoData.myUserInfo?.local_user_view.local_user.email;
+    const totpEnabled =
+      this.isoData.myUserInfo?.local_user_view.local_user.totp_2fa_enabled ??
+      false;
+    const emailVerificationRequired =
+      this.state.siteRes.site_view.local_site.email_verification_required;
+
+    return (
+      <>
+        <h5 className="card-title">{I18NextService.i18n.t("change_email")}</h5>
+        {currentEmail && <p className="small text-muted">{currentEmail}</p>}
+        <form onSubmit={e => handleChangeEmailSubmit(this, e)}>
+          <div className="mb-3 row">
+            <label
+              className="col-sm-2 col-form-label col-form-label-sm"
+              htmlFor="change-email"
+            >
+              {I18NextService.i18n.t("new_email")}
+            </label>
+            <div className="col-sm-10">
+              <input
+                id="change-email"
+                type="email"
+                className="form-control form-control-sm"
+                placeholder={
+                  emailVerificationRequired
+                    ? undefined
+                    : I18NextService.i18n.t("optional")
+                }
+                value={this.state.changeEmailForm.email ?? ""}
+                autoComplete="email"
+                onInput={e => handleChangeEmailEmailChange(this, e)}
+                required={emailVerificationRequired}
+              />
+            </div>
+          </div>
+          <div className="mb-3">
+            <PasswordInput
+              id="change-email-old-password"
+              value={this.state.changeEmailForm.old_password}
+              onInput={e => handleChangeEmailOldPasswordChange(this, e)}
+              label={I18NextService.i18n.t("password")}
+              required={false}
+            />
+          </div>
+          {totpEnabled && (
+            <div className="mb-3 row">
+              <label
+                className="col-sm-2 col-form-label col-form-label-sm"
+                htmlFor="change-email-totp"
+              >
+                {I18NextService.i18n.t("enter_totp_code")}
+              </label>
+              <div className="col-sm-10">
+                <input
+                  id="change-email-totp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  className="form-control form-control-sm"
+                  value={this.state.changeEmailForm.totp_2fa_token ?? ""}
+                  onInput={e => handleChangeEmailTotpChange(this, e)}
+                />
+              </div>
+            </div>
+          )}
+          <div className="input-group mb-3">
+            <button type="submit" className="btn btn-light border-light-subtle">
+              {this.state.changeEmailRes.state === "loading" ? (
                 <Spinner />
               ) : (
                 capitalizeFirstLetter(I18NextService.i18n.t("save"))
@@ -909,22 +1035,6 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
               siteLanguages={siteRes.discussion_languages}
               myUserInfo={myUserInfo}
               imageUploadDisabled={imageUploadDisabled}
-            />
-          </div>
-        </div>
-        <div className="mb-3 row">
-          <label className="col-sm-3 col-form-label" htmlFor="user-email">
-            {I18NextService.i18n.t("email")}
-          </label>
-          <div className="col-sm-9">
-            <input
-              type="email"
-              id="user-email"
-              className="form-control"
-              placeholder={I18NextService.i18n.t("optional")}
-              value={this.state.saveUserSettingsForm.email}
-              onInput={e => handleEmailChange(this, e)}
-              minLength={displayNameMinLength}
             />
           </div>
         </div>
@@ -1446,6 +1556,10 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
   }
 
   deleteAccountForm() {
+    const totpEnabled =
+      this.isoData.myUserInfo?.local_user_view.local_user.totp_2fa_enabled ??
+      false;
+
     return (
       <>
         <h5 className="card-title">
@@ -1474,6 +1588,28 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
                 onInput={e => handleDeleteAccountPasswordChange(this, e)}
                 className="my-2"
               />
+              {totpEnabled && (
+                <div className="mb-3 row">
+                  <label
+                    className="col-sm-2 col-form-label col-form-label-sm"
+                    htmlFor="delete-account-totp"
+                  >
+                    {I18NextService.i18n.t("enter_totp_code")}
+                  </label>
+                  <div className="col-sm-10">
+                    <input
+                      id="delete-account-totp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      className="form-control form-control-sm"
+                      value={this.state.deleteAccountForm.totp_2fa_token ?? ""}
+                      onInput={e => handleDeleteAccountTotpChange(this, e)}
+                    />
+                  </div>
+                </div>
+              )}
               <div className="row mb-3">
                 <div className="col">
                   <FilterChipCheckbox
@@ -1520,6 +1656,15 @@ export class Settings extends Component<SettingsRouteProps, SettingsState> {
     return (
       <>
         <h5 className="card-title">{I18NextService.i18n.t(totpActionStr)}</h5>
+        <div className="mb-3">
+          <PasswordInput
+            id="totp-old-password"
+            value={this.state.editTotpForm.old_password}
+            onInput={e => handleEditTotpPasswordChange(this, e)}
+            label={I18NextService.i18n.t("password")}
+            required={false}
+          />
+        </div>
         <button
           type="button"
           className="btn btn-light border-light-subtle my-2"
@@ -1633,17 +1778,17 @@ async function handleToggle2fa(
   const updateTotpRes = await HttpService.client.editTotp({
     enabled,
     totp_token: totp,
+    old_password: i.state.editTotpForm.old_password || "",
   });
 
   i.setState({ editTotpRes: updateTotpRes });
 
   const successful = updateTotpRes.state === "success";
   if (successful && myUserInfo) {
-    i.setState({ show2faModal: false });
+    myUserInfo.local_user_view.local_user.totp_2fa_enabled = enabled;
+    i.setState({ show2faModal: false, editTotpForm: {} });
 
     const siteRes = await HttpService.client.getSite();
-
-    myUserInfo.local_user_view.local_user.totp_2fa_enabled = enabled;
 
     if (siteRes.state === "success") {
       i.setState({ siteRes: siteRes.data });
@@ -1654,8 +1799,11 @@ async function handleToggle2fa(
         enabled ? "enable_totp_success" : "disable_totp_success",
       ),
     );
-  } else {
-    toast(I18NextService.i18n.t("incorrect_totp_code"), "danger");
+  } else if (updateTotpRes.state === "failed") {
+    toast(
+      I18NextService.i18n.t(updateTotpRes.err.name as NoOptionI18nKeys),
+      "danger",
+    );
   }
 
   return successful;
@@ -2025,10 +2173,6 @@ function handleItemsPerPageChange(
   i.setState(s => ((s.saveUserSettingsForm.default_items_per_page = items), s));
 }
 
-function handleEmailChange(i: Settings, event: FormEvent<HTMLInputElement>) {
-  i.setState(s => ((s.saveUserSettingsForm.email = event.target.value), s));
-}
-
 function handleBioChange(i: Settings, val: string) {
   i.setState(s => ((s.saveUserSettingsForm.bio = val), s));
 }
@@ -2102,6 +2246,45 @@ function handleOldPasswordChange(
   i.setState(s => ((s.changePasswordForm.old_password = oldPass), s));
 }
 
+function handleChangePasswordTotpChange(
+  i: Settings,
+  event: FormEvent<HTMLInputElement>,
+) {
+  const token = event.target.value === "" ? undefined : event.target.value;
+  i.setState(s => ((s.changePasswordForm.totp_2fa_token = token), s));
+}
+
+function handleChangeEmailEmailChange(
+  i: Settings,
+  event: FormEvent<HTMLInputElement>,
+) {
+  i.setState(s => ((s.changeEmailForm.email = event.target.value), s));
+}
+
+function handleChangeEmailOldPasswordChange(
+  i: Settings,
+  event: FormEvent<HTMLInputElement>,
+) {
+  const oldPass = event.target.value === "" ? undefined : event.target.value;
+  i.setState(s => ((s.changeEmailForm.old_password = oldPass), s));
+}
+
+function handleChangeEmailTotpChange(
+  i: Settings,
+  event: FormEvent<HTMLInputElement>,
+) {
+  const token = event.target.value === "" ? undefined : event.target.value;
+  i.setState(s => ((s.changeEmailForm.totp_2fa_token = token), s));
+}
+
+function handleEditTotpPasswordChange(
+  i: Settings,
+  event: FormEvent<HTMLInputElement>,
+) {
+  const oldPass = event.target.value === "" ? undefined : event.target.value;
+  i.setState(s => ((s.editTotpForm.old_password = oldPass), s));
+}
+
 async function handleSaveSettingsSubmit(
   i: Settings,
   event: FormEvent<HTMLFormElement>,
@@ -2152,7 +2335,7 @@ async function handleChangePasswordSubmit(
   event: FormEvent<HTMLFormElement>,
 ) {
   event.preventDefault();
-  const { new_password, new_password_verify, old_password } =
+  const { new_password, new_password_verify, old_password, totp_2fa_token } =
     i.state.changePasswordForm;
 
   if (new_password && new_password_verify) {
@@ -2161,14 +2344,63 @@ async function handleChangePasswordSubmit(
       new_password,
       new_password_verify,
       old_password: old_password || "",
+      totp_2fa_token,
     });
     if (changePasswordRes.state === "success") {
       snapToTop();
+      i.setState({ changePasswordForm: {} });
       toast(I18NextService.i18n.t("password_changed"));
+    } else if (changePasswordRes.state === "failed") {
+      toast(
+        I18NextService.i18n.t(changePasswordRes.err.name as NoOptionI18nKeys),
+        "danger",
+      );
     }
 
     i.setState({ changePasswordRes });
   }
+}
+
+async function handleChangeEmailSubmit(
+  i: Settings,
+  event: FormEvent<HTMLFormElement>,
+) {
+  event.preventDefault();
+  i.setState({ changeEmailRes: LOADING_REQUEST });
+
+  const { email, old_password, totp_2fa_token } = i.state.changeEmailForm;
+  const changeEmailRes = await HttpService.client.changeEmail({
+    email: email ?? "",
+    old_password: old_password ?? "",
+    totp_2fa_token,
+  });
+
+  if (changeEmailRes.state === "success") {
+    const userRes = await HttpService.client.getMyUser();
+    if (userRes.state === "success") {
+      updateMyUserInfo(userRes.data);
+    }
+
+    i.setState(prev => ({
+      ...prev,
+      changeEmailForm: {},
+    }));
+
+    toast(
+      I18NextService.i18n.t(
+        i.state.siteRes.site_view.local_site.email_verification_required
+          ? "verify_email_sent"
+          : "saved",
+      ),
+    );
+  } else if (changeEmailRes.state === "failed") {
+    toast(
+      I18NextService.i18n.t(changeEmailRes.err.name as NoOptionI18nKeys),
+      "danger",
+    );
+  }
+
+  i.setState({ changeEmailRes });
 }
 
 function handleImportFileChange(
@@ -2235,7 +2467,6 @@ async function handleImportSettings(i: Settings) {
           show_bot_accounts,
           show_read_posts,
           send_notifications_to_email,
-          email,
           open_links_in_new_tab,
           private_messages_enabled,
           auto_mark_fetched_posts_as_read,
@@ -2271,7 +2502,6 @@ async function handleImportSettings(i: Settings) {
           default_post_sort_type,
           default_comment_sort_type,
           discussion_languages: userRes.data.discussion_languages,
-          email,
           interface_language,
           open_links_in_new_tab,
           send_notifications_to_email,
@@ -2310,6 +2540,14 @@ function handleDeleteAccountPasswordChange(
   i.setState(s => ((s.deleteAccountForm.password = event.target.value), s));
 }
 
+function handleDeleteAccountTotpChange(
+  i: Settings,
+  event: FormEvent<HTMLInputElement>,
+) {
+  const token = event.target.value === "" ? undefined : event.target.value;
+  i.setState(s => ((s.deleteAccountForm.totp_2fa_token = token), s));
+}
+
 async function handleDeleteAccount(
   i: Settings,
   event: FormEvent<HTMLFormElement>,
@@ -2320,12 +2558,18 @@ async function handleDeleteAccount(
     i.setState({ deleteAccountRes: LOADING_REQUEST });
     const deleteAccountRes = await HttpService.client.deleteAccount({
       password,
+      totp_2fa_token: i.state.deleteAccountForm.totp_2fa_token,
       delete_content: i.state.deleteAccountForm.delete_content || false,
     });
     if (deleteAccountRes.state === "success") {
       await UserService.Instance.logout();
       const context = i.context as RouterContext;
       context.router.history.replace("/");
+    } else if (deleteAccountRes.state === "failed") {
+      toast(
+        I18NextService.i18n.t(deleteAccountRes.err.name as NoOptionI18nKeys),
+        "danger",
+      );
     }
 
     i.setState({ deleteAccountRes });
