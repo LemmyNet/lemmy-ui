@@ -16,7 +16,6 @@ import {
   PurgeCommunity,
   RemoveCommunity,
   EditCommunityNotifications,
-  PostSortType,
 } from "lemmy-js-client";
 import { mdToHtml } from "@utils/markdown";
 import { HttpService, I18NextService } from "../../services";
@@ -49,7 +48,7 @@ interface SidebarProps {
   removeLoading: boolean;
   purgeLoading: boolean;
   followLoading: boolean;
-  sort?: PostSortType;
+  rss?: string;
   onRemove: (form: RemoveCommunity) => void;
   onPurge: (form: PurgeCommunity) => void;
   onFollow: (form: FollowCommunity) => void;
@@ -320,7 +319,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
   }
 
   moreActionsDropdown() {
-    const { communityView, myUserInfo, sort } = this.props;
+    const { communityView, myUserInfo, rss } = this.props;
     const { community } = communityView;
 
     return (
@@ -342,7 +341,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
-          <RssDropdownItem community={community} sort={sort ?? "active"} />
+          <RssDropdownItem rss={rss} />
           {this.amModOrAdminAndLocal() && (
             <li>
               <Link

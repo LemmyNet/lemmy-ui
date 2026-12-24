@@ -3,7 +3,6 @@ import {
   FollowMultiCommunity,
   MultiCommunityView,
   MyUserInfo,
-  PostSortType,
 } from "lemmy-js-client";
 import { RssDropdownItem } from "@components/common/rss-links";
 import { COMPACT_BUTTON_CLASS } from "@constants";
@@ -22,7 +21,7 @@ interface Props {
   hideButtons?: boolean;
   myUserInfo: MyUserInfo | undefined;
   followLoading: boolean;
-  sort?: PostSortType;
+  rss?: string;
   onFollow: (form: FollowMultiCommunity) => void;
 }
 
@@ -131,7 +130,7 @@ export class MultiCommunitySidebar extends Component<Props, never> {
   }
 
   moreActionsDropdown() {
-    const { multiCommunityView, sort } = this.props;
+    const { rss } = this.props;
 
     return (
       <div className="dropdown">
@@ -144,10 +143,7 @@ export class MultiCommunitySidebar extends Component<Props, never> {
           {I18NextService.i18n.t("more")}
         </button>
         <ul className="dropdown-menu dropdown-menu-end w-100 shadow-sm">
-          <RssDropdownItem
-            multiCommunity={multiCommunityView.multi}
-            sort={sort ?? "active"}
-          />
+          <RssDropdownItem rss={rss} />
         </ul>
       </div>
     );

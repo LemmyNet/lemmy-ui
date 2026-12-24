@@ -2,12 +2,10 @@ import classNames from "classnames";
 import { Component } from "inferno";
 import {
   Language,
-  ListingType,
   LocalSite,
   MyUserInfo,
   PersonView,
   PluginMetadata,
-  PostSortType,
   Site,
 } from "lemmy-js-client";
 import { mdToHtml } from "@utils/markdown";
@@ -36,8 +34,7 @@ interface SiteSidebarProps {
   siteLanguages?: number[];
   activePlugins?: PluginMetadata[];
   hideButtons?: boolean;
-  listingType?: ListingType;
-  sort?: PostSortType;
+  rss?: string;
 }
 
 interface SiteSidebarState {
@@ -133,7 +130,7 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   }
 
   get secondaryActions() {
-    const { myUserInfo, listingType, sort } = this.props;
+    const { myUserInfo, rss } = this.props;
 
     return (
       <div className="dropdown">
@@ -151,11 +148,7 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
-          <RssDropdownItem
-            listingType={listingType ?? "local"}
-            sort={sort ?? "active"}
-            feedToken={myUserInfo?.my_feed_token}
-          />
+          <RssDropdownItem rss={rss} />
           {amAdmin(myUserInfo) && (
             <li>
               <Link className="dropdown-item small" to="/admin">

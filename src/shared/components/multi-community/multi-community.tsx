@@ -5,6 +5,7 @@ import {
   enableNsfw,
   handleWarnPost,
   mixedToPostSortType,
+  multiCommunityRSSUrl,
   reportToast,
   setIsoData,
   updateCommunityBlock,
@@ -95,11 +96,10 @@ import { PostListingModeDropdown } from "@components/common/post-listing-mode-dr
 import { MultiCommunityEntryList } from "./multi-community-entry-form";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { ExpandChipCheckbox } from "@components/common/filter-chip-checkbox";
-import { FeedFiltersDropdown } from "@components/common/feed-filters-dropdown";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { RssAlternateLink } from "@components/common/rss-links";
 import { SubscribeButton } from "@components/common/subscribe-button";
-
+import { MultiCommunityFilterModal } from "@components/common/modal/multi-community-filter-modal";
 type MultiCommunityData = RouteDataResponse<{
   multiCommunityRes: GetMultiCommunityResponse;
   postsRes: PagedResponse<PostView>;
@@ -392,12 +392,16 @@ export class MultiCommunity extends Component<RouteProps, State> {
       return undefined;
     }
     const res = this.state.multiCommunityRes.data;
+    const rss = multiCommunityRSSUrl(
+      res.multi_community_view.multi,
+      mixedToPostSortType(this.props.sort),
+    );
 
     return (
       <MultiCommunitySidebar
         multiCommunityView={res.multi_community_view}
         myUserInfo={this.isoData.myUserInfo}
-        sort={mixedToPostSortType(this.props.sort)}
+        rss={rss}
         onFollow={form => handleFollow(this, form)}
         followLoading={this.state.followRes.state === "loading"}
       />
@@ -526,6 +530,9 @@ export class MultiCommunity extends Component<RouteProps, State> {
       this.state.multiCommunityRes.data;
     const multiView = res ? res.multi_community_view : undefined;
     const hideTimeSelect = sort === "new" || sort === "old";
+    const multiCommunityRss = multiView
+      ? multiCommunityRSSUrl(multiView.multi, mixedToPostSortType(sort))
+      : undefined;
 
     return (
       <div className="row row-cols-auto align-items-center g-1 mb-3">
@@ -575,24 +582,18 @@ export class MultiCommunity extends Component<RouteProps, State> {
           />
         </div>
         <div className="col">
-          <FeedFiltersDropdown
+          <MultiCommunityFilterModal
             time={time}
             hideTime={hideTimeSelect}
             onTimeIntervalChange={interval => handleTimeChange(this, interval)}
             myUserInfo={myUserInfo}
-            showPostToggles={!!myUserInfo}
             showHidden={showHidden ?? false}
             onShowHiddenChange={hidden => handleShowHiddenChange(this, hidden)}
             onReset={() => handleResetFilters(this)}
             defaultTime={ALL_TIME_INTERVAL}
           />
         </div>
-        {multiView && (
-          <RssAlternateLink
-            multiCommunity={multiView.multi}
-            sort={mixedToPostSortType(sort)}
-          />
-        )}
+        {multiCommunityRss && <RssAlternateLink rss={multiCommunityRss} />}
       </div>
     );
   }

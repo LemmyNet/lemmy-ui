@@ -1,6 +1,6 @@
 import { I18NextService } from "@services/I18NextService";
 import { showLocal } from "@utils/app";
-import { Choice, PostOrCommentType } from "@utils/types";
+import { Choice } from "@utils/types";
 import {
   CommentSortType,
   CommunityId,
@@ -10,10 +10,10 @@ import {
   MyUserInfo,
   PersonId,
 } from "lemmy-js-client";
-import { FeedFiltersDropdown } from "./feed-filters-dropdown";
 import { FilterChipSelect } from "./filter-chip-select";
 import { Icon, Spinner } from "./icon";
 import { ListingTypeDropdown } from "./listing-type-dropdown";
+import { ListCommentsFilterModal } from "./modal/list-comments-filter-modal";
 import { CommentSortDropdown } from "./sort-dropdown";
 import { Interval } from "./time-interval-filter";
 
@@ -42,13 +42,10 @@ type ListCommentsFilterBarProps = {
   // If this is passed, its a search type
   search?: SearchProps;
   myUserInfo?: MyUserInfo;
-  postOrCommentType?: PostOrCommentType;
   defaultTime?: Interval;
-  showFilters?: boolean;
   onListingTypeChange: (listingType: ListingType) => void;
   onSortChange: (sort: CommentSortType) => void;
   onTimeIntervalChange: (interval: Interval) => void;
-  onPostOrCommentTypeChange?: (val: PostOrCommentType) => void;
   onResetFilters: () => void;
 };
 
@@ -60,19 +57,13 @@ export function ListCommentsFilterBar({
   communityView,
   search,
   myUserInfo,
-  postOrCommentType,
   defaultTime,
-  showFilters = true,
   onListingTypeChange,
   onSortChange,
   onTimeIntervalChange,
-  onPostOrCommentTypeChange,
   onResetFilters,
 }: ListCommentsFilterBarProps) {
   const hideTimeSelect = sort === "new" || sort === "old";
-  const showFiltersButton =
-    showFilters &&
-    (!hideTimeSelect || !!(postOrCommentType && onPostOrCommentTypeChange));
 
   return (
     <>
@@ -98,15 +89,12 @@ export function ListCommentsFilterBar({
           />
         </div>
       )}
-      {showFiltersButton && (
+      {!hideTimeSelect && (
         <div className="col">
-          <FeedFiltersDropdown
-            postOrCommentType={postOrCommentType}
-            onPostOrCommentTypeChange={onPostOrCommentTypeChange}
+          <ListCommentsFilterModal
             time={time}
             hideTime={hideTimeSelect}
             onTimeIntervalChange={onTimeIntervalChange}
-            showPostToggles={false}
             onReset={onResetFilters}
             defaultTime={defaultTime}
           />

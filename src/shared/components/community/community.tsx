@@ -1,6 +1,7 @@
 import {
   canViewCommunity,
   commentsToFlatNodes,
+  communityRSSUrl,
   defaultPostListingMode,
   defaultPostSortType,
   editComment,
@@ -130,7 +131,7 @@ import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea
 import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
 import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
 import { Offcanvas } from "../common/offcanvas/offcanvas";
-import { FeedFiltersDropdown } from "@components/common/feed-filters-dropdown";
+import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
 
 type CommunityData = RouteDataResponse<{
   communityRes: GetCommunityResponse;
@@ -638,6 +639,10 @@ export class Community extends Component<CommunityRouteProps, State> {
       res.discussion_languages.length === 0
         ? siteRes.all_languages.map(({ id }) => id)
         : res.discussion_languages;
+    const rss = communityRSSUrl(
+      res.community_view.community,
+      mixedToPostSortType(this.props.sort),
+    );
 
     return (
       <>
@@ -645,7 +650,7 @@ export class Community extends Component<CommunityRouteProps, State> {
           communityView={res.community_view}
           moderators={res.moderators}
           admins={siteRes.admins}
-          sort={mixedToPostSortType(this.props.sort)}
+          rss={rss}
           enableNsfw={enableNsfw(siteRes)}
           allLanguages={siteRes.all_languages}
           siteLanguages={siteRes.discussion_languages}
@@ -836,8 +841,6 @@ export class Community extends Component<CommunityRouteProps, State> {
       communityView && !communityView.community_actions?.received_ban_at
     );
 
-    const hideTimeSelect = sort === "new" || sort === "old";
-
     return (
       <div className="row row-cols-auto align-items-center g-1 mb-3">
         {showMobileSubscribe && communityView && (
@@ -873,6 +876,12 @@ export class Community extends Component<CommunityRouteProps, State> {
             onCheck={show => handleShowSidebarMobile(this, show)}
           />
         </div>
+        <div className="col">
+          <PostOrCommentTypeDropdown
+            currentOption={postOrCommentType}
+            onSelect={val => handlePostOrCommentTypeChange(this, val)}
+          />
+        </div>
         {postOrCommentType === "post" && (
           <ListPostsFilterBar
             listingType={"all"}
@@ -883,7 +892,6 @@ export class Community extends Component<CommunityRouteProps, State> {
             communityView={communityView}
             communityTagId={tagId}
             myUserInfo={myUserInfo}
-            showFilters={false}
             showHidden={showHidden ?? false}
             showRead={showRead ?? true}
             hidePostsWithMedia={hidePostsWithMedia}
@@ -913,7 +921,6 @@ export class Community extends Component<CommunityRouteProps, State> {
             siteRes={siteRes}
             communityView={communityView}
             myUserInfo={myUserInfo}
-            showFilters={false}
             defaultTime={ALL_TIME_INTERVAL}
             onSortChange={sort => handleCommentSortChange(this, sort)}
             onListingTypeChange={() => {}}
@@ -921,34 +928,6 @@ export class Community extends Component<CommunityRouteProps, State> {
             onResetFilters={() => handleResetFilters(this)}
           />
         )}
-        <div className="col">
-          <FeedFiltersDropdown
-            postOrCommentType={postOrCommentType}
-            onPostOrCommentTypeChange={val =>
-              handlePostOrCommentTypeChange(this, val)
-            }
-            tags={communityView?.tags}
-            communityTagId={tagId}
-            onCommunityTagIdChange={tagId =>
-              handleCommunityTagIdChange(this, tagId)
-            }
-            time={time}
-            hideTime={hideTimeSelect}
-            onTimeIntervalChange={time => handleTimeChange(this, time)}
-            myUserInfo={myUserInfo}
-            showPostToggles={postOrCommentType === "post"}
-            showHidden={showHidden ?? false}
-            onShowHiddenChange={hidden => handleShowHiddenChange(this, hidden)}
-            showRead={showRead ?? true}
-            onHideReadChange={hideRead => handleHideReadChange(this, hideRead)}
-            hidePostsWithMedia={hidePostsWithMedia}
-            onHidePostsWithMediaChange={hidePostsWithMedia =>
-              handleHidePostsWithMediaChange(this, hidePostsWithMedia)
-            }
-            onReset={() => handleResetFilters(this)}
-            defaultTime={ALL_TIME_INTERVAL}
-          />
-        </div>
       </div>
     );
   }
@@ -1594,7 +1573,6 @@ function DeadInstanceOrCommunityWarning() {
 
 function handleResetFilters(i: Community) {
   i.updateUrl({
-    postOrCommentType: "post",
     tagId: undefined,
     time: ALL_TIME_INTERVAL,
     showHidden: false,

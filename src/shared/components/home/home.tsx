@@ -115,11 +115,14 @@ import {
   secondsToLargestInterval,
 } from "@components/common/time-interval-filter";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
-import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
 import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { SubscriptionList } from "../common/subscription-list";
-import { FeedFiltersDropdown } from "@components/common/feed-filters-dropdown";
+import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
+import {
+  getPostsRssUrl,
+  ListPostsFilterBar,
+} from "@components/common/list-posts-filter-bar";
 
 interface HomeState {
   postsRes: RequestState<PagedResponse<PostView>>;
@@ -436,6 +439,11 @@ export class Home extends Component<HomeRouteProps, HomeState> {
         admins,
       },
     } = this.state;
+    const rss = getPostsRssUrl({
+      listingType: this.props.listingType,
+      sort: mixedToPostSortType(this.props.sort),
+      feedToken: this.isoData.myUserInfo?.my_feed_token,
+    });
 
     return (
       <div id="sidebarContainer">
@@ -444,8 +452,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           admins={admins}
           localSite={local_site}
           myUserInfo={this.isoData.myUserInfo}
-          listingType={this.props.listingType}
-          sort={mixedToPostSortType(this.props.sort)}
+          rss={rss}
           allLanguages={this.state.siteRes.all_languages}
           siteLanguages={this.state.siteRes.discussion_languages}
           activePlugins={this.state.siteRes.active_plugins}
@@ -777,7 +784,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
     } = this.props;
     const { siteRes, postListingMode, showSidebarMobile } = this.state;
     const myUserInfo = this.isoData.myUserInfo;
-    const hideTimeSelect = sort === "new" || sort === "old";
 
     return (
       <div className="mb-3">
@@ -787,6 +793,12 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               option="sidebar"
               isChecked={showSidebarMobile}
               onCheck={show => handleShowSidebarMobile(this, show)}
+            />
+          </div>
+          <div className="col">
+            <PostOrCommentTypeDropdown
+              currentOption={postOrCommentType}
+              onSelect={val => handlePostOrCommentTypeChange(this, val)}
             />
           </div>
           {postOrCommentType === "post" && (
@@ -799,7 +811,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               communityView={undefined}
               communityTagId={undefined}
               myUserInfo={myUserInfo}
-              showFilters={false}
               showHidden={showHidden ?? false}
               showRead={showRead ?? true}
               hidePostsWithMedia={hidePostsWithMedia}
@@ -832,7 +843,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               time={time}
               siteRes={siteRes}
               myUserInfo={myUserInfo}
-              showFilters={false}
               defaultTime={ALL_TIME_INTERVAL}
               onSortChange={sort => handleCommentSortChange(this, sort)}
               onListingTypeChange={listingType =>
@@ -842,33 +852,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               onResetFilters={() => handleResetFilters(this)}
             />
           )}
-          <div className="col">
-            <FeedFiltersDropdown
-              postOrCommentType={postOrCommentType}
-              onPostOrCommentTypeChange={val =>
-                handlePostOrCommentTypeChange(this, val)
-              }
-              time={time}
-              hideTime={hideTimeSelect}
-              onTimeIntervalChange={time => handleTimeChange(this, time)}
-              myUserInfo={myUserInfo}
-              showPostToggles={postOrCommentType === "post"}
-              showHidden={showHidden ?? false}
-              onShowHiddenChange={hidden =>
-                handleShowHiddenChange(this, hidden)
-              }
-              showRead={showRead ?? true}
-              onHideReadChange={hideRead =>
-                handleHideReadChange(this, hideRead)
-              }
-              hidePostsWithMedia={hidePostsWithMedia}
-              onHidePostsWithMediaChange={hidePostsWithMedia =>
-                handleHidePostsWithMediaChange(this, hidePostsWithMedia)
-              }
-              onReset={() => handleResetFilters(this)}
-              defaultTime={ALL_TIME_INTERVAL}
-            />
-          </div>
         </div>
       </div>
     );
@@ -1392,7 +1375,6 @@ async function handleHideDonationDialog(myUserInfo?: MyUserInfo) {
 
 function handleResetFilters(i: Home) {
   i.updateUrl({
-    postOrCommentType: "post",
     time: ALL_TIME_INTERVAL,
     showHidden: false,
     showRead: true,

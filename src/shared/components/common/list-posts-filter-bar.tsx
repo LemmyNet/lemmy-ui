@@ -1,7 +1,15 @@
 import { I18NextService } from "@services/I18NextService";
-import { showLocal } from "@utils/app";
-import { Choice, PostOrCommentType } from "@utils/types";
 import {
+  allRSSUrl,
+  communityRSSUrl,
+  localRSSUrl,
+  showLocal,
+  subscribedRSSUrl,
+} from "@utils/app";
+import { getQueryString } from "@utils/helpers";
+import { Choice } from "@utils/types";
+import {
+  Community,
   CommunityId,
   CommunityView,
   GetSiteResponse,
@@ -11,10 +19,10 @@ import {
   PostListingMode,
   PostSortType,
 } from "lemmy-js-client";
-import { FeedFiltersDropdown } from "./feed-filters-dropdown";
 import { FilterChipSelect } from "./filter-chip-select";
 import { Icon, Spinner } from "./icon";
 import { ListingTypeDropdown } from "./listing-type-dropdown";
+import { ListPostsFilterModal } from "./modal/list-posts-filter-modal";
 import { PostListingModeDropdown } from "./post-listing-mode-dropdown";
 import { RssAlternateLink } from "./rss-links";
 import { PostSortDropdown } from "./sort-dropdown";
@@ -51,7 +59,6 @@ type ListPostsFilterBarProps = {
   communityTagId: number | undefined;
   // If this is passed, its a search type
   search?: SearchProps;
-  postOrCommentType?: PostOrCommentType;
   showHidden: boolean;
   showRead: boolean;
   hidePostsWithMedia?: boolean;
@@ -59,12 +66,10 @@ type ListPostsFilterBarProps = {
   defaultShowHidden?: boolean;
   defaultShowRead?: boolean;
   defaultHidePostsWithMedia?: boolean;
-  showFilters?: boolean;
   onSortChange: (sort: PostSortType) => void;
   onListingTypeChange: (listingType: ListingType) => void;
   onListingModeChange: (listingMode: PostListingMode) => void;
   onTimeIntervalChange: (interval: Interval) => void;
-  onPostOrCommentTypeChange?: (val: PostOrCommentType) => void;
   onShowHiddenChange: (hidden: boolean) => void;
   onHideReadChange: (hideRead: boolean) => void;
   onHidePostsWithMediaChange: (hidePostsWithMedia: boolean) => void;
@@ -79,7 +84,6 @@ export function ListPostsFilterBar({
   listingMode,
   sort,
   time,
-  postOrCommentType,
   showHidden,
   showRead,
   communityView,
@@ -90,12 +94,10 @@ export function ListPostsFilterBar({
   defaultShowHidden,
   defaultShowRead,
   defaultHidePostsWithMedia,
-  showFilters = true,
   onSortChange,
   onListingTypeChange,
   onListingModeChange,
   onTimeIntervalChange,
-  onPostOrCommentTypeChange,
   onShowHiddenChange,
   onHideReadChange,
   onHidePostsWithMediaChange,
@@ -106,6 +108,14 @@ export function ListPostsFilterBar({
   const tags = communityView?.tags;
   // Lemmy does not support RSS feeds for search queries
   const showRssAlternate = !search;
+  const rss = showRssAlternate
+    ? getPostsRssUrl({
+        listingType,
+        sort,
+        community: communityView?.community,
+        feedToken: myUserInfo?.my_feed_token,
+      })
+    : undefined;
 
   return (
     <>
@@ -139,45 +149,33 @@ export function ListPostsFilterBar({
           showLabel
         />
       </div>
-      {showFilters && (
-        <div className="col">
-          <FeedFiltersDropdown
-            postOrCommentType={postOrCommentType}
-            onPostOrCommentTypeChange={onPostOrCommentTypeChange}
-            tags={tags}
-            communityTagId={communityTagId}
-            onCommunityTagIdChange={onCommunityTagIdChange}
-            time={time}
-            hideTime={hideTimeSelect}
-            onTimeIntervalChange={onTimeIntervalChange}
-            myUserInfo={myUserInfo}
-            showPostToggles
-            showHidden={showHidden}
-            onShowHiddenChange={onShowHiddenChange}
-            showRead={showRead}
-            onHideReadChange={onHideReadChange}
-            hidePostsWithMedia={hidePostsWithMedia}
-            onHidePostsWithMediaChange={onHidePostsWithMediaChange}
-            searchTitleOnly={search?.titleOnly}
-            onSearchTitleOnlyChange={search?.onTitleOnlyChange}
-            searchUrlOnly={search?.urlOnly}
-            onSearchUrlOnlyChange={search?.onUrlOnlyChange}
-            onReset={onResetFilters}
-            defaultTime={defaultTime}
-            defaultShowHidden={defaultShowHidden}
-            defaultShowRead={defaultShowRead}
-            defaultHidePostsWithMedia={defaultHidePostsWithMedia}
-          />
-        </div>
-      )}
-      {showRssAlternate && (
-        <RssAlternateLink
-          listingType={listingType}
-          sort={sort}
-          community={communityView?.community}
-          feedToken={myUserInfo?.my_feed_token}
+      <div className="col">
+        <ListPostsFilterModal
+          tags={tags}
+          communityTagId={communityTagId}
+          onCommunityTagIdChange={onCommunityTagIdChange}
+          time={time}
+          hideTime={hideTimeSelect}
+          onTimeIntervalChange={onTimeIntervalChange}
+          myUserInfo={myUserInfo}
+          showHidden={showHidden}
+          onShowHiddenChange={onShowHiddenChange}
+          showRead={showRead}
+          onHideReadChange={onHideReadChange}
+          hidePostsWithMedia={hidePostsWithMedia}
+          onHidePostsWithMediaChange={onHidePostsWithMediaChange}
+          searchTitleOnly={search?.titleOnly}
+          onSearchTitleOnlyChange={search?.onTitleOnlyChange}
+          searchUrlOnly={search?.urlOnly}
+          onSearchUrlOnlyChange={search?.onUrlOnlyChange}
+          onReset={onResetFilters}
+          defaultTime={defaultTime}
+          defaultShowHidden={defaultShowHidden}
+          defaultShowRead={defaultShowRead}
+          defaultHidePostsWithMedia={defaultHidePostsWithMedia}
         />
-      )}
+      </div>
+      {showRssAlternate && <RssAlternateLink rss={rss} />}
       {/* The search-related things */}
       {search && (
         <>
@@ -242,4 +240,38 @@ export function ListPostsFilterBar({
       )}
     </>
   );
+}
+
+type GetPostsRssUrlProps = {
+  listingType: ListingType;
+  sort: PostSortType;
+  community?: Community;
+  feedToken?: string;
+};
+
+export function getPostsRssUrl({
+  listingType,
+  sort,
+  community,
+  feedToken,
+}: GetPostsRssUrlProps): string | undefined {
+  if (community) {
+    return communityRSSUrl(community, sort);
+  } else {
+    const queryString = getQueryString({ sort });
+    switch (listingType) {
+      case "all": {
+        return allRSSUrl(queryString);
+      }
+      case "local": {
+        return localRSSUrl(queryString);
+      }
+      case "subscribed": {
+        return feedToken ? subscribedRSSUrl(feedToken, queryString) : undefined;
+      }
+      default: {
+        return undefined;
+      }
+    }
+  }
 }
