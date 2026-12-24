@@ -1,15 +1,15 @@
 import { modalMixin } from "@components/mixins/modal-mixin";
-import { I18NextService } from "@services/I18NextService";
 import { randomStr } from "@utils/helpers";
 import { Component, RefObject, createRef } from "inferno";
+import { ALL_TIME_INTERVAL, Interval } from "../time-interval-filter";
 import {
-  ALL_TIME_INTERVAL,
-  Interval,
-  TimeIntervalControls,
-} from "../time-interval-filter";
-import { FilterModalHeader, FilterModalTrigger } from "./filter-modal";
+  FilterModalHeader,
+  FilterModalTrigger,
+  TimeFilterAccordion,
+} from "./filter-modal";
 
 type ListCommentsFilterModalProps = {
+  show?: boolean;
   time: Interval;
   hideTime?: boolean;
   onTimeIntervalChange: (interval: Interval) => void;
@@ -18,17 +18,25 @@ type ListCommentsFilterModalProps = {
 };
 
 type ListCommentsFilterModalState = {
-  show: boolean;
+  timeExpanded: boolean;
 };
 
+@modalMixin
 export class ListCommentsFilterModal extends Component<
   ListCommentsFilterModalProps,
   ListCommentsFilterModalState
 > {
+  readonly modalDivRef: RefObject<HTMLDivElement>;
   readonly modalId = `comments-filter-modal-${randomStr()}`;
+  readonly panelId = `comments-time-panel-${randomStr()}`;
   state: ListCommentsFilterModalState = {
-    show: false,
+    timeExpanded: true,
   };
+
+  constructor(props: ListCommentsFilterModalProps, context: object) {
+    super(props, context);
+    this.modalDivRef = createRef();
+  }
 
   render() {
     const {
@@ -39,6 +47,7 @@ export class ListCommentsFilterModal extends Component<
       defaultTime = ALL_TIME_INTERVAL,
     } = this.props;
 
+    const titleId = `${this.modalId}-title`;
     const isTimeActive =
       !hideTime &&
       (time.num !== defaultTime.num || time.unit !== defaultTime.unit);
@@ -46,93 +55,39 @@ export class ListCommentsFilterModal extends Component<
 
     return !hideTime ? (
       <>
-        <FilterModalTrigger
-          activeCount={activeCount}
-          onClick={() => handleOpenModal(this)}
-        />
-        <ListCommentsFilterDialog
-          modalId={this.modalId}
-          show={this.state.show}
-          activeCount={activeCount}
-          time={time}
-          onTimeIntervalChange={onTimeIntervalChange}
-          onReset={onReset}
-          onClose={() => handleCloseModal(this)}
-        />
-      </>
-    ) : null;
-  }
-}
-
-type ListCommentsFilterDialogProps = {
-  modalId: string;
-  show: boolean;
-  activeCount: number;
-  time: Interval;
-  onTimeIntervalChange: (interval: Interval) => void;
-  onReset: () => void;
-  onClose: () => void;
-};
-
-@modalMixin
-class ListCommentsFilterDialog extends Component<
-  ListCommentsFilterDialogProps,
-  object
-> {
-  readonly modalDivRef: RefObject<HTMLDivElement>;
-
-  constructor(props: ListCommentsFilterDialogProps, context: object) {
-    super(props, context);
-    this.modalDivRef = createRef();
-  }
-
-  handleHide() {
-    this.props.onClose();
-  }
-
-  render() {
-    const { modalId, activeCount, time, onTimeIntervalChange, onReset } =
-      this.props;
-    const titleId = `${modalId}-title`;
-
-    return (
-      <div
-        className="modal fade"
-        id={modalId}
-        tabIndex={-1}
-        aria-hidden
-        aria-labelledby={titleId}
-        ref={this.modalDivRef}
-      >
-        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-          <div className="modal-content">
-            <FilterModalHeader
-              titleId={titleId}
-              activeCount={activeCount}
-              onReset={onReset}
-            />
-            <div className="modal-body d-flex flex-column gap-3">
-              <div>
-                <div className="small fw-semibold text-body-secondary mb-2">
-                  {I18NextService.i18n.t("time_filter")}
-                </div>
-                <TimeIntervalControls
+        <FilterModalTrigger activeCount={activeCount} modalId={this.modalId} />
+        <div
+          className="modal fade"
+          id={this.modalId}
+          tabIndex={-1}
+          aria-hidden
+          aria-labelledby={titleId}
+          ref={this.modalDivRef}
+        >
+          <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div className="modal-content">
+              <FilterModalHeader
+                titleId={titleId}
+                activeCount={activeCount}
+                onReset={onReset}
+              />
+              <div className="modal-body d-flex flex-column gap-3">
+                <TimeFilterAccordion
+                  panelId={this.panelId}
                   interval={time}
+                  isExpanded={this.state.timeExpanded}
+                  onToggle={() => handleToggleTime(this)}
                   onChange={onTimeIntervalChange}
                 />
               </div>
             </div>
           </div>
         </div>
-      </div>
-    );
+      </>
+    ) : null;
   }
 }
 
-function handleOpenModal(i: ListCommentsFilterModal) {
-  i.setState({ show: true });
-}
-
-function handleCloseModal(i: ListCommentsFilterModal) {
-  i.setState({ show: false });
+function handleToggleTime(i: ListCommentsFilterModal) {
+  i.setState(s => ({ timeExpanded: !s.timeExpanded }));
 }

@@ -5,21 +5,18 @@ import { I18NextService } from "@services/I18NextService";
 import { randomStr } from "@utils/helpers";
 import { Component, RefObject, createRef } from "inferno";
 import { CommunityTag, MyUserInfo } from "lemmy-js-client";
-import {
-  ALL_TIME_INTERVAL,
-  getTimeIntervalLabel,
-  Interval,
-  TimeIntervalControls,
-} from "../time-interval-filter";
+import { ALL_TIME_INTERVAL, Interval } from "../time-interval-filter";
 import {
   FilterCheckboxRow,
   FilterModalHeader,
   FilterModalTrigger,
+  TimeFilterAccordion,
 } from "./filter-modal";
 
 type AccordionSection = "tags" | "time";
 
 type ListPostsFilterModalProps = {
+  show?: boolean;
   tags?: CommunityTag[];
   communityTagId?: number;
   onCommunityTagIdChange: (id: string) => void;
@@ -45,88 +42,28 @@ type ListPostsFilterModalProps = {
 };
 
 type ListPostsFilterModalState = {
-  show: boolean;
-};
-
-export class ListPostsFilterModal extends Component<
-  ListPostsFilterModalProps,
-  ListPostsFilterModalState
-> {
-  readonly modalId = `posts-filter-modal-${randomStr()}`;
-  state: ListPostsFilterModalState = {
-    show: false,
-  };
-
-  render() {
-    const {
-      tags,
-      hideTime = false,
-      myUserInfo,
-      onSearchTitleOnlyChange,
-      onSearchUrlOnlyChange,
-    } = this.props;
-
-    const showTags = !!(tags && tags.length > 0);
-    const showSearchToggles = !!(
-      onSearchTitleOnlyChange || onSearchUrlOnlyChange
-    );
-    const showLoggedInToggles = !!myUserInfo;
-    const hasFilters =
-      showTags || !hideTime || showSearchToggles || showLoggedInToggles;
-    const activeCount = getActivePostFilterCount(this.props);
-
-    return hasFilters ? (
-      <>
-        <FilterModalTrigger
-          activeCount={activeCount}
-          onClick={() => handleOpenModal(this)}
-        />
-        <ListPostsFilterDialog
-          modalId={this.modalId}
-          show={this.state.show}
-          activeCount={activeCount}
-          filterProps={this.props}
-          onClose={() => handleCloseModal(this)}
-        />
-      </>
-    ) : null;
-  }
-}
-
-type ListPostsFilterDialogProps = {
-  modalId: string;
-  show: boolean;
-  activeCount: number;
-  filterProps: ListPostsFilterModalProps;
-  onClose: () => void;
-};
-
-type ListPostsFilterDialogState = {
   expandedSection: AccordionSection | undefined;
 };
 
 @modalMixin
-class ListPostsFilterDialog extends Component<
-  ListPostsFilterDialogProps,
-  ListPostsFilterDialogState
+export class ListPostsFilterModal extends Component<
+  ListPostsFilterModalProps,
+  ListPostsFilterModalState
 > {
   readonly modalDivRef: RefObject<HTMLDivElement>;
+  readonly modalId = `posts-filter-modal-${randomStr()}`;
   readonly idPrefix = `posts-filter-${randomStr()}`;
-  state: ListPostsFilterDialogState = {
-    expandedSection: undefined,
-  };
+  state: ListPostsFilterModalState;
 
-  constructor(props: ListPostsFilterDialogProps, context: object) {
+  constructor(props: ListPostsFilterModalProps, context: object) {
     super(props, context);
     this.modalDivRef = createRef();
-  }
-
-  handleHide() {
-    this.props.onClose();
+    this.state = {
+      expandedSection: props.hideTime ? "tags" : "time",
+    };
   }
 
   render() {
-    const { modalId, activeCount, filterProps } = this.props;
     const {
       tags,
       communityTagId,
@@ -146,14 +83,17 @@ class ListPostsFilterDialog extends Component<
       searchUrlOnly,
       onSearchUrlOnlyChange,
       onReset,
-    } = filterProps;
+    } = this.props;
 
-    const titleId = `${modalId}-title`;
+    const titleId = `${this.modalId}-title`;
     const showTags = !!(tags && tags.length > 0);
     const showSearchToggles = !!(
       onSearchTitleOnlyChange || onSearchUrlOnlyChange
     );
     const showLoggedInToggles = !!myUserInfo;
+    const hasFilters =
+      showTags || !hideTime || showSearchToggles || showLoggedInToggles;
+
     const selectedTag =
       tags && communityTagId
         ? tags.find(t => t.id === communityTagId)
@@ -164,143 +104,132 @@ class ListPostsFilterDialog extends Component<
     const { expandedSection } = this.state;
     const isTagsExpanded = expandedSection === "tags";
     const isTimeExpanded = expandedSection === "time";
+    const activeCount = getActivePostFilterCount(this.props);
 
-    return (
-      <div
-        className="modal fade"
-        id={modalId}
-        tabIndex={-1}
-        aria-hidden
-        aria-labelledby={titleId}
-        ref={this.modalDivRef}
-      >
-        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-          <div className="modal-content">
-            <FilterModalHeader
-              titleId={titleId}
-              activeCount={activeCount}
-              onReset={onReset}
-            />
-            <div className="modal-body d-flex flex-column gap-3">
-              {showTags && tags && (
-                <div>
-                  <Button
-                    variant="light"
-                    className="w-100"
-                    text={I18NextService.i18n.t("tags")}
-                    secondaryText={tagLabel}
-                    trailingIcon={
-                      isTagsExpanded ? "chevrons-up" : "chevrons-down"
-                    }
-                    aria-expanded={isTagsExpanded}
-                    aria-controls={`${this.idPrefix}-tags-panel`}
-                    onClick={() => handleToggleSection(this, "tags")}
-                  />
-                  {isTagsExpanded && (
-                    <div
-                      id={`${this.idPrefix}-tags-panel`}
-                      className="d-flex flex-wrap gap-1 pt-2"
-                    >
-                      <Button
-                        variant={!communityTagId ? "secondary" : "light"}
-                        className="mw-100 text-truncate"
-                        aria-pressed={!communityTagId}
-                        text={I18NextService.i18n.t("all")}
-                        onClick={() => onCommunityTagIdChange("0")}
-                      />
-                      {tags.map(tag => {
-                        const isSelected = communityTagId === tag.id;
-                        return (
-                          <Button
-                            key={tag.id}
-                            variant={isSelected ? "secondary" : "light"}
-                            className="mw-100 text-truncate"
-                            aria-pressed={isSelected}
-                            text={communityTagName(tag)}
-                            onClick={() =>
-                              onCommunityTagIdChange(tag.id.toString())
-                            }
-                          />
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {!hideTime && (
-                <div>
-                  <Button
-                    variant="light"
-                    className="w-100"
-                    text={I18NextService.i18n.t("time_filter")}
-                    secondaryText={getTimeIntervalLabel(time)}
-                    trailingIcon={
-                      isTimeExpanded ? "chevrons-up" : "chevrons-down"
-                    }
-                    aria-expanded={isTimeExpanded}
-                    aria-controls={`${this.idPrefix}-time-panel`}
-                    onClick={() => handleToggleSection(this, "time")}
-                  />
-                  {isTimeExpanded && (
-                    <div id={`${this.idPrefix}-time-panel`} className="pt-2">
-                      <TimeIntervalControls
-                        interval={time}
-                        onChange={onTimeIntervalChange}
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {(showSearchToggles || showLoggedInToggles) && (
-                <div className="d-flex flex-column gap-2">
-                  {onSearchTitleOnlyChange && (
-                    <FilterCheckboxRow
-                      id={`${this.idPrefix}-title-only`}
-                      label="title_only"
-                      checked={searchTitleOnly ?? false}
-                      onChange={onSearchTitleOnlyChange}
+    return hasFilters ? (
+      <>
+        <FilterModalTrigger activeCount={activeCount} modalId={this.modalId} />
+        <div
+          className="modal fade"
+          id={this.modalId}
+          tabIndex={-1}
+          aria-hidden
+          aria-labelledby={titleId}
+          ref={this.modalDivRef}
+        >
+          <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div className="modal-content">
+              <FilterModalHeader
+                titleId={titleId}
+                activeCount={activeCount}
+                onReset={onReset}
+              />
+              <div className="modal-body d-flex flex-column gap-3">
+                {showTags && tags && (
+                  <div>
+                    <Button
+                      variant="light"
+                      className="w-100"
+                      text={I18NextService.i18n.t("tags")}
+                      secondaryText={tagLabel}
+                      trailingIcon={
+                        isTagsExpanded ? "chevrons-up" : "chevrons-down"
+                      }
+                      aria-expanded={isTagsExpanded}
+                      aria-controls={`${this.idPrefix}-tags-panel`}
+                      onClick={() => handleToggleSection(this, "tags")}
                     />
-                  )}
-                  {onSearchUrlOnlyChange && (
-                    <FilterCheckboxRow
-                      id={`${this.idPrefix}-url-only`}
-                      label="url_only"
-                      checked={searchUrlOnly ?? false}
-                      onChange={onSearchUrlOnlyChange}
-                    />
-                  )}
-                  {showLoggedInToggles && (
-                    <>
+                    {isTagsExpanded && (
+                      <div
+                        id={`${this.idPrefix}-tags-panel`}
+                        className="d-flex flex-wrap gap-1 pt-2"
+                      >
+                        <Button
+                          variant={!communityTagId ? "secondary" : "light"}
+                          className="mw-100 text-truncate"
+                          aria-pressed={!communityTagId}
+                          text={I18NextService.i18n.t("all")}
+                          onClick={() => onCommunityTagIdChange("0")}
+                        />
+                        {tags.map(tag => {
+                          const isSelected = communityTagId === tag.id;
+                          return (
+                            <Button
+                              key={tag.id}
+                              variant={isSelected ? "secondary" : "light"}
+                              className="mw-100 text-truncate"
+                              aria-pressed={isSelected}
+                              text={communityTagName(tag)}
+                              onClick={() =>
+                                onCommunityTagIdChange(tag.id.toString())
+                              }
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!hideTime && (
+                  <TimeFilterAccordion
+                    panelId={`${this.idPrefix}-time-panel`}
+                    interval={time}
+                    isExpanded={isTimeExpanded}
+                    onToggle={() => handleToggleSection(this, "time")}
+                    onChange={onTimeIntervalChange}
+                  />
+                )}
+
+                {(showSearchToggles || showLoggedInToggles) && (
+                  <div className="d-flex flex-column gap-2">
+                    {onSearchTitleOnlyChange && (
                       <FilterCheckboxRow
-                        id={`${this.idPrefix}-show-hidden`}
-                        label="show_hidden_posts"
-                        checked={showHidden}
-                        onChange={onShowHiddenChange}
+                        id={`${this.idPrefix}-title-only`}
+                        label="title_only"
+                        checked={searchTitleOnly ?? false}
+                        onChange={onSearchTitleOnlyChange}
                       />
+                    )}
+                    {onSearchUrlOnlyChange && (
                       <FilterCheckboxRow
-                        id={`${this.idPrefix}-hide-read`}
-                        label="hide_read_posts"
-                        checked={!showRead}
-                        onChange={onHideReadChange}
+                        id={`${this.idPrefix}-url-only`}
+                        label="url_only"
+                        checked={searchUrlOnly ?? false}
+                        onChange={onSearchUrlOnlyChange}
                       />
-                      <FilterCheckboxRow
-                        id={`${this.idPrefix}-hide-memes`}
-                        label="hide_memes"
-                        description="hide_memes_description"
-                        checked={hidePostsWithMedia ?? false}
-                        onChange={onHidePostsWithMediaChange}
-                      />
-                    </>
-                  )}
-                </div>
-              )}
+                    )}
+                    {showLoggedInToggles && (
+                      <>
+                        <FilterCheckboxRow
+                          id={`${this.idPrefix}-show-hidden`}
+                          label="show_hidden_posts"
+                          checked={showHidden}
+                          onChange={onShowHiddenChange}
+                        />
+                        <FilterCheckboxRow
+                          id={`${this.idPrefix}-hide-read`}
+                          label="hide_read_posts"
+                          checked={!showRead}
+                          onChange={onHideReadChange}
+                        />
+                        <FilterCheckboxRow
+                          id={`${this.idPrefix}-hide-memes`}
+                          label="hide_memes"
+                          description="hide_memes_description"
+                          checked={hidePostsWithMedia ?? false}
+                          onChange={onHidePostsWithMediaChange}
+                        />
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    );
+      </>
+    ) : null;
   }
 }
 
@@ -351,16 +280,8 @@ function getActivePostFilterCount({
   return count;
 }
 
-function handleOpenModal(i: ListPostsFilterModal) {
-  i.setState({ show: true });
-}
-
-function handleCloseModal(i: ListPostsFilterModal) {
-  i.setState({ show: false });
-}
-
 function handleToggleSection(
-  i: ListPostsFilterDialog,
+  i: ListPostsFilterModal,
   section: AccordionSection,
 ) {
   i.setState(s => ({

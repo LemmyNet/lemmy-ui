@@ -2,15 +2,20 @@ import { Button } from "@components/ui/button";
 import { I18NextService } from "@services/I18NextService";
 import { NoOptionI18nKeys } from "i18next";
 import { Icon } from "../icon";
+import {
+  getTimeIntervalLabel,
+  Interval,
+  TimeIntervalControls,
+} from "../time-interval-filter";
 
 type FilterModalTriggerProps = {
   activeCount: number;
-  onClick: () => void;
+  modalId: string;
 };
 
 export function FilterModalTrigger({
   activeCount,
-  onClick,
+  modalId,
 }: FilterModalTriggerProps) {
   const badgeText = activeCount > 0 ? activeCount.toString() : undefined;
 
@@ -21,7 +26,8 @@ export function FilterModalTrigger({
       text={I18NextService.i18n.t("filters")}
       badgeText={badgeText}
       badgeVariant="primary"
-      onClick={onClick}
+      data-bs-toggle="modal"
+      data-bs-target={`#${modalId}`}
     />
   );
 }
@@ -59,6 +65,42 @@ export function FilterModalHeader({
         />
       </div>
     </header>
+  );
+}
+
+type TimeFilterAccordionProps = {
+  panelId: string;
+  interval: Interval;
+  isExpanded: boolean;
+  onToggle: () => void;
+  onChange: (interval: Interval) => void;
+};
+
+export function TimeFilterAccordion({
+  panelId,
+  interval,
+  isExpanded,
+  onToggle,
+  onChange,
+}: TimeFilterAccordionProps) {
+  return (
+    <div>
+      <Button
+        variant="light"
+        className="w-100"
+        text={I18NextService.i18n.t("time_filter")}
+        secondaryText={getTimeIntervalLabel(interval)}
+        trailingIcon={isExpanded ? "chevrons-up" : "chevrons-down"}
+        aria-expanded={isExpanded}
+        aria-controls={panelId}
+        onClick={onToggle}
+      />
+      {isExpanded && (
+        <div id={panelId} className="pt-2">
+          <TimeIntervalControls interval={interval} onChange={onChange} />
+        </div>
+      )}
+    </div>
   );
 }
 
