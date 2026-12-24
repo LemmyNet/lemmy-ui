@@ -94,7 +94,6 @@ type PostData = {
   showHidden: boolean;
   showRead: boolean;
   hidePostsWithMedia: boolean;
-  selectButtonsHidden: boolean;
   titleOnly: boolean;
   postUrlOnly: boolean;
   cursor?: PaginationCursor;
@@ -112,7 +111,6 @@ const defaultPostData: PostData = {
   showHidden: true,
   showRead: true,
   hidePostsWithMedia: false,
-  selectButtonsHidden: true,
   titleOnly: false,
   postUrlOnly: false,
   communitySearchOptions: [],
@@ -290,10 +288,12 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               communityView={undefined}
               communityTagId={undefined}
               myUserInfo={myUserInfo}
-              showHidden={data.showHidden || true}
-              showRead={data.showRead || true}
+              showHidden={data.showHidden}
+              showRead={data.showRead}
               hidePostsWithMedia={data.hidePostsWithMedia}
-              selectButtonsHidden={data.selectButtonsHidden}
+              defaultTime={ALL_TIME_INTERVAL}
+              defaultShowHidden
+              defaultShowRead
               search={{
                 searchTerm: data.searchTerm,
                 titleOnly: data.titleOnly,
@@ -327,7 +327,6 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               onTimeIntervalChange={time =>
                 handleTimeIntervalChange(this, time)
               }
-              onHideSelectButtons={() => handlePostHideSelectButtons(this)}
               onShowHiddenChange={hidden =>
                 handlePostHideShowHiddenChange(this, hidden)
               }
@@ -338,6 +337,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
                 handlePostHidePostsWithMediaChange(this, hidePostsWithMedia)
               }
               onCommunityTagIdChange={() => {}}
+              onResetFilters={() => handleResetFilters(this)}
             />
           )}
           {type_ === "comments" && data.type_ === "comments" && (
@@ -347,6 +347,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               time={data.time}
               siteRes={siteRes}
               myUserInfo={myUserInfo}
+              defaultTime={ALL_TIME_INTERVAL}
               search={{
                 searchTerm: data.searchTerm,
                 communitySearchOptions: data.communitySearchOptions,
@@ -371,6 +372,7 @@ export class Search extends Component<SearchRouteProps, SearchState> {
               onTimeIntervalChange={time =>
                 handleTimeIntervalChange(this, time)
               }
+              onResetFilters={() => handleResetFilters(this)}
             />
           )}
           {type_ === "communities" && data.type_ === "communities" && (
@@ -1034,10 +1036,17 @@ function handleTimeIntervalChange(i: Search, val: Interval) {
   });
 }
 
-function handlePostHideSelectButtons(i: Search) {
+function handleResetFilters(i: Search) {
   i.setState(s => {
     if (s.data.type_ === "posts") {
-      s.data.selectButtonsHidden = !s.data.selectButtonsHidden;
+      s.data.time = ALL_TIME_INTERVAL;
+      s.data.titleOnly = false;
+      s.data.postUrlOnly = false;
+      s.data.showHidden = true;
+      s.data.showRead = true;
+      s.data.hidePostsWithMedia = false;
+    } else if (s.data.type_ === "comments") {
+      s.data.time = ALL_TIME_INTERVAL;
     }
     return s;
   });
@@ -1082,7 +1091,7 @@ function handlePostTitleOnlyChange(i: Search, val: boolean) {
 function handlePostUrlOnlyChange(i: Search, val: boolean) {
   i.setState(s => {
     if (s.data.type_ === "posts") {
-      s.data.titleOnly = val;
+      s.data.postUrlOnly = val;
     }
     return s;
   });

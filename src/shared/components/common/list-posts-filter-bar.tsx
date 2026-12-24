@@ -1,3 +1,13 @@
+import { I18NextService } from "@services/I18NextService";
+import {
+  allRSSUrl,
+  communityRSSUrl,
+  localRSSUrl,
+  showLocal,
+  subscribedRSSUrl,
+} from "@utils/app";
+import { getQueryString } from "@utils/helpers";
+import { Choice } from "@utils/types";
 import {
   Community,
   CommunityId,
@@ -9,25 +19,14 @@ import {
   PostListingMode,
   PostSortType,
 } from "lemmy-js-client";
-import { Interval, TimeIntervalFilter } from "./time-interval-filter";
-import { FilterChipCheckbox } from "./filter-chip-checkbox";
-import { PostListingModeDropdown } from "./post-listing-mode-dropdown";
-import { ListingTypeDropdown } from "./listing-type-dropdown";
-import { PostSortDropdown } from "./sort-dropdown";
-import {
-  allRSSUrl,
-  communityRSSUrl,
-  localRSSUrl,
-  showLocal,
-  subscribedRSSUrl,
-} from "@utils/app";
-import { getQueryString } from "@utils/helpers";
-import { relTags } from "@utils/config";
-import { Icon, Spinner } from "./icon";
-import { I18NextService } from "@services/I18NextService";
-import { CommunityTagDropdown } from "./community-tag-dropdown";
 import { FilterChipSelect } from "./filter-chip-select";
-import { Choice } from "@utils/types";
+import { Icon, Spinner } from "./icon";
+import { ListingTypeDropdown } from "./listing-type-dropdown";
+import { ListPostsFilterModal } from "./modal/list-posts-filter-modal";
+import { PostListingModeDropdown } from "./post-listing-mode-dropdown";
+import { RssAlternateLink } from "./rss-links";
+import { PostSortDropdown } from "./sort-dropdown";
+import { Interval } from "./time-interval-filter";
 
 type SearchProps = {
   searchTerm: string | undefined;
@@ -47,6 +46,7 @@ type SearchProps = {
   onCreatorSelect: (choice?: Choice) => void;
   onSearch: () => Promise<void>;
 };
+
 type ListPostsFilterBarProps = {
   listingType: ListingType;
   listingMode: PostListingMode;
@@ -54,7 +54,7 @@ type ListPostsFilterBarProps = {
   time: Interval;
   siteRes: GetSiteResponse;
   myUserInfo: MyUserInfo | undefined;
-  // If this is passed, it means its a community type feed
+  // If this is passed, its a community type feed
   communityView: CommunityView | undefined;
   communityTagId: number | undefined;
   // If this is passed, its a search type
@@ -62,17 +62,21 @@ type ListPostsFilterBarProps = {
   showHidden: boolean;
   showRead: boolean;
   hidePostsWithMedia?: boolean;
-  selectButtonsHidden: boolean;
+  defaultTime?: Interval;
+  defaultShowHidden?: boolean;
+  defaultShowRead?: boolean;
+  defaultHidePostsWithMedia?: boolean;
   onSortChange: (sort: PostSortType) => void;
   onListingTypeChange: (listingType: ListingType) => void;
   onListingModeChange: (listingMode: PostListingMode) => void;
   onTimeIntervalChange: (interval: Interval) => void;
-  onHideSelectButtons: () => void;
   onShowHiddenChange: (hidden: boolean) => void;
   onHideReadChange: (hideRead: boolean) => void;
   onHidePostsWithMediaChange: (hidePostsWithMedia: boolean) => void;
   onCommunityTagIdChange: (id: string) => void;
+  onResetFilters: () => void;
 };
+
 export function ListPostsFilterBar({
   siteRes,
   myUserInfo,
@@ -86,19 +90,32 @@ export function ListPostsFilterBar({
   communityTagId,
   search,
   hidePostsWithMedia,
-  selectButtonsHidden,
+  defaultTime,
+  defaultShowHidden,
+  defaultShowRead,
+  defaultHidePostsWithMedia,
   onSortChange,
   onListingTypeChange,
   onListingModeChange,
   onTimeIntervalChange,
-  onHideSelectButtons,
   onShowHiddenChange,
   onHideReadChange,
   onHidePostsWithMediaChange,
   onCommunityTagIdChange,
+  onResetFilters,
 }: ListPostsFilterBarProps) {
   const hideTimeSelect = sort === "new" || sort === "old";
   const tags = communityView?.tags;
+  // Lemmy does not support RSS feeds for search queries
+  const showRssAlternate = !search;
+  const rss = showRssAlternate
+    ? getPostsRssUrl({
+        listingType,
+        sort,
+        community: communityView?.community,
+        feedToken: myUserInfo?.my_feed_token,
+      })
+    : undefined;
 
   return (
     <>
@@ -125,15 +142,6 @@ export function ListPostsFilterBar({
           />
         </div>
       )}
-      {tags && tags.length > 0 && (
-        <div className="col">
-          <CommunityTagDropdown
-            tags={tags}
-            currentOption={communityTagId?.toString() ?? "0"}
-            onSelect={onCommunityTagIdChange}
-          />
-        </div>
-      )}
       <div className="col">
         <PostListingModeDropdown
           currentOption={listingMode}
@@ -141,47 +149,36 @@ export function ListPostsFilterBar({
           showLabel
         />
       </div>
-      {!hideTimeSelect && (
-        <div className="col">
-          <TimeIntervalFilter interval={time} onChange={onTimeIntervalChange} />
-        </div>
-      )}
       <div className="col">
-        {getRss(
-          listingType,
-          sort,
-          communityView?.community,
-          myUserInfo?.my_feed_token,
-        )}
+        <ListPostsFilterModal
+          tags={tags}
+          communityTagId={communityTagId}
+          onCommunityTagIdChange={onCommunityTagIdChange}
+          time={time}
+          hideTime={hideTimeSelect}
+          onTimeIntervalChange={onTimeIntervalChange}
+          myUserInfo={myUserInfo}
+          showHidden={showHidden}
+          onShowHiddenChange={onShowHiddenChange}
+          showRead={showRead}
+          onHideReadChange={onHideReadChange}
+          hidePostsWithMedia={hidePostsWithMedia}
+          onHidePostsWithMediaChange={onHidePostsWithMediaChange}
+          searchTitleOnly={search?.titleOnly}
+          onSearchTitleOnlyChange={search?.onTitleOnlyChange}
+          searchUrlOnly={search?.urlOnly}
+          onSearchUrlOnlyChange={search?.onUrlOnlyChange}
+          onReset={onResetFilters}
+          defaultTime={defaultTime}
+          defaultShowHidden={defaultShowHidden}
+          defaultShowRead={defaultShowRead}
+          defaultHidePostsWithMedia={defaultHidePostsWithMedia}
+        />
       </div>
-      {myUserInfo && (
-        <button
-          className="col btn btn-ghost"
-          aria-label={I18NextService.i18n.t(
-            selectButtonsHidden ? "expand" : "collapse",
-          )}
-          onClick={onHideSelectButtons}
-        >
-          <Icon icon={`chevrons-${selectButtonsHidden ? "down" : "up"}`} />
-        </button>
-      )}
+      {showRssAlternate && <RssAlternateLink rss={rss} />}
       {/* The search-related things */}
       {search && (
         <>
-          <div className="col">
-            <FilterChipCheckbox
-              option={"title_only"}
-              isChecked={search.titleOnly}
-              onCheck={search.onTitleOnlyChange}
-            />
-          </div>
-          <div className="col">
-            <FilterChipCheckbox
-              option={"url_only"}
-              isChecked={search.urlOnly}
-              onCheck={search.onUrlOnlyChange}
-            />
-          </div>
           <div className="col">
             <FilterChipSelect
               label={"all_communities"}
@@ -219,10 +216,10 @@ export function ListPostsFilterBar({
               await search.onSearch();
             }}
           >
-            <div className="input-group">
+            <div className="input-group input-group-sm">
               <input
                 type="text"
-                className="form-control"
+                className="form-control form-control-sm"
                 defaultValue={search.searchTerm ?? ""}
                 placeholder={`${I18NextService.i18n.t("search")}...`}
                 aria-label={I18NextService.i18n.t("search")}
@@ -232,7 +229,7 @@ export function ListPostsFilterBar({
               />
               <button
                 type="submit"
-                className="btn btn-light btn-outline-secondary"
+                className="btn btn-sm btn-light btn-outline-secondary"
                 aria-label={I18NextService.i18n.t("search")}
               >
                 {search.loading ? <Spinner /> : <Icon icon="search" />}
@@ -241,74 +238,40 @@ export function ListPostsFilterBar({
           </form>
         </>
       )}
-      {myUserInfo && !selectButtonsHidden && (
-        <div className="row row-cols-auto align-items-center g-1">
-          <div className="col">
-            <FilterChipCheckbox
-              option={"show_hidden_posts"}
-              isChecked={showHidden ?? false}
-              onCheck={onShowHiddenChange}
-            />
-          </div>
-          <div className="col">
-            <FilterChipCheckbox
-              option={"hide_read_posts"}
-              isChecked={!(showRead ?? false)}
-              onCheck={onHideReadChange}
-            />
-          </div>
-          <div
-            className="col hint--bottom"
-            aria-label={I18NextService.i18n.t("hide_memes_description")}
-          >
-            <FilterChipCheckbox
-              option={"hide_memes"}
-              isChecked={hidePostsWithMedia ?? false}
-              onCheck={onHidePostsWithMediaChange}
-            />
-          </div>
-        </div>
-      )}
     </>
   );
 }
 
-function getRss(
-  listingType: ListingType,
-  sort: PostSortType,
-  community?: Community,
-  feedToken?: string,
-) {
-  let rss: string | undefined = undefined;
+type GetPostsRssUrlProps = {
+  listingType: ListingType;
+  sort: PostSortType;
+  community?: Community;
+  feedToken?: string;
+};
 
-  const queryString = getQueryString({ sort });
+export function getPostsRssUrl({
+  listingType,
+  sort,
+  community,
+  feedToken,
+}: GetPostsRssUrlProps): string | undefined {
   if (community) {
-    rss = communityRSSUrl(community, sort);
+    return communityRSSUrl(community, sort);
   } else {
+    const queryString = getQueryString({ sort });
     switch (listingType) {
       case "all": {
-        rss = allRSSUrl(queryString);
-        break;
+        return allRSSUrl(queryString);
       }
       case "local": {
-        rss = localRSSUrl(queryString);
-        break;
+        return localRSSUrl(queryString);
       }
       case "subscribed": {
-        rss = feedToken ? subscribedRSSUrl(feedToken, queryString) : undefined;
-        break;
+        return feedToken ? subscribedRSSUrl(feedToken, queryString) : undefined;
+      }
+      default: {
+        return undefined;
       }
     }
   }
-
-  return (
-    rss && (
-      <>
-        <a href={rss} rel={relTags} title="RSS">
-          <Icon icon="rss" classes="text-muted small" />
-        </a>
-        <link rel="alternate" type="application/atom+xml" href={rss} />
-      </>
-    )
-  );
 }

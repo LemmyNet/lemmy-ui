@@ -4,6 +4,9 @@ import {
   MultiCommunityView,
   MyUserInfo,
 } from "lemmy-js-client";
+import { RssDropdownItem } from "@components/common/rss-links";
+import { COMPACT_BUTTON_CLASS } from "@constants";
+import classNames from "classnames";
 import { I18NextService } from "../../services";
 import { PersonListing } from "../person/person-listing";
 import {
@@ -18,6 +21,7 @@ interface Props {
   hideButtons?: boolean;
   myUserInfo: MyUserInfo | undefined;
   followLoading: boolean;
+  rss?: string;
   onFollow: (form: FollowMultiCommunity) => void;
 }
 
@@ -54,6 +58,7 @@ export class MultiCommunitySidebar extends Component<Props, never> {
                 {this.amCreator && (
                   <MultiCommunitySettingsLink multi={mv.multi} />
                 )}
+                {this.moreActionsDropdown()}
               </div>
             </section>
           )}
@@ -121,6 +126,26 @@ export class MultiCommunitySidebar extends Component<Props, never> {
     return (
       this.props.myUserInfo?.local_user_view.person.id ===
       this.props.multiCommunityView.owner.id
+    );
+  }
+
+  moreActionsDropdown() {
+    const { rss } = this.props;
+
+    return (
+      <div className="dropdown">
+        <button
+          className={classNames(COMPACT_BUTTON_CLASS, "dropdown-toggle")}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          {I18NextService.i18n.t("more")}
+        </button>
+        <ul className="dropdown-menu dropdown-menu-end w-100 shadow-sm">
+          <RssDropdownItem rss={rss} />
+        </ul>
+      </div>
     );
   }
 }

@@ -23,7 +23,7 @@ export const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
   danger: "btn-danger",
   warning: "btn-warning",
   info: "btn-info",
-  light: "btn-light",
+  light: "btn-light border-light-subtle",
   dark: "btn-dark",
   link: "btn-link",
 };
@@ -32,6 +32,8 @@ type ButtonProps = Omit<JSX.IntrinsicElements["button"], "children" | "ref"> & {
   text?: string;
   variant?: ButtonVariant;
   icon?: IconType;
+  secondaryText?: string;
+  trailingIcon?: IconType;
   loading?: boolean;
   textClassName?: string;
   badgeText?: string;
@@ -43,6 +45,8 @@ export function Button({
   text,
   variant = "secondary",
   icon,
+  secondaryText,
+  trailingIcon,
   loading = false,
   textClassName,
   badgeText,
@@ -53,9 +57,11 @@ export function Button({
   buttonRef,
   ...rest
 }: ButtonProps) {
+  const hasTrailing = !!(secondaryText || trailingIcon);
   const hasMultipleItems = !!(
-    (text && (icon || badgeText)) ||
-    (icon && badgeText)
+    (text && (icon || badgeText || hasTrailing)) ||
+    (icon && (badgeText || hasTrailing)) ||
+    (secondaryText && trailingIcon)
   );
 
   return (
@@ -69,6 +75,7 @@ export function Button({
         BUTTON_VARIANT_CLASSES[variant],
         {
           "d-inline-flex align-items-center gap-1": hasMultipleItems,
+          "overflow-hidden": hasTrailing,
         },
         className,
       )}
@@ -78,8 +85,27 @@ export function Button({
       ) : (
         <>
           {icon && <Icon icon={icon} inline />}
-          {text && <span className={textClassName}>{text}</span>}
+          {text && (
+            <span
+              className={classNames(
+                { "flex-shrink-0": hasTrailing },
+                textClassName,
+              )}
+            >
+              {text}
+            </span>
+          )}
           {badgeText && <Badge text={badgeText} variant={badgeVariant} />}
+          {hasTrailing && (
+            <span className="d-inline-flex align-items-center gap-1 ms-auto text-body-secondary overflow-hidden">
+              {secondaryText && (
+                <span className="text-truncate">{secondaryText}</span>
+              )}
+              {trailingIcon && (
+                <Icon icon={trailingIcon} inline classes="flex-shrink-0" />
+              )}
+            </span>
+          )}
         </>
       )}
     </button>

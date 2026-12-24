@@ -89,7 +89,6 @@ import {
 } from "../../services/HttpService";
 import { toast } from "@utils/app";
 import { CommentNodes } from "../comment/comment-nodes";
-import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
 import { htmlTags } from "../common/html-tags";
 import { Icon, Spinner } from "../common/icon";
 import { PostListings } from "../post/post-listings";
@@ -116,10 +115,14 @@ import {
   secondsToLargestInterval,
 } from "@components/common/time-interval-filter";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
-import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
 import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { SubscriptionList } from "../common/subscription-list";
+import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
+import {
+  getPostsRssUrl,
+  ListPostsFilterBar,
+} from "@components/common/list-posts-filter-bar";
 
 interface HomeState {
   postsRes: RequestState<PagedResponse<PostView>>;
@@ -136,7 +139,6 @@ interface HomeState {
   isIsomorphic: boolean;
   markPageAsReadLoading: boolean;
   postListingMode: PostListingMode;
-  selectButtonsHidden: boolean;
 }
 
 interface HomeProps {
@@ -257,7 +259,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
       this.isoData.siteRes,
       this.isoData.myUserInfo,
     ),
-    selectButtonsHidden: true,
   };
 
   loadingSettled(): boolean {
@@ -438,6 +439,11 @@ export class Home extends Component<HomeRouteProps, HomeState> {
         admins,
       },
     } = this.state;
+    const rss = getPostsRssUrl({
+      listingType: this.props.listingType,
+      sort: mixedToPostSortType(this.props.sort),
+      feedToken: this.isoData.myUserInfo?.my_feed_token,
+    });
 
     return (
       <div id="sidebarContainer">
@@ -446,6 +452,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           admins={admins}
           localSite={local_site}
           myUserInfo={this.isoData.myUserInfo}
+          rss={rss}
           allLanguages={this.state.siteRes.all_languages}
           siteLanguages={this.state.siteRes.discussion_languages}
           activePlugins={this.state.siteRes.active_plugins}
@@ -775,13 +782,12 @@ export class Home extends Component<HomeRouteProps, HomeState> {
       showRead,
       hidePostsWithMedia,
     } = this.props;
-    const { siteRes, postListingMode, showSidebarMobile, selectButtonsHidden } =
-      this.state;
+    const { siteRes, postListingMode, showSidebarMobile } = this.state;
     const myUserInfo = this.isoData.myUserInfo;
 
     return (
       <div className="mb-3">
-        <div className="row row-cols-auto align-items-center g-1 ">
+        <div className="row row-cols-auto align-items-center g-1">
           <div className="d-block d-md-none col">
             <ExpandChipCheckbox
               option="sidebar"
@@ -805,10 +811,10 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               communityView={undefined}
               communityTagId={undefined}
               myUserInfo={myUserInfo}
-              showHidden={showHidden || true}
-              showRead={showRead || true}
+              showHidden={showHidden ?? false}
+              showRead={showRead ?? true}
               hidePostsWithMedia={hidePostsWithMedia}
-              selectButtonsHidden={selectButtonsHidden}
+              defaultTime={ALL_TIME_INTERVAL}
               onSortChange={sort => handleSortChange(this, sort)}
               onListingTypeChange={listingType =>
                 handleListingTypeChange(this, listingType)
@@ -817,7 +823,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
                 handlePostListingModeChange(this, listingMode, myUserInfo)
               }
               onTimeIntervalChange={time => handleTimeChange(this, time)}
-              onHideSelectButtons={() => handleHideSelectButtons(this)}
               onShowHiddenChange={hidden =>
                 handleShowHiddenChange(this, hidden)
               }
@@ -828,6 +833,7 @@ export class Home extends Component<HomeRouteProps, HomeState> {
                 handleHidePostsWithMediaChange(this, hidePostsWithMedia)
               }
               onCommunityTagIdChange={() => {}}
+              onResetFilters={() => handleResetFilters(this)}
             />
           )}
           {postOrCommentType === "comment" && (
@@ -837,11 +843,13 @@ export class Home extends Component<HomeRouteProps, HomeState> {
               time={time}
               siteRes={siteRes}
               myUserInfo={myUserInfo}
+              defaultTime={ALL_TIME_INTERVAL}
               onSortChange={sort => handleCommentSortChange(this, sort)}
               onListingTypeChange={listingType =>
                 handleListingTypeChange(this, listingType)
               }
               onTimeIntervalChange={time => handleTimeChange(this, time)}
+              onResetFilters={() => handleResetFilters(this)}
             />
           )}
         </div>
@@ -1365,6 +1373,12 @@ async function handleHideDonationDialog(myUserInfo?: MyUserInfo) {
   }
 }
 
-function handleHideSelectButtons(i: Home) {
-  i.setState({ selectButtonsHidden: !i.state.selectButtonsHidden });
+function handleResetFilters(i: Home) {
+  i.updateUrl({
+    time: ALL_TIME_INTERVAL,
+    showHidden: false,
+    showRead: true,
+    hidePostsWithMedia: false,
+    cursor: undefined,
+  });
 }

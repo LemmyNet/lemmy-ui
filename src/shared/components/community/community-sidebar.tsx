@@ -33,6 +33,7 @@ import { CreatePostButton } from "@components/common/content-actions/create-item
 import ModActionFormModal from "@components/common/modal/mod-action-form-modal";
 import { Link } from "inferno-router";
 import { COMPACT_BUTTON_CLASS } from "@constants";
+import { RssDropdownItem } from "@components/common/rss-links";
 interface SidebarProps {
   communityView: CommunityView;
   moderators: CommunityModeratorView[];
@@ -47,6 +48,7 @@ interface SidebarProps {
   removeLoading: boolean;
   purgeLoading: boolean;
   followLoading: boolean;
+  rss?: string;
   onRemove: (form: RemoveCommunity) => void;
   onPurge: (form: PurgeCommunity) => void;
   onFollow: (form: FollowCommunity) => void;
@@ -317,7 +319,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
   }
 
   moreActionsDropdown() {
-    const { communityView, myUserInfo } = this.props;
+    const { communityView, myUserInfo, rss } = this.props;
     const { community } = communityView;
 
     return (
@@ -339,6 +341,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
+          <RssDropdownItem rss={rss} />
           {this.amModOrAdminAndLocal() && (
             <li>
               <Link
@@ -376,15 +379,17 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
             </>
           )}
           {this.props.myUserInfo && this.blockCommunityMenuItem()}
-          <li>
-            <button
-              type="button"
-              className="dropdown-item small"
-              onClick={() => handleShowReportModal(this)}
-            >
-              {I18NextService.i18n.t("report_community")}
-            </button>
-          </li>
+          {!!this.props.myUserInfo && (
+            <li>
+              <button
+                type="button"
+                className="dropdown-item small"
+                onClick={() => handleShowReportModal(this)}
+              >
+                {I18NextService.i18n.t("report_community")}
+              </button>
+            </li>
+          )}
         </ul>
       </div>
     );

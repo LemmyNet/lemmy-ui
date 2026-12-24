@@ -1,8 +1,11 @@
-import { Component } from "inferno";
-import { I18NextService } from "../../services";
+import { Button } from "@components/ui/button";
+import { Input } from "@components/ui/input";
+import { Label } from "@components/ui/label";
+import { randomStr } from "@utils/helpers";
 import { NoOptionI18nKeys } from "i18next";
-import { createRef } from "inferno";
-import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
+import { Component, createRef } from "inferno";
+import { I18NextService } from "../../services";
+import { FilterChipDropdown } from "./filter-chip-dropdown";
 
 export type IntervalUnit = NoOptionI18nKeys &
   ("seconds" | "minutes" | "hours" | "days" | "weeks" | "months" | "years");
@@ -37,8 +40,6 @@ type Props = {
   onChange: (interval: Interval) => void;
 };
 
-type State = { customInterval?: Interval };
-
 export const ALL_TIME_INTERVAL: Interval = { unit: "days", num: 0 };
 
 const TIME_RANGE_PRESETS: Interval[] = [
@@ -67,10 +68,8 @@ const TIME_RANGE_CONVERSIONS: Interval[] = [
 const TIME_RANGE_UNITS: IntervalUnit[] = TIME_RANGE_CONVERSIONS.map(
   c => c.unit,
 );
-const TIME_RANGE_UNIT_OPTIONS: FilterOption<IntervalUnit>[] =
-  TIME_RANGE_UNITS.map(u => ({ value: u, i18n: u }));
 
-function presetLabel(interval: Interval): string {
+export function getTimeIntervalLabel(interval: Interval): string {
   return interval.num === 0
     ? I18NextService.i18n.t("all_time")
     : I18NextService.i18n.t(`n_${interval.unit}`, {
@@ -79,21 +78,129 @@ function presetLabel(interval: Interval): string {
       });
 }
 
-export class TimeIntervalFilter extends Component<Props, State> {
-  state: State = {};
-  buttonRef = createRef<HTMLButtonElement>();
-  render() {
-    const {
-      interval,
-      interval: { num, unit },
-    } = this.props;
+type CustomTimeFormProps = {
+  interval: Interval;
+  onChange: (interval: Interval) => void;
+  inputId?: string;
+};
 
+type CustomTimeFormState = {
+  customInterval?: Interval;
+};
+
+export class CustomTimeIntervalForm extends Component<
+  CustomTimeFormProps,
+  CustomTimeFormState
+> {
+  state: CustomTimeFormState = {};
+
+  render() {
+    const { interval, inputId } = this.props;
     const customInterval = this.state.customInterval ?? interval;
 
-    const allOptions = TIME_RANGE_PRESETS.map((interval, index) => ({
+    return (
+      <form
+        className="input-group input-group-sm flex-nowrap"
+        onSubmit={e => {
+          e.preventDefault();
+          handleCustomSubmit(this, customInterval);
+        }}
+      >
+        <Input
+          id={inputId}
+          type="number"
+          min={0}
+          className="border-light-subtle interval-filter-input"
+          aria-label={I18NextService.i18n.t("time_interval")}
+          value={customInterval.num}
+          onInput={e =>
+            handleCustomIntervalNumberInput(
+              this,
+              customInterval,
+              e.target.value,
+            )
+          }
+        />
+        <select
+          className="form-select form-select-sm border-light-subtle"
+          aria-label={I18NextService.i18n.t("time_unit")}
+          value={customInterval.unit}
+          onChange={e =>
+            handleCustomUnitChange(
+              this,
+              customInterval,
+              e.target.value as IntervalUnit,
+            )
+          }
+        >
+          {TIME_RANGE_UNITS.map(u => (
+            <option key={u} value={u}>
+              {I18NextService.i18n.t(u)}
+            </option>
+          ))}
+        </select>
+        <Button
+          type="submit"
+          variant="primary"
+          text={I18NextService.i18n.t("update")}
+        />
+      </form>
+    );
+  }
+}
+
+export class TimeIntervalControls extends Component<Props> {
+  render() {
+    const { interval, onChange } = this.props;
+    const { num, unit } = interval;
+    const customInputId = `custom-time-input-${randomStr()}`;
+
+    return (
+      <div className="d-flex flex-column gap-2">
+        <div className="row row-cols-2 row-cols-sm-3 g-1">
+          {TIME_RANGE_PRESETS.map((preset, index) => {
+            const isSelected = preset.num === num && preset.unit === unit;
+            return (
+              <div className="col" key={index}>
+                <Button
+                  variant={isSelected ? "secondary" : "light"}
+                  className="w-100 text-truncate"
+                  aria-pressed={isSelected}
+                  text={getTimeIntervalLabel(preset)}
+                  onClick={() => onChange(preset)}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <div>
+          <Label
+            htmlFor={customInputId}
+            text={I18NextService.i18n.t("custom_time")}
+            className="text-body-secondary"
+          />
+          <CustomTimeIntervalForm
+            inputId={customInputId}
+            interval={interval}
+            onChange={onChange}
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
+export class TimeIntervalFilter extends Component<Props> {
+  buttonRef = createRef<HTMLButtonElement>();
+
+  render() {
+    const { interval } = this.props;
+    const { num, unit } = interval;
+
+    const allOptions = TIME_RANGE_PRESETS.map((preset, index) => ({
       value: index.toString(),
-      noI18n: presetLabel(interval),
-      interval,
+      noI18n: getTimeIntervalLabel(preset),
+      interval: preset,
     }));
     const currentOption = allOptions.find(
       option => option.interval.num === num && option.interval.unit === unit,
@@ -123,63 +230,57 @@ export class TimeIntervalFilter extends Component<Props, State> {
           {I18NextService.i18n.t("custom_time")}
         </div>
         <div className="dropdown-item-text">
-          <form
-            className="input-group input-group-sm flex-nowrap"
-            onSubmit={e => {
-              e.preventDefault();
-              handleIntervalChange(this, customInterval);
-            }}
-          >
-            <input
-              type="number"
-              min={0}
-              className="form-control form-control-sm border-light-subtle interval-filter-input"
-              aria-label={I18NextService.i18n.t("time_interval")}
-              onInput={e => {
-                const nextNum = Number(e.target.value);
-                if (!Number.isNaN(nextNum) && nextNum >= 0) {
-                  this.setState({
-                    customInterval: {
-                      num: nextNum,
-                      unit: customInterval.unit,
-                    },
-                  });
-                }
-              }}
-              value={customInterval.num}
-            />
-            <FilterChipDropdown
-              className="btn btn-sm btn-light border-light-subtle rounded-0"
-              allOptions={TIME_RANGE_UNIT_OPTIONS}
-              currentOption={{
-                value: customInterval.unit,
-                i18n: customInterval.unit,
-              }}
-              onSelect={option =>
-                this.setState({
-                  customInterval: { num: customInterval.num, unit: option },
-                })
-              }
-            />
-            <button type="submit" className="btn btn-sm btn-primary">
-              {I18NextService.i18n.t("update")}
-            </button>
-          </form>
+          <CustomTimeIntervalForm
+            interval={interval}
+            onChange={selected => handleIntervalChange(this, selected)}
+          />
         </div>
       </FilterChipDropdown>
     );
   }
 }
 
-function handleIntervalChange(i: TimeIntervalFilter, interval: Interval) {
-  if (i.buttonRef.current?.getAttribute("aria-expanded") === "true") {
-    i.buttonRef.current?.click();
+function handleCustomIntervalNumberInput(
+  i: CustomTimeIntervalForm,
+  current: Interval,
+  rawValue: string,
+) {
+  const nextNum = Number(rawValue);
+  if (!Number.isNaN(nextNum) && nextNum >= 0) {
+    i.setState({
+      customInterval: {
+        num: nextNum,
+        unit: current.unit,
+      },
+    });
   }
+}
+
+function handleCustomUnitChange(
+  i: CustomTimeIntervalForm,
+  current: Interval,
+  unit: IntervalUnit,
+) {
+  i.setState({
+    customInterval: {
+      num: current.num,
+      unit,
+    },
+  });
+}
+
+function handleCustomSubmit(i: CustomTimeIntervalForm, interval: Interval) {
   i.setState({ customInterval: undefined });
   i.props.onChange(interval);
 }
 
-// Taken from https://stackoverflow.com/questions/70805666/how-to-convert-seconds-to-biggest-significative-time-unit
+function handleIntervalChange(i: TimeIntervalFilter, interval: Interval) {
+  if (i.buttonRef.current?.getAttribute("aria-expanded") === "true") {
+    i.buttonRef.current?.click();
+  }
+  i.props.onChange(interval);
+}
+
 export function secondsToLargestInterval(
   seconds?: number,
 ): Interval | undefined {

@@ -1,6 +1,7 @@
 import {
   canViewCommunity,
   commentsToFlatNodes,
+  communityRSSUrl,
   defaultPostListingMode,
   defaultPostSortType,
   editComment,
@@ -99,7 +100,8 @@ import {
 } from "../../services/HttpService";
 import { toast } from "@utils/app";
 import { CommentNodes } from "../comment/comment-nodes";
-import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
+import { ExpandChipCheckbox } from "../common/filter-chip-checkbox";
+import { SubscribeButton } from "../common/subscribe-button";
 import { htmlTags } from "../common/html-tags";
 import { Spinner } from "../common/icon";
 import { SiteSidebar } from "../home/site-sidebar";
@@ -129,6 +131,7 @@ import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea
 import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
 import { ListCommentsFilterBar } from "@components/common/list-comments-filter-bar";
 import { Offcanvas } from "../common/offcanvas/offcanvas";
+import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
 
 type CommunityData = RouteDataResponse<{
   communityRes: GetCommunityResponse;
@@ -153,7 +156,6 @@ interface State {
   isIsomorphic: boolean;
   markPageAsReadLoading: boolean;
   postListingMode: PostListingMode;
-  selectButtonsHidden: boolean;
 }
 
 interface CommunityProps {
@@ -269,7 +271,6 @@ export class Community extends Component<CommunityRouteProps, State> {
       this.isoData.siteRes,
       this.isoData.myUserInfo,
     ),
-    selectButtonsHidden: true,
   };
   private readonly mainContentRef: RefObject<HTMLDivElement>;
 
@@ -638,6 +639,10 @@ export class Community extends Component<CommunityRouteProps, State> {
       res.discussion_languages.length === 0
         ? siteRes.all_languages.map(({ id }) => id)
         : res.discussion_languages;
+    const rss = communityRSSUrl(
+      res.community_view.community,
+      mixedToPostSortType(this.props.sort),
+    );
 
     return (
       <>
@@ -645,6 +650,7 @@ export class Community extends Component<CommunityRouteProps, State> {
           communityView={res.community_view}
           moderators={res.moderators}
           admins={siteRes.admins}
+          rss={rss}
           enableNsfw={enableNsfw(siteRes)}
           allLanguages={siteRes.all_languages}
           siteLanguages={siteRes.discussion_languages}
@@ -827,12 +833,49 @@ export class Community extends Component<CommunityRouteProps, State> {
       hidePostsWithMedia,
       showHidden,
     } = this.props;
-    const { selectButtonsHidden, postListingMode, siteRes } = this.state;
+    const { postListingMode, siteRes, showSidebarMobile, followCommunityRes } =
+      this.state;
 
     const myUserInfo = this.isoData.myUserInfo;
+    const showMobileSubscribe = !!(
+      communityView && !communityView.community_actions?.received_ban_at
+    );
 
     return (
       <div className="row row-cols-auto align-items-center g-1 mb-3">
+        {showMobileSubscribe && communityView && (
+          <div className="d-block d-md-none col">
+            <SubscribeButton
+              followState={communityView.community_actions?.follow_state}
+              visibility={communityView.community.visibility}
+              apId={communityView.community.ap_id}
+              onFollow={() =>
+                handleFollow(
+                  this,
+                  { community_id: communityView.community.id, follow: true },
+                  myUserInfo,
+                )
+              }
+              onUnFollow={() =>
+                handleFollow(
+                  this,
+                  { community_id: communityView.community.id, follow: false },
+                  myUserInfo,
+                )
+              }
+              loading={followCommunityRes.state === "loading"}
+              modalId="communityMobileRemoteFetchModal"
+              showRemoteFetch={!myUserInfo}
+            />
+          </div>
+        )}
+        <div className="d-block d-md-none col">
+          <ExpandChipCheckbox
+            option="sidebar"
+            isChecked={showSidebarMobile}
+            onCheck={show => handleShowSidebarMobile(this, show)}
+          />
+        </div>
         <div className="col">
           <PostOrCommentTypeDropdown
             currentOption={postOrCommentType}
@@ -849,17 +892,16 @@ export class Community extends Component<CommunityRouteProps, State> {
             communityView={communityView}
             communityTagId={tagId}
             myUserInfo={myUserInfo}
-            showHidden={showHidden || true}
-            showRead={showRead || true}
+            showHidden={showHidden ?? false}
+            showRead={showRead ?? true}
             hidePostsWithMedia={hidePostsWithMedia}
-            selectButtonsHidden={selectButtonsHidden}
+            defaultTime={ALL_TIME_INTERVAL}
             onSortChange={sort => handleSortChange(this, sort)}
             onListingTypeChange={() => {}}
             onListingModeChange={listingMode =>
               handlePostListingModeChange(this, listingMode, myUserInfo)
             }
             onTimeIntervalChange={time => handleTimeChange(this, time)}
-            onHideSelectButtons={() => handleHideSelectButtons(this)}
             onShowHiddenChange={hidden => handleShowHiddenChange(this, hidden)}
             onHideReadChange={hideRead => handleHideReadChange(this, hideRead)}
             onHidePostsWithMediaChange={hidePostsWithMedia =>
@@ -868,6 +910,7 @@ export class Community extends Component<CommunityRouteProps, State> {
             onCommunityTagIdChange={tagId =>
               handleCommunityTagIdChange(this, tagId)
             }
+            onResetFilters={() => handleResetFilters(this)}
           />
         )}
         {postOrCommentType === "comment" && (
@@ -876,10 +919,13 @@ export class Community extends Component<CommunityRouteProps, State> {
             sort={mixedToCommentSortType(sort)}
             time={time}
             siteRes={siteRes}
+            communityView={communityView}
             myUserInfo={myUserInfo}
+            defaultTime={ALL_TIME_INTERVAL}
             onSortChange={sort => handleCommentSortChange(this, sort)}
             onListingTypeChange={() => {}}
             onTimeIntervalChange={time => handleTimeChange(this, time)}
+            onResetFilters={() => handleResetFilters(this)}
           />
         )}
       </div>
@@ -1525,6 +1571,13 @@ function DeadInstanceOrCommunityWarning() {
   );
 }
 
-function handleHideSelectButtons(i: Community) {
-  i.setState({ selectButtonsHidden: !i.state.selectButtonsHidden });
+function handleResetFilters(i: Community) {
+  i.updateUrl({
+    tagId: undefined,
+    time: ALL_TIME_INTERVAL,
+    showHidden: false,
+    showRead: true,
+    hidePostsWithMedia: false,
+    cursor: undefined,
+  });
 }
