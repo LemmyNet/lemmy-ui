@@ -284,8 +284,8 @@ importers:
         specifier: ^4.0.0
         version: 4.0.0
       lemmy-js-client:
-        specifier: 1.0.0-resend-verification.0
-        version: 1.0.0-resend-verification.0(supports-color@8.1.1)
+        specifier: 1.0.0-change-email.0
+        version: 1.0.0-change-email.0(supports-color@8.1.1)
       markdown-it:
         specifier: ^14.3.3
         version: 14.3.3
@@ -3838,8 +3838,8 @@ packages:
   leac@0.7.0:
     resolution: {integrity: sha512-qMrZeyEekgdRQ9o6a4NAB2EQZrv827GJdn1vnapwSJ90hWRB4TzUSunvacPkxQ2TnNqHNI1/zSt0hlo0crG8Jw==}
 
-  lemmy-js-client@1.0.0-resend-verification.0:
-    resolution: {integrity: sha512-XuHyuN+A2VEQo4OOtov0CpU8976Dz8lVPGrmu5rbccdQWcLCc+G+6uyU6LksOSFUbq5cAhPzWx80c5hLEDZK7w==}
+  lemmy-js-client@1.0.0-change-email.0:
+    resolution: {integrity: sha512-j6VKhQ5RKXxNyLK6PPq3LHairUVEGwumCdNiH2SFpozDrnfu4T4pWtH5gf1Hm+VCusCC3FjAMa6qMsiATYqqBg==}
 
   leven@3.1.0:
     resolution: {integrity: sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A==}
@@ -9031,7 +9031,7 @@ snapshots:
 
   leac@0.7.0: {}
 
-  lemmy-js-client@1.0.0-resend-verification.0(supports-color@8.1.1):
+  lemmy-js-client@1.0.0-change-email.0(supports-color@8.1.1):
     dependencies:
       '@tsoa/runtime': 6.6.0(supports-color@8.1.1)
     transitivePeerDependencies:
