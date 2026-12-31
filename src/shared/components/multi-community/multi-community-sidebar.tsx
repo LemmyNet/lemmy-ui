@@ -21,7 +21,7 @@ interface Props {
   hideButtons?: boolean;
   myUserInfo: MyUserInfo | undefined;
   followLoading: boolean;
-  rss?: string;
+  rss: string;
   onFollow: (form: FollowMultiCommunity) => void;
 }
 

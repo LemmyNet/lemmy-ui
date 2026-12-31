@@ -669,6 +669,7 @@ export class Community extends Component<CommunityRouteProps, State> {
           <SiteSidebar
             site={res.site}
             myUserInfo={this.isoData.myUserInfo}
+            rss={undefined}
             hideButtons
           />
         )}

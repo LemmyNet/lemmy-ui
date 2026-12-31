@@ -34,7 +34,7 @@ interface SiteSidebarProps {
   siteLanguages?: number[];
   activePlugins?: PluginMetadata[];
   hideButtons?: boolean;
-  rss?: string;
+  rss: string | undefined;
 }
 
 interface SiteSidebarState {
@@ -148,7 +148,7 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
-          <RssDropdownItem rss={rss} />
+          {rss && <RssDropdownItem rss={rss} />}
           {amAdmin(myUserInfo) && (
             <li>
               <Link className="dropdown-item small" to="/admin">

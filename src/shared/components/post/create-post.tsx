@@ -412,6 +412,7 @@ export class CreatePost extends Component<
           moderators={moderators}
           admins={this.isoData.siteRes.admins}
           enableNsfw={enableNsfw(this.isoData.siteRes)}
+          rss={undefined}
           showIcon
           allLanguages={this.isoData.siteRes.all_languages}
           siteLanguages={this.isoData.siteRes.discussion_languages}

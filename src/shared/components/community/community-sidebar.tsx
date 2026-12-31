@@ -341,7 +341,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
-          <RssDropdownItem rss={rss} />
+          {rss && <RssDropdownItem rss={rss} />}
           {this.amModOrAdminAndLocal() && (
             <li>
               <Link

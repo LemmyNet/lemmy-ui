@@ -106,9 +106,7 @@ export function ListPostsFilterBar({
 }: ListPostsFilterBarProps) {
   const hideTimeSelect = sort === "new" || sort === "old";
   const tags = communityView?.tags;
-  // Lemmy does not support RSS feeds for search queries
-  const showRssAlternate = !search;
-  const rss = showRssAlternate
+  const rss = !search
     ? getPostsRssUrl({
         listingType,
         sort,
@@ -175,7 +173,7 @@ export function ListPostsFilterBar({
           defaultHidePostsWithMedia={defaultHidePostsWithMedia}
         />
       </div>
-      {showRssAlternate && <RssAlternateLink rss={rss} />}
+      {!search && rss && <RssAlternateLink rss={rss} />}
       {/* The search-related things */}
       {search && (
         <>

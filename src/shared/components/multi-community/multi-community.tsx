@@ -394,7 +394,7 @@ export class MultiCommunity extends Component<RouteProps, State> {
     const res = this.state.multiCommunityRes.data;
     const rss = multiCommunityRSSUrl(
       res.multi_community_view.multi,
-      mixedToPostSortType(this.props.sort),
+      this.props.sort,
     );
 
     return (
@@ -531,7 +531,7 @@ export class MultiCommunity extends Component<RouteProps, State> {
     const multiView = res ? res.multi_community_view : undefined;
     const hideTimeSelect = sort === "new" || sort === "old";
     const multiCommunityRss = multiView
-      ? multiCommunityRSSUrl(multiView.multi, mixedToPostSortType(sort))
+      ? multiCommunityRSSUrl(multiView.multi, sort)
       : undefined;
 
     return (

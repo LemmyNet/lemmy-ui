@@ -3,26 +3,24 @@ import { relTags } from "@utils/config";
 import { Icon } from "./icon";
 
 type RssLinkProps = {
-  rss?: string;
+  rss: string;
 };
 
 export function RssDropdownItem({ rss }: RssLinkProps) {
   return (
-    rss && (
-      <li>
-        <a
-          className="dropdown-item small d-flex align-items-center justify-content-between gap-2"
-          href={rss}
-          rel={relTags}
-        >
-          <span>{I18NextService.i18n.t("rss")}</span>
-          <Icon icon="rss" classes="icon-inline text-muted flex-shrink-0" />
-        </a>
-      </li>
-    )
+    <li>
+      <a
+        className="dropdown-item small d-flex align-items-center justify-content-between gap-2"
+        href={rss}
+        rel={relTags}
+      >
+        <span>{I18NextService.i18n.t("rss")}</span>
+        <Icon icon="rss" classes="icon-inline text-muted flex-shrink-0" />
+      </a>
+    </li>
   );
 }
 
 export function RssAlternateLink({ rss }: RssLinkProps) {
-  return rss && <link rel="alternate" type="application/atom+xml" href={rss} />;
+  return <link rel="alternate" type="application/atom+xml" href={rss} />;
 }
