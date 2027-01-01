@@ -26,6 +26,8 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
   private closeTimer?: ReturnType<typeof setTimeout>;
   private previousBodyOverflow = "";
   private offcanvasRef = createRef<HTMLDivElement>();
+  private closeButtonRef = createRef<HTMLButtonElement>();
+  private opener?: HTMLElement;
 
   componentDidMount() {
     if (this.props.show) {
@@ -34,6 +36,15 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
   }
 
   componentDidUpdate(prevProps: OffcanvasProps) {
+    const drawer = this.offcanvasRef.current;
+    if (drawer) {
+      // Keep Tab out of the drawer during its exit transition, but not inline navigation.
+      drawer.inert =
+        !this.props.show &&
+        this.state.isShown &&
+        getComputedStyle(drawer).position === "fixed";
+    }
+
     if (prevProps.show === this.props.show) return;
 
     if (this.props.show) {
@@ -46,7 +57,7 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
   componentWillUnmount() {
     this.clearCloseTimer();
     if (this.props.show) {
-      this.restoreScroll();
+      this.restorePage();
     }
   }
 
@@ -95,6 +106,7 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
               </h5>
             )}
             <button
+              ref={this.closeButtonRef}
               type="button"
               className="btn-close"
               aria-label={I18NextService.i18n.t("close")}
@@ -123,18 +135,22 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
 
   private open() {
     this.clearCloseTimer();
+    const active = document.activeElement;
+    this.opener = active instanceof HTMLElement ? active : undefined;
     this.previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", this.keyDownHandler);
     window.addEventListener("resize", this.resizeHandler);
 
     this.closeTimer = setTimeout(() => {
-      this.setState({ isShown: true });
+      this.setState({ isShown: true }, () => {
+        this.closeButtonRef.current?.focus({ preventScroll: true });
+      });
     }, 0);
   }
 
   private close() {
-    this.restoreScroll();
+    this.restorePage();
     this.clearCloseTimer();
 
     // Delay hiding the component to allow the CSS close transition to finish
@@ -144,10 +160,12 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
     );
   }
 
-  private restoreScroll() {
+  private restorePage() {
     document.body.style.overflow = this.previousBodyOverflow;
     document.removeEventListener("keydown", this.keyDownHandler);
     window.removeEventListener("resize", this.resizeHandler);
+    this.opener?.focus({ preventScroll: true });
+    this.opener = undefined;
   }
 
   private clearCloseTimer() {
@@ -157,7 +175,12 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
     }
   }
 
-  private keyDownHandler = (event: KeyboardEvent) => handleKeyDown(this, event);
+  private keyDownHandler = (event: KeyboardEvent) => {
+    const drawer = this.offcanvasRef.current;
+    if (drawer) {
+      handleKeyDown(drawer, this.props.onClose, event);
+    }
+  };
 
   private resizeHandler = () => {
     const element = this.offcanvasRef.current;
@@ -171,9 +194,45 @@ export class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
   };
 }
 
-function handleKeyDown(offcanvas: Offcanvas, event: KeyboardEvent) {
+function handleKeyDown(
+  drawer: HTMLElement,
+  onClose: () => void,
+  event: KeyboardEvent,
+) {
+  // Let a nested modal or dropdown handle its own keyboard events.
+  if (
+    event.defaultPrevented ||
+    (event.target instanceof Element && event.target.closest(".modal"))
+  ) {
+    return;
+  }
+
   if (event.key === "Escape") {
     event.stopPropagation();
-    offcanvas.props.onClose();
+    onClose();
+  } else if (event.key === "Tab") {
+    // Sidebar content can change while the drawer is open.
+    const controls = Array.from(
+      drawer.querySelectorAll<HTMLElement>(
+        "a[href], button, input, select, textarea, summary, [tabindex]",
+      ),
+    ).filter(
+      el =>
+        el.tabIndex >= 0 &&
+        !el.matches(":disabled, [inert] *") &&
+        el.getClientRects().length > 0 &&
+        getComputedStyle(el).visibility === "visible",
+    );
+    const first = controls[0] ?? drawer;
+    const last = controls.at(-1) ?? drawer;
+    const active = document.activeElement;
+    if (
+      !drawer.contains(active) ||
+      active === drawer ||
+      active === (event.shiftKey ? first : last)
+    ) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
   }
 }
