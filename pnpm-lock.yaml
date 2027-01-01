@@ -267,7 +267,7 @@ importers:
         version: 10.0.0
       inferno-create-element:
         specifier: ^10.0.0
-        version: 10.0.0
+        version: 10.0.1
       inferno-hydrate:
         specifier: ^10.0.0
         version: 10.0.1
@@ -3527,8 +3527,8 @@ packages:
   inferno-clone-vnode@10.0.0:
     resolution: {integrity: sha512-StpcjO8ikYZrcOuHLaZqx2p62kTPwVDLCY/jPyLYAgl8EbNBzy4VI/Xl7Vocuhtl2ZBVMxBFAdB4IR2jeRDr8A==}
 
-  inferno-create-element@10.0.0:
-    resolution: {integrity: sha512-Ov2D7+lRjsbnKmtasVg57AGx1N1SXhpUk3pxC2AAAoDq9wXlHV+NzzUKFNDUJHKzuYqYcod2IfOjgRY5wDs9XA==}
+  inferno-create-element@10.0.1:
+    resolution: {integrity: sha512-rTs/cf/KLfRCSHS33bmv+4Xi6ZNa1zaGxuHvSOuco/vLJsr7SgMFxbI5kpa3cbSLvl2TCYuGiBtfx21kUHuJ4g==}
 
   inferno-hydrate@10.0.1:
     resolution: {integrity: sha512-JeHDhN8fIua5DjtZrFnc/CndfHatSICgaWGdQDCGYJh+rY17UfF8eAswFDd3tZJD97MMaMHABEUzf6jLcOLFDw==}
@@ -8761,9 +8761,9 @@ snapshots:
     dependencies:
       inferno: 10.0.0
 
-  inferno-create-element@10.0.0:
+  inferno-create-element@10.0.1:
     dependencies:
-      inferno: 10.0.0
+      inferno: 10.0.1
 
   inferno-hydrate@10.0.1:
     dependencies:
@@ -8774,7 +8774,7 @@ snapshots:
       html-parse-stringify2: 2.0.2
       inferno: 10.0.0
       inferno-clone-vnode: 10.0.0
-      inferno-create-element: 10.0.0
+      inferno-create-element: 10.0.1
       inferno-shared: 10.0.0
       inferno-vnode-flags: 10.0.0
 
