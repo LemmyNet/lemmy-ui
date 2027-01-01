@@ -270,7 +270,7 @@ importers:
         version: 10.0.0
       inferno-hydrate:
         specifier: ^10.0.0
-        version: 10.0.0
+        version: 10.0.1
       inferno-i18next-dess:
         specifier: 0.0.3
         version: 0.0.3
@@ -3530,8 +3530,8 @@ packages:
   inferno-create-element@10.0.0:
     resolution: {integrity: sha512-Ov2D7+lRjsbnKmtasVg57AGx1N1SXhpUk3pxC2AAAoDq9wXlHV+NzzUKFNDUJHKzuYqYcod2IfOjgRY5wDs9XA==}
 
-  inferno-hydrate@10.0.0:
-    resolution: {integrity: sha512-MHq5xb41Ue8lO/Td89lo8CXBD5bASU9CvzrZj6XVEhU16UuV8argBrxK/5J6xfwoheWjkq0FIYbQ1RNCuSNtjg==}
+  inferno-hydrate@10.0.1:
+    resolution: {integrity: sha512-JeHDhN8fIua5DjtZrFnc/CndfHatSICgaWGdQDCGYJh+rY17UfF8eAswFDd3tZJD97MMaMHABEUzf6jLcOLFDw==}
 
   inferno-i18next-dess@0.0.3:
     resolution: {integrity: sha512-uz5FoliXReyCatbkDITrWVb35b0xBV7JzWRJv7xAfSV1L2NKy3FMHvBDeqQYNu2hkqKa5hatASClPsjbuYGUcw==}
@@ -3551,8 +3551,14 @@ packages:
   inferno-vnode-flags@10.0.0:
     resolution: {integrity: sha512-BvHztsE+5XdD/5+gCnyeg/f2zpiNfYMnZfNL53xmGQY8EPIApr0w+TX3fcmz3Y0ObPWa8HuRxnlZTMeZocGKNw==}
 
+  inferno-vnode-flags@10.0.1:
+    resolution: {integrity: sha512-Nm3BD6iWxbhfUKs0Qt6P2NGpTG6Sy6GztGuFz6AjQbT0cTg5ZZL1Y8Bg8FrEuHJi7KNgWFYW88MyIdEQ4d+qmg==}
+
   inferno@10.0.0:
     resolution: {integrity: sha512-R9IIOzV7sqAKKdO+/BUNvvfkui8A5kzkJD2Yice+o12qp5qH61u3PieTQFvLPxKIFn0DlmLc9X8PXmTG2Ck+PA==}
+
+  inferno@10.0.1:
+    resolution: {integrity: sha512-I2gSQOr2CPWfnza/fldwfpWe8HVh4udxuW+ETlIjA5bjGT9jCF/zYMWFPp/n82t3kdi2RsJjd+vpkjhmsGfn/w==}
 
   inflight@1.0.6:
     resolution: {integrity: sha512-k92I/b08q4wvFscXCLvqfsHCrjrF7yiXsQuIVvVE7N82W3+aqpzuUdBbfhWcy/FZR3/4IgflMgKLOsvPDrGCJA==}
@@ -8759,9 +8765,9 @@ snapshots:
     dependencies:
       inferno: 10.0.0
 
-  inferno-hydrate@10.0.0:
+  inferno-hydrate@10.0.1:
     dependencies:
-      inferno: 10.0.0
+      inferno: 10.0.1
 
   inferno-i18next-dess@0.0.3:
     dependencies:
@@ -8787,10 +8793,18 @@ snapshots:
 
   inferno-vnode-flags@10.0.0: {}
 
+  inferno-vnode-flags@10.0.1: {}
+
   inferno@10.0.0:
     dependencies:
       csstype: 3.2.3
       inferno-vnode-flags: 10.0.0
+      opencollective-postinstall: 2.0.3
+
+  inferno@10.0.1:
+    dependencies:
+      csstype: 3.2.3
+      inferno-vnode-flags: 10.0.1
       opencollective-postinstall: 2.0.3
 
   inflight@1.0.6:
