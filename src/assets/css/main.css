@@ -276,6 +276,11 @@ blockquote {
   margin-bottom: 1rem;
 }
 
+.comment-node .btn:focus-visible {
+  outline: 2px solid var(--bs-emphasis-color);
+  outline-offset: 2px;
+}
+
 .comments {
   list-style: none;
   padding: 0;
