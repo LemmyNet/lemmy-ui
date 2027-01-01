@@ -35,6 +35,9 @@ import { RegistrationApplicationInput } from "./registration-application-input";
 import { RegistrationLegalInfo } from "./registration-legal-info";
 import { RegistrationCheckboxes } from "./registration-checkboxes";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
+import { match } from "ts-pattern";
+import { create } from "mutative";
+import { ErrorComponent } from "@components/common/list-view";
 
 interface State {
   registerRes: RequestState<LoginResponse>;
@@ -99,12 +102,13 @@ export class Signup extends Component<SignupRouteProps, State> {
       captchaRes: await HttpService.client.getCaptcha(),
     });
 
-    this.setState(s => {
-      if (s.captchaRes.state === "success") {
-        s.form.captcha_uuid = s.captchaRes.data.ok?.uuid;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.captchaRes.state === "success") {
+          draft.form.captcha_uuid = draft.captchaRes.data.ok?.uuid;
+        }
+      }),
+    );
   }
 
   get documentTitle(): string {
@@ -242,42 +246,38 @@ export class Signup extends Component<SignupRouteProps, State> {
     );
   }
 
-  renderCaptcha(): InfernoNode | void {
-    switch (this.state.captchaRes.state) {
-      case "loading":
-        return <Spinner large centered />;
-      case "success": {
-        const res = this.state.captchaRes.data;
-        return (
-          <div className="mb-3 row">
-            <label className="col-sm-2" htmlFor="register-captcha">
-              <span className="me-2">
-                {I18NextService.i18n.t("enter_code")}
-              </span>
-              <button
-                type="button"
-                className="btn btn-light border-light-subtle"
-                onClick={() => handleRegenCaptcha(this)}
-                aria-label={I18NextService.i18n.t("captcha")}
-              >
-                <Icon icon="refresh-cw" classes="icon-refresh-cw" />
-              </button>
-            </label>
-            {this.showCaptcha(res)}
-            <div className="col-sm-6">
-              <input
-                type="text"
-                className="form-control"
-                id="register-captcha"
-                value={this.state.form.captcha_answer}
-                onInput={e => handleRegisterCaptchaAnswerChange(this, e)}
-                required
-              />
-            </div>
+  renderCaptcha(): InfernoNode {
+    return match(this.state.captchaRes)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "loading" }, () => <Spinner large centered />)
+      .with({ state: "success" }, res => (
+        <div className="mb-3 row">
+          <label className="col-sm-2" htmlFor="register-captcha">
+            <span className="me-2">{I18NextService.i18n.t("enter_code")}</span>
+            <button
+              type="button"
+              className="btn btn-light border-light-subtle"
+              onClick={() => handleRegenCaptcha(this)}
+              aria-label={I18NextService.i18n.t("captcha")}
+            >
+              <Icon icon="refresh-cw" classes="icon-refresh-cw" />
+            </button>
+          </label>
+          {this.showCaptcha(res.data)}
+          <div className="col-sm-6">
+            <input
+              type="text"
+              className="form-control"
+              id="register-captcha"
+              value={this.state.form.captcha_answer}
+              onInput={e => handleRegisterCaptchaAnswerChange(this, e)}
+              required
+            />
           </div>
-        );
-      }
-    }
+        </div>
+      ))
+      .exhaustive();
   }
 
   renderInviteTokenInput(siteView?: SiteView) {
@@ -373,18 +373,17 @@ async function handleRegisterSubmit(
       stay_logged_in,
       token: i.state.form.token,
     });
-    switch (registerRes.state) {
-      case "failed": {
+
+    match(registerRes)
+      .with({ state: "failed" }, res => {
         toast(
-          I18NextService.i18n.t(registerRes.err.name as NoOptionI18nKeys),
+          I18NextService.i18n.t(res.err.name as NoOptionI18nKeys),
           "danger",
         );
         i.setState({ registerRes: EMPTY_REQUEST });
-        break;
-      }
-
-      case "success": {
-        const data = registerRes.data;
+      })
+      .with({ state: "success" }, async res => {
+        const data = res.data;
         // Only log them in if a jwt was set
         if (data.jwt) {
           UserService.Instance.login({ res: data });
@@ -412,9 +411,7 @@ async function handleRegisterSubmit(
           }
           i.props.history.push("/");
         }
-        break;
-      }
-    }
+      });
   }
 }
 
@@ -422,70 +419,101 @@ function handleRegisterUsernameChange(
   i: Signup,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.state.form.username = event.target.value.trim();
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.username = event.target.value.trim();
+    }),
+  );
 }
 
 function handleRegisterEmailChange(
   i: Signup,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.state.form.email = event.target.value;
-  if (i.state.form.email === "") {
-    i.state.form.email = undefined;
-  }
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.email = event.target.value;
+      if (draft.form.email === "") {
+        draft.form.email = undefined;
+      }
+    }),
+  );
 }
 
 function handleRegisterPasswordChange(
   i: Signup,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.state.form.password = event.target.value;
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.password = event.target.value;
+    }),
+  );
 }
 
 function handleRegisterPasswordVerifyChange(
   i: Signup,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.state.form.password_verify = event.target.value;
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.password_verify = event.target.value;
+    }),
+  );
 }
 
 function handleRegisterShowNsfwChange(i: Signup, checked: boolean) {
-  i.state.form.show_nsfw = checked;
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.show_nsfw = checked;
+    }),
+  );
 }
 
 function handleStayLoggedInChange(i: Signup, checked: boolean) {
-  i.state.form.stay_logged_in = checked;
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.stay_logged_in = checked;
+    }),
+  );
 }
 
 function handleRegisterCaptchaAnswerChange(
   i: Signup,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.state.form.captcha_answer = event.target.value;
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.captcha_answer = event.target.value;
+    }),
+  );
 }
 
 function handleAnswerChange(i: Signup, val: string) {
-  i.setState(s => ((s.form.answer = val), s));
+  i.setState(
+    create(draft => {
+      draft.form.answer = val;
+    }),
+  );
 }
 
 function handleHoneyPotChange(i: Signup, value: string) {
-  i.state.form.honeypot = value;
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.honeypot = value;
+    }),
+  );
 }
 
 function handleInviteTokenChange(
   i: Signup,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.state.form.token = event.target.value.trim();
-  i.setState(i.state);
+  i.setState(
+    create(draft => {
+      draft.form.token = event.target.value.trim();
+    }),
+  );
 }
 
 async function handleRegenCaptcha(i: Signup) {
@@ -530,8 +558,12 @@ export function signupTitleName(siteView?: SiteView): string {
 function extractInviteToken(i: Signup) {
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token") ?? undefined;
-  if (token && i.state.form.token !== token) {
-    i.state.form.token = token;
-    i.setState(i.state);
-  }
+
+  i.setState(
+    create(draft => {
+      if (token && i.state.form.token !== token) {
+        draft.form.token = token;
+      }
+    }),
+  );
 }

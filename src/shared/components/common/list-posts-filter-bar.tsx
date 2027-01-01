@@ -28,6 +28,7 @@ import { I18NextService } from "@services/I18NextService";
 import { CommunityTagDropdown } from "./community-tag-dropdown";
 import { FilterChipSelect } from "./filter-chip-select";
 import { Choice } from "@utils/types";
+import { match } from "ts-pattern";
 
 type SearchProps = {
   searchTerm: string | undefined;
@@ -279,26 +280,20 @@ function getRss(
   community?: Community,
   feedToken?: string,
 ) {
-  let rss: string | undefined = undefined;
-
   const queryString = getQueryString({ sort });
+
+  let rss: string | undefined;
   if (community) {
     rss = communityRSSUrl(community, sort);
   } else {
-    switch (listingType) {
-      case "all": {
-        rss = allRSSUrl(queryString);
-        break;
-      }
-      case "local": {
-        rss = localRSSUrl(queryString);
-        break;
-      }
-      case "subscribed": {
-        rss = feedToken ? subscribedRSSUrl(feedToken, queryString) : undefined;
-        break;
-      }
-    }
+    rss = match(listingType)
+      .with("all", () => allRSSUrl(queryString))
+      .with("local", () => localRSSUrl(queryString))
+      .with("subscribed", () =>
+        feedToken ? subscribedRSSUrl(feedToken, queryString) : undefined,
+      )
+      .with("moderator_view", "suggested", () => undefined)
+      .exhaustive();
   }
 
   return (

@@ -38,6 +38,7 @@ import { Action } from "history";
 import { InstancesKindDropdown } from "@components/common/instances-kind-dropdown";
 import classNames from "classnames";
 import { Separator } from "@components/common/separators";
+import { ListView } from "@components/common/list-view";
 
 function getKindFromQuery(kind?: string): GetFederatedInstancesKind {
   return kind ? (kind as GetFederatedInstancesKind) : "all";
@@ -163,23 +164,16 @@ export class Instances extends Component<InstancesRouteProps, InstancesState> {
     }`;
   }
 
-  renderInstances(): InfernoNode | void {
-    switch (this.state.instancesRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const instances = this.state.instancesRes.data.items;
-        return instances ? (
-          <InstanceList instances={instances} showRemove={false} />
-        ) : (
-          <h5>No linked instance</h5>
-        );
-      }
-    }
+  renderInstances(): InfernoNode {
+    return (
+      <ListView
+        state={this.state.instancesRes}
+        loadingNode={<Spinner large />}
+        renderItems={items => (
+          <InstanceList instances={items} showRemove={false} />
+        )}
+      />
+    );
   }
 
   render() {

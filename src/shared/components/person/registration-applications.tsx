@@ -36,7 +36,6 @@ import {
   wrapClient,
 } from "../../services/HttpService";
 import { htmlTags } from "../common/html-tags";
-import { Spinner } from "../common/icon";
 import { ListView } from "../common/list-view";
 import { RegistrationApplication } from "../common/registration-application";
 import { getHttpBaseInternal } from "../../utils/env";
@@ -51,6 +50,7 @@ import {
 } from "@components/common/registration-state-dropdown";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { Separator } from "@components/common/separators";
+import { match } from "ts-pattern";
 
 type RegistrationApplicationsData = RouteDataResponse<{
   listRegistrationApplicationsResponse: PagedResponse<RegistrationApplicationView>;
@@ -71,14 +71,9 @@ interface RegistrationApplicationsProps {
 }
 
 function registrationStateFromQuery(view?: string): RegistrationState {
-  switch (view) {
-    case "unread":
-    case "all":
-    case "denied":
-      return view;
-    default:
-      return "unread";
-  }
+  return match(view)
+    .with("unread", "all", "denied", view => view)
+    .otherwise(() => "unread");
 }
 
 export function getRegistrationApplicationQueryParams(
@@ -161,9 +156,6 @@ export class RegistrationApplications extends Component<
   }
 
   renderApps() {
-    const appsState = this.state.appsRes.state;
-    const apps = appsState === "success" && this.state.appsRes.data.items;
-
     htmlTags({
       head: this.props.head,
       title: this.documentTitle,
@@ -177,22 +169,12 @@ export class RegistrationApplications extends Component<
             {I18NextService.i18n.t("registration_applications")}
           </h1>
           {this.selects()}
-          {apps ? (
-            <>
-              {this.applicationList(apps)}
-              <PaginatorCursor
-                current={this.props.cursor}
-                resource={this.state.appsRes}
-                onPageChange={cursor => handlePageChange(this, cursor)}
-              />
-            </>
-          ) : (
-            appsState === "loading" && (
-              <div className="text-center">
-                <Spinner large />
-              </div>
-            )
-          )}
+          {this.applicationList()}
+          <PaginatorCursor
+            current={this.props.cursor}
+            resource={this.state.appsRes}
+            onPageChange={cursor => handlePageChange(this, cursor)}
+          />
         </div>
       </div>
     );
@@ -219,29 +201,35 @@ export class RegistrationApplications extends Component<
     );
   }
 
-  applicationList(apps: RegistrationApplicationView[]) {
-    if (this.props.view === "denied") {
-      apps = apps.filter(ra => !ra.creator_local_user.accepted_application);
-    }
+  applicationList() {
+    const filterPredicate =
+      this.props.view === "denied"
+        ? (ra: RegistrationApplicationView) =>
+            !ra.creator_local_user.accepted_application
+        : undefined;
+
     return (
       <ListView
-        items={apps}
-        renderItem={ra => (
-          <>
-            <Separator />
-            <RegistrationApplication
-              application={ra}
-              onApproveApplication={form =>
-                handleApproveApplication(this, form)
-              }
-              loading={
-                itemLoading(this.state.approveRes) ===
-                ra.registration_application.id
-              }
-              myUserInfo={this.isoData.myUserInfo}
-            />
-          </>
-        )}
+        state={this.state.appsRes}
+        filterPredicate={filterPredicate}
+        renderItems={apps =>
+          apps.map(ra => (
+            <>
+              <Separator />
+              <RegistrationApplication
+                application={ra}
+                onApproveApplication={form =>
+                  handleApproveApplication(this, form)
+                }
+                loading={
+                  itemLoading(this.state.approveRes) ===
+                  ra.registration_application.id
+                }
+                myUserInfo={this.isoData.myUserInfo}
+              />
+            </>
+          ))
+        }
         emptyIcon="clipboard"
         emptyTranslationKey="no_applications"
       />

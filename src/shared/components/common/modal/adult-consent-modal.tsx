@@ -7,6 +7,7 @@ import { isHttps } from "@utils/env";
 import { IsoData } from "@utils/types";
 import { setIsoData } from "@utils/app";
 import { RouterContext } from "inferno-router";
+import { create } from "mutative";
 
 interface AdultConsentModalProps {
   contentWarning: string;
@@ -102,10 +103,11 @@ function handleAdultConsentGoBack(i: AdultConsentModal) {
 
   clearInterval(i.redirectTimeout);
   i.redirectTimeout = setInterval(() => {
-    i.setState(prev => ({
-      ...prev,
-      redirectCountdown: prev.redirectCountdown - 1,
-    }));
+    i.setState(
+      create(draft => {
+        draft.redirectCountdown = draft.redirectCountdown - 1;
+      }),
+    );
   }, 1000);
 }
 

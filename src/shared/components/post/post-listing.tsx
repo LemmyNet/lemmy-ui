@@ -42,6 +42,7 @@ import { masonryUpdatePostListings } from "@utils/browser";
 import { RouterContext } from "inferno-router";
 import Viewer from "viewerjs";
 import { viewerJsFullSizeImageUrl } from "@components/common/pictrs-image";
+import { match } from "ts-pattern";
 
 type PostListingState = {
   showEdit: boolean;
@@ -199,30 +200,29 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
   }
 
   renderListingMode() {
-    const p = this.props;
-    switch (p.postListingMode) {
-      case "list":
-        return (
-          <PostListingList
-            postView={p.postView}
-            crossPosts={p.crossPosts}
-            allLanguages={p.allLanguages}
-            showCommunity={p.showCommunity}
-            hideImage={p.hideImage}
-            viewOnly={p.viewOnly}
-            myUserInfo={p.myUserInfo}
-            showCrossPosts={p.showCrossPosts}
-            voteLoading={p.voteLoading}
-            mutePersonName={p.mutePersonName}
-            muteCommunityName={p.muteCommunityName}
-            hideAvatar={p.hideAvatar}
-            onPostVote={p.onPostVote}
-            onScrollIntoCommentsClick={p.onScrollIntoCommentsClick}
-          />
-        );
-      case "card":
-      case "small_card":
-        return (
+    return match(this.props)
+      .with({ postListingMode: "list" }, p => (
+        <PostListingList
+          postView={p.postView}
+          crossPosts={p.crossPosts}
+          allLanguages={p.allLanguages}
+          showCommunity={p.showCommunity}
+          hideImage={p.hideImage}
+          viewOnly={p.viewOnly}
+          myUserInfo={p.myUserInfo}
+          showCrossPosts={p.showCrossPosts}
+          voteLoading={p.voteLoading}
+          mutePersonName={p.mutePersonName}
+          muteCommunityName={p.muteCommunityName}
+          hideAvatar={p.hideAvatar}
+          onPostVote={p.onPostVote}
+          onScrollIntoCommentsClick={p.onScrollIntoCommentsClick}
+        />
+      ))
+      .with(
+        { postListingMode: "card" },
+        { postListingMode: "small_card" },
+        p => (
           <PostListingCard
             smallCard={p.postListingMode === "small_card"}
             postView={p.postView}
@@ -270,8 +270,9 @@ export class PostListing extends Component<PostListingProps, PostListingState> {
             onMarkPostAsRead={p.onMarkPostAsRead}
             onScrollIntoCommentsClick={p.onScrollIntoCommentsClick}
           />
-        );
-    }
+        ),
+      )
+      .exhaustive();
   }
 }
 

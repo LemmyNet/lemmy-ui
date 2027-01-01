@@ -47,6 +47,7 @@ import { PaginatorCursor } from "@components/common/paginator-cursor";
 import { CreateCommunityButton } from "@components/common/content-actions/create-item-buttons";
 import { CommunityListItem } from "./community-list-item";
 import { communityLink } from "./community-link";
+import { create } from "mutative";
 import {
   Interval,
   intervalFromQuery,
@@ -54,6 +55,7 @@ import {
   intervalToSeconds,
 } from "@components/common/time-interval-filter";
 import { ListCommunitiesFilterBar } from "@components/common/list-communities-filter-bar";
+import { ListView } from "@components/common/list-view";
 
 type CommunitiesData = RouteDataResponse<{
   listCommunitiesResponse: PagedResponse<CommunityView>;
@@ -124,11 +126,10 @@ export class Communities extends Component<
     if (FirstLoadService.isFirstLoad) {
       const { listCommunitiesResponse } = this.isoData.routeData;
 
-      this.state = {
-        ...this.state,
-        listCommunitiesResponse,
-        isIsomorphic: true,
-      };
+      this.state = create(this.state, draft => {
+        draft.listCommunitiesResponse = listCommunitiesResponse;
+        draft.isIsomorphic = true;
+      });
     }
   }
 
@@ -149,20 +150,16 @@ export class Communities extends Component<
   }
 
   renderListings(): InfernoNode | void {
-    switch (this.state.listCommunitiesResponse.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const loadingId = this.state.followRequest
-          ? itemLoading(this.state.followRequest)
-          : undefined;
-        return (
+    const loadingId = this.state.followRequest
+      ? itemLoading(this.state.followRequest)
+      : undefined;
+
+    return (
+      <ListView
+        state={this.state.listCommunitiesResponse}
+        renderItems={items => (
           <ul className="list-group list-group-flush">
-            {this.state.listCommunitiesResponse.data.items.map(cv => (
+            {items.map(cv => (
               <CommunityListItem
                 key={cv.community.id}
                 communityView={cv}
@@ -174,9 +171,10 @@ export class Communities extends Component<
               />
             ))}
           </ul>
-        );
-      }
-    }
+        )}
+        loadingNode={<Spinner large />}
+      />
+    );
   }
 
   render() {
@@ -298,21 +296,6 @@ export class Communities extends Component<
       this.setState({ listCommunitiesResponse });
     }
   }
-
-  findAndUpdateCommunity(res: RequestState<CommunityResponse>) {
-    this.setState(s => {
-      if (
-        s.listCommunitiesResponse.state === "success" &&
-        res.state === "success"
-      ) {
-        s.listCommunitiesResponse.data.items = editCommunity(
-          res.data.community_view,
-          s.listCommunitiesResponse.data.items,
-        );
-      }
-      return s;
-    });
-  }
 }
 
 function handlePageChange(i: Communities, cursor?: PaginationCursor) {
@@ -358,6 +341,18 @@ async function handleFollow(
     community_id: communityId,
     follow,
   });
-  i.setState({ followRequest: undefined });
-  i.findAndUpdateCommunity(res);
+  i.setState(
+    create(draft => {
+      draft.followRequest = { id: communityId, res };
+      if (
+        draft.listCommunitiesResponse.state === "success" &&
+        res.state === "success"
+      ) {
+        editCommunity(
+          res.data.community_view,
+          draft.listCommunitiesResponse.data.items,
+        );
+      }
+    }),
+  );
 }

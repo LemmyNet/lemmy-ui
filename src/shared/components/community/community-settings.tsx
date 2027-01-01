@@ -77,6 +77,9 @@ import { CommunityLink } from "./community-link";
 import { FilterChipSelect } from "@components/common/filter-chip-select";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { Separator } from "@components/common/separators";
+import { ListView } from "@components/common/list-view";
+import { match } from "ts-pattern";
+import { create } from "mutative";
 type CommunitySettingsData = RouteDataResponse<{
   communityRes: GetCommunityResponse;
   followersRes: PagedResponse<PersonView>;
@@ -301,19 +304,15 @@ export class CommunitySettings extends Component<RouteProps, State> {
       : "";
   }
 
-  followersList(): InfernoNode | void {
-    switch (this.state.followersRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        return (
+  followersList(): InfernoNode {
+    return (
+      <ListView
+        state={this.state.followersRes}
+        loadingNode={<Spinner large />}
+        renderItems={items => (
           <>
             <FollowersList
-              followers={this.state.followersRes.data.items}
+              followers={items}
               myUserInfo={this.isoData.myUserInfo}
               head={this.props.head}
             />
@@ -323,11 +322,9 @@ export class CommunitySettings extends Component<RouteProps, State> {
               onPageChange={cursor => handleFollowersPageChange(this, cursor)}
             />
           </>
-        );
-      }
-      default:
-        return null;
-    }
+        )}
+      />
+    );
   }
 
   render() {
@@ -409,45 +406,39 @@ export class CommunitySettings extends Component<RouteProps, State> {
   }
 
   mainCommunitySettingsCard() {
+    const { communityRes, editCommunityRes, deleteCommunityRes } = this.state;
     const { siteRes, myUserInfo } = this.isoData;
-    const getCommunityRes =
-      this.state.communityRes.state === "success" &&
-      this.state.communityRes.data;
     const imageUploadDisabled =
-      this.isoData.siteRes.site_view.local_site.image_upload_disabled;
+      siteRes.site_view.local_site.image_upload_disabled;
 
-    return (
-      getCommunityRes && (
-        <>
-          <h5 className="card-title mb-3">
-            <T i18nKey="x_settings">
-              <CommunityLink
-                community={getCommunityRes.community_view.community}
-                myUserInfo={myUserInfo}
-                muted={false}
-              />
-            </T>
-          </h5>
-          <div className="mb-3 row">
-            <CommunityForm
-              communityView={getCommunityRes.community_view}
-              allLanguages={siteRes.all_languages}
-              siteLanguages={siteRes.discussion_languages}
-              communityLanguages={getCommunityRes.discussion_languages}
-              onEdit={form => handleEditCommunity(this, form)}
-              createOrEditLoading={
-                this.state.editCommunityRes.state === "loading"
-              }
-              onDelete={deleted => handleDeleteCommunity(this, deleted)}
-              deleteLoading={this.state.deleteCommunityRes.state === "loading"}
-              enableNsfw={enableNsfw(siteRes)}
+    return match(communityRes).with({ state: "success" }, res => (
+      <>
+        <h5 className="card-title mb-3">
+          <T i18nKey="x_settings">
+            <CommunityLink
+              community={res.data.community_view.community}
               myUserInfo={myUserInfo}
-              imageUploadDisabled={imageUploadDisabled}
+              muted={false}
             />
-          </div>
-        </>
-      )
-    );
+          </T>
+        </h5>
+        <div className="mb-3 row">
+          <CommunityForm
+            communityView={res.data.community_view}
+            allLanguages={siteRes.all_languages}
+            siteLanguages={siteRes.discussion_languages}
+            communityLanguages={res.data.discussion_languages}
+            onEdit={form => handleEditCommunity(this, form)}
+            createOrEditLoading={editCommunityRes.state === "loading"}
+            onDelete={deleted => handleDeleteCommunity(this, deleted)}
+            deleteLoading={deleteCommunityRes.state === "loading"}
+            enableNsfw={enableNsfw(siteRes)}
+            myUserInfo={myUserInfo}
+            imageUploadDisabled={imageUploadDisabled}
+          />
+        </div>
+      </>
+    ));
   }
 
   settingsTab() {
@@ -463,54 +454,51 @@ export class CommunitySettings extends Component<RouteProps, State> {
   }
 
   tagsTab() {
-    const res =
-      this.state.communityRes.state === "success" &&
-      this.state.communityRes.data;
+    const { communityRes } = this.state;
 
-    return (
-      res && (
-        <>
-          <h1 className="h4 mb-4">{I18NextService.i18n.t("tags")}</h1>
-          {res.community_view.tags.map(t => (
-            <CommunityTagForm
-              key={`community-tag-form-${t.id}`}
-              tag={t}
-              onEdit={form => handleEditTag(this, form)}
-              onDeleteOrRestore={form => handleDeleteTag(this, form)}
-              createOrEditLoading={
-                itemLoading(this.state.createOrEditTagRes) === t.id
-              }
-              deleteOrRestoreLoading={
-                itemLoading(this.state.deleteTagRes) === t.id
-              }
-              myUserInfo={this.isoData.myUserInfo}
-            />
-          ))}
-          {/** The create or empty tag form **/}
+    return match(communityRes).with({ state: "success" }, res => (
+      <>
+        <h1 className="h4 mb-4">{I18NextService.i18n.t("tags")}</h1>
+        {res.data.community_view.tags.map(t => (
           <CommunityTagForm
-            onCreate={form => handleCreateTag(this, form)}
-            communityId={res.community_view.community.id}
+            key={`community-tag-form-${t.id}`}
+            tag={t}
+            onEdit={form => handleEditTag(this, form)}
+            onDeleteOrRestore={form => handleDeleteTag(this, form)}
             createOrEditLoading={
-              itemLoading(this.state.createOrEditTagRes) === 0
+              itemLoading(this.state.createOrEditTagRes) === t.id
+            }
+            deleteOrRestoreLoading={
+              itemLoading(this.state.deleteTagRes) === t.id
             }
             myUserInfo={this.isoData.myUserInfo}
           />
-        </>
-      )
-    );
+        ))}
+        {/** The create or empty tag form **/}
+        <CommunityTagForm
+          onCreate={form => handleCreateTag(this, form)}
+          communityId={res.data.community_view.community.id}
+          createOrEditLoading={itemLoading(this.state.createOrEditTagRes) === 0}
+          myUserInfo={this.isoData.myUserInfo}
+        />
+      </>
+    ));
   }
 
   moderatorsTab() {
-    const res =
-      this.state.communityRes.state === "success" &&
-      this.state.communityRes.data;
-
     const myUserInfo = this.isoData.myUserInfo;
+    const {
+      communityRes,
+      showRemoveModDialog,
+      showLeaveModTeamDialog,
+      showTransferDialog,
+      addModSearchOptions,
+    } = this.state;
 
     const nameCols = "col-6 col-md-6";
     const dataCols = "col-6 col-md-2";
 
-    return (
+    return match(communityRes).with({ state: "success" }, res => (
       <>
         <h1 className="h4 mb-4">
           {capitalizeFirstLetter(I18NextService.i18n.t("mods"))}
@@ -533,116 +521,111 @@ export class CommunitySettings extends Component<RouteProps, State> {
             </div>
             <TableHr />
           </div>
-          {res &&
-            res.moderators.map(m => (
-              <div className="row" key={m.moderator.id}>
-                <ResponsiveTableRowHeader title={"username"} />
-                <div className={nameCols}>
-                  <PersonListing
-                    person={m.moderator}
-                    banned={false}
-                    myUserInfo={myUserInfo}
-                    muted={false}
-                  />
-                  <UserBadges
-                    classNames="ms-1"
-                    myUserInfo={myUserInfo}
-                    creator={m.moderator}
-                  />
-                  {amHigherModerator(res.moderators, m, myUserInfo) && (
-                    <>
-                      <button
-                        className="btn btn-link hint--bottom"
-                        onClick={() =>
-                          this.setState({
-                            showRemoveModDialog: m,
-                          })
-                        }
-                        aria-label={I18NextService.i18n.t("remove_as_mod")}
-                      >
-                        <Icon icon="x" classes="icon-inline text-danger" />
-                      </button>
-                      <ConfirmationModal
-                        show={
-                          this.state.showRemoveModDialog?.moderator.id ===
-                          m.moderator.id
-                        }
-                        message={I18NextService.i18n.t(
-                          "remove_as_mod_are_you_sure",
-                          {
-                            user: getApubName(m.moderator),
-                            community: getApubName(m.community),
-                          },
-                        )}
-                        loadingMessage={I18NextService.i18n.t("removing_mod")}
-                        onNo={() =>
-                          this.setState({ showRemoveModDialog: undefined })
-                        }
-                        onYes={() =>
-                          handleAddMod(this, {
-                            community_id: res.community_view.community.id,
-                            person_id: m.moderator.id,
-                            added: false,
-                          })
-                        }
-                      />
-                    </>
-                  )}
-                  {amTopModExcludeMe(
-                    m.moderator.id,
-                    res.moderators,
-                    myUserInfo,
-                  ) && (
-                    <>
-                      <button
-                        className="btn btn-link hint--bottom"
-                        onClick={() =>
-                          this.setState({
-                            showTransferDialog: m,
-                          })
-                        }
-                        aria-label={I18NextService.i18n.t("transfer_community")}
-                      >
-                        <Icon icon="transfer" classes="icon-inline" />
-                      </button>
-                      <ConfirmationModal
-                        show={
-                          this.state.showTransferDialog?.moderator.id ===
-                          m.moderator.id
-                        }
-                        message={I18NextService.i18n.t(
-                          "transfer_community_are_you_sure",
-                          {
-                            user: getApubName(m.moderator),
-                            community: getApubName(m.community),
-                          },
-                        )}
-                        loadingMessage={I18NextService.i18n.t(
-                          "transferring_community",
-                        )}
-                        onNo={() =>
-                          this.setState({ showTransferDialog: undefined })
-                        }
-                        onYes={() =>
-                          handleTransferCommunity(this, {
-                            community_id: res.community_view.community.id,
-                            person_id: m.moderator.id,
-                          })
-                        }
-                      />
-                    </>
-                  )}
-                </div>
-                <ResponsiveTableRowHeader title={"registered_date_title"} />
-                <div className={dataCols}>
-                  <MomentTime published={m.moderator.published_at} />
-                </div>
-                <ResponsiveTableRowHeader title={"posts"} />
-                <div className={dataCols}>{m.moderator.post_count}</div>
-                <ResponsiveTableRowHeader title={"comments"} />
-                <div className={dataCols}>{m.moderator.comment_count}</div>
+          {res.data.moderators.map(m => (
+            <div className="row" key={m.moderator.id}>
+              <ResponsiveTableRowHeader title={"username"} />
+              <div className={nameCols}>
+                <PersonListing
+                  person={m.moderator}
+                  banned={false}
+                  myUserInfo={myUserInfo}
+                  muted={false}
+                />
+                <UserBadges
+                  classNames="ms-1"
+                  myUserInfo={myUserInfo}
+                  creator={m.moderator}
+                />
+                {amHigherModerator(res.data.moderators, m, myUserInfo) && (
+                  <>
+                    <button
+                      className="btn btn-link hint--bottom"
+                      onClick={() =>
+                        this.setState({
+                          showRemoveModDialog: m,
+                        })
+                      }
+                      aria-label={I18NextService.i18n.t("remove_as_mod")}
+                    >
+                      <Icon icon="x" classes="icon-inline text-danger" />
+                    </button>
+                    <ConfirmationModal
+                      show={
+                        showRemoveModDialog?.moderator.id === m.moderator.id
+                      }
+                      message={I18NextService.i18n.t(
+                        "remove_as_mod_are_you_sure",
+                        {
+                          user: getApubName(m.moderator),
+                          community: getApubName(m.community),
+                        },
+                      )}
+                      loadingMessage={I18NextService.i18n.t("removing_mod")}
+                      onNo={() =>
+                        this.setState({ showRemoveModDialog: undefined })
+                      }
+                      onYes={() =>
+                        handleAddMod(this, {
+                          community_id: res.data.community_view.community.id,
+                          person_id: m.moderator.id,
+                          added: false,
+                        })
+                      }
+                    />
+                  </>
+                )}
+                {amTopModExcludeMe(
+                  m.moderator.id,
+                  res.data.moderators,
+                  myUserInfo,
+                ) && (
+                  <>
+                    <button
+                      className="btn btn-link hint--bottom"
+                      onClick={() =>
+                        this.setState({
+                          showTransferDialog: m,
+                        })
+                      }
+                      aria-label={I18NextService.i18n.t("transfer_community")}
+                    >
+                      <Icon icon="transfer" classes="icon-inline" />
+                    </button>
+                    <ConfirmationModal
+                      show={showTransferDialog?.moderator.id === m.moderator.id}
+                      message={I18NextService.i18n.t(
+                        "transfer_community_are_you_sure",
+                        {
+                          user: getApubName(m.moderator),
+                          community: getApubName(m.community),
+                        },
+                      )}
+                      loadingMessage={I18NextService.i18n.t(
+                        "transferring_community",
+                      )}
+                      onNo={() =>
+                        this.setState({ showTransferDialog: undefined })
+                      }
+                      onYes={() =>
+                        handleTransferCommunity(this, {
+                          community_id: res.data.community_view.community.id,
+                          person_id: m.moderator.id,
+                        })
+                      }
+                    />
+                  </>
+                )}
               </div>
-            ))}
+              <ResponsiveTableRowHeader title={"registered_date_title"} />
+              <div className={dataCols}>
+                <MomentTime published={m.moderator.published_at} />
+              </div>
+              <ResponsiveTableRowHeader title={"posts"} />
+              <div className={dataCols}>{m.moderator.post_count}</div>
+              <ResponsiveTableRowHeader title={"comments"} />
+              <div className={dataCols}>{m.moderator.comment_count}</div>
+            </div>
+          ))}
         </div>
         <Separator />
         <div className="row mb-4">
@@ -651,14 +634,14 @@ export class CommunitySettings extends Component<RouteProps, State> {
               label={"appoint_mod"}
               showSingleDeselect={false}
               multiple={false}
-              allOptions={this.state.addModSearchOptions}
+              allOptions={addModSearchOptions}
               selectedOptions={[]}
               onSelect={choices => handleAddModSelect(this, choices)}
               onSearch={res => handleAddModSearch(this, res)}
             />
           </div>
         </div>
-        {res && !amTopMod(res.moderators, myUserInfo) && (
+        {!amTopMod(res.data.moderators, myUserInfo) && (
           <>
             {this.leaveModTeam()}
             <ConfirmationModal
@@ -666,12 +649,12 @@ export class CommunitySettings extends Component<RouteProps, State> {
               loadingMessage={I18NextService.i18n.t("leaving_mod_team")}
               onNo={() => handleToggleShowLeaveModTeamConfirmation(this)}
               onYes={() => handleLeaveModTeam(this, myUserInfo)}
-              show={this.state.showLeaveModTeamDialog}
+              show={showLeaveModTeamDialog}
             />
           </>
         )}
       </>
-    );
+    ));
   }
 
   leaveModTeam() {
@@ -690,34 +673,37 @@ export class CommunitySettings extends Component<RouteProps, State> {
   }
 
   updateCommunity(res: RequestState<CommunityResponse>) {
-    this.setState(s => {
-      if (s.communityRes.state === "success" && res.state === "success") {
-        s.communityRes.data.community_view = res.data.community_view;
-        s.communityRes.data.discussion_languages =
-          res.data.discussion_languages;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.communityRes.state === "success" && res.state === "success") {
+          draft.communityRes.data.community_view = res.data.community_view;
+          draft.communityRes.data.discussion_languages =
+            res.data.discussion_languages;
+        }
+      }),
+    );
   }
 
   updateCommunityFull(res: RequestState<GetCommunityResponse>) {
-    this.setState(s => {
-      if (s.communityRes.state === "success" && res.state === "success") {
-        s.communityRes.data.community_view = res.data.community_view;
-        s.communityRes.data.moderators = res.data.moderators;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.communityRes.state === "success" && res.state === "success") {
+          draft.communityRes.data.community_view = res.data.community_view;
+          draft.communityRes.data.moderators = res.data.moderators;
+        }
+      }),
+    );
   }
 
   updateModerators(res: RequestState<AddModToCommunityResponse>) {
     // Update the moderators
-    this.setState(s => {
-      if (s.communityRes.state === "success" && res.state === "success") {
-        s.communityRes.data.moderators = res.data.moderators;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.communityRes.state === "success" && res.state === "success") {
+          draft.communityRes.data.moderators = res.data.moderators;
+        }
+      }),
+    );
   }
 }
 

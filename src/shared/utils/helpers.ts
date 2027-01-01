@@ -47,16 +47,6 @@ export function debounce<T extends unknown[], R>(
   } as (...e: T) => R;
 }
 
-type ImmutableListKey =
-  "comment" | "community" | "multi" | "post" | "registration_application";
-
-export function editListImmutable<
-  T extends { [key in F]: { id: number } },
-  F extends ImmutableListKey,
->(fieldName: F, data: T, list: T[]): T[] {
-  return list.map(c => (c[fieldName].id === data[fieldName].id ? data : c));
-}
-
 export function getIdFromString(id?: string): number | undefined {
   return id && id !== "0" && !Number.isNaN(Number(id)) ? Number(id) : undefined;
 }

@@ -28,6 +28,8 @@ import { resourcesSettled } from "@utils/helpers";
 import { scrollMixin } from "../mixins/scroll-mixin";
 import { isBrowser } from "@utils/browser";
 import { NoOptionI18nKeys } from "i18next";
+import { match } from "ts-pattern";
+import { ErrorComponent } from "@components/common/list-view";
 
 type CreatePrivateMessageData = RouteDataResponse<{
   recipientDetailsResponse: GetPersonDetailsResponse;
@@ -126,40 +128,35 @@ export class CreatePrivateMessage extends Component<
     }
   }
 
-  renderRecipientRes(): InfernoNode | void {
-    switch (this.state.recipientRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const res = this.state.recipientRes.data;
-        const imageUploadDisabled =
-          this.isoData.siteRes.site_view.local_site.image_upload_disabled;
-        return (
-          <div className="row">
-            <div className="col-12 col-lg-6 offset-lg-3 mb-4">
-              <h1 className="h4 mb-4">
-                {I18NextService.i18n.t("create_private_message")}
-              </h1>
-              <PrivateMessageForm
-                myUserInfo={this.isoData.myUserInfo}
-                onCreate={(form, bypass) =>
-                  handlePrivateMessageCreate(this, form, bypass)
-                }
-                recipient={res.person_view.person}
-                createOrEditLoading={
-                  this.state.createMessageRes.state === "loading"
-                }
-                imageUploadDisabled={imageUploadDisabled}
-              />
-            </div>
+  renderRecipientRes(): InfernoNode {
+    const imageUploadDisabled =
+      this.isoData.siteRes.site_view.local_site.image_upload_disabled;
+
+    return match(this.state.recipientRes)
+      .with({ state: "loading" }, () => <Spinner large />)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, res => (
+        <div className="row">
+          <div className="col-12 col-lg-6 offset-lg-3 mb-4">
+            <h1 className="h4 mb-4">
+              {I18NextService.i18n.t("create_private_message")}
+            </h1>
+            <PrivateMessageForm
+              myUserInfo={this.isoData.myUserInfo}
+              onCreate={(form, bypass) =>
+                handlePrivateMessageCreate(this, form, bypass)
+              }
+              recipient={res.data.person_view.person}
+              createOrEditLoading={
+                this.state.createMessageRes.state === "loading"
+              }
+              imageUploadDisabled={imageUploadDisabled}
+            />
           </div>
-        );
-      }
-    }
+        </div>
+      ))
+      .exhaustive();
   }
 
   render() {

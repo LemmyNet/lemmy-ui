@@ -51,6 +51,7 @@ import { CommunitySidebar } from "@components/community/community-sidebar";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { ExpandChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
+import { create } from "mutative";
 
 export interface CreatePostProps {
   communityId?: number;
@@ -201,14 +202,22 @@ export class CreatePost extends Component<
           languageId: locationState.languageId,
           customThumbnailUrl: locationState.customThumbnailUrl,
         });
-        this.setState(s => ({ resetCounter: s.resetCounter + 1 }));
+        this.setState(
+          create(draft => {
+            draft.resetCounter = draft.resetCounter + 1;
+          }),
+        );
       }
     }
   }
 
   async componentWillReceiveProps(nextProps: CreatePostRouteProps) {
     if (bareRoutePush(this.props, nextProps)) {
-      this.setState(s => ({ resetCounter: s.resetCounter + 1 }));
+      this.setState(
+        create(draft => {
+          draft.resetCounter = draft.resetCounter + 1;
+        }),
+      );
     }
     if (this.props.communityId !== nextProps.communityId) {
       await this.fetchCommunity(nextProps);

@@ -34,6 +34,7 @@ import {
   MultiCommunityEntryList,
 } from "./multi-community-entry-form";
 import { MultiCommunityLink } from "./multi-community-link";
+import { create } from "mutative";
 
 type MultiCommunitySettingsData = RouteDataResponse<{
   multiCommunityRes: GetMultiCommunityResponse;
@@ -226,12 +227,14 @@ export class MultiCommunitySettings extends Component<RouteProps, State> {
   }
 
   updateMultiCommunity(res: RequestState<MultiCommunityResponse>) {
-    this.setState(s => {
-      if (s.multiRes.state === "success" && res.state === "success") {
-        s.multiRes.data.multi_community_view = res.data.multi_community_view;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.multiRes.state === "success" && res.state === "success") {
+          draft.multiRes.data.multi_community_view =
+            res.data.multi_community_view;
+        }
+      }),
+    );
   }
 }
 

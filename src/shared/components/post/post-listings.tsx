@@ -35,6 +35,7 @@ import { I18NextService } from "../../services";
 import { PostListing } from "./post-listing";
 import { ShowCrossPostsType, ShowMarkReadType } from "@utils/types";
 import { Separator } from "@components/common/separators";
+import { match } from "ts-pattern";
 
 interface PostListingsProps {
   posts: PostView[];
@@ -230,11 +231,8 @@ export class PostListings extends Component<PostListingsProps, never> {
 }
 
 function postListingModeCols(mode: PostListingMode): string {
-  switch (mode) {
-    case "list":
-      return "col-12";
-    case "card":
-    case "small_card":
-      return "col-12 col-xl-6";
-  }
+  return match(mode)
+    .with("list", () => "col-12")
+    .with("card", "small_card", () => "col-12 col-xl-6")
+    .exhaustive();
 }

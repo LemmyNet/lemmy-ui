@@ -93,6 +93,7 @@ import {
   PersonId,
   Community,
   ModEditPost,
+  Post as PostI,
 } from "lemmy-js-client";
 import { commentTreeMaxDepth } from "@utils/config";
 import { CommentViewType, InitialFetchRequest } from "@utils/types";
@@ -127,8 +128,16 @@ import { CommentViewTypeDropdown } from "@components/common/comment-view-type-dr
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { Separator } from "@components/common/separators";
+import { create } from "mutative";
+import { match } from "ts-pattern";
+import { ErrorComponent } from "@components/common/list-view";
+import {
+  CommentsLoadingSkeleton,
+  PostsLoadingSkeleton,
+} from "@components/common/loading-skeleton";
 
 const commentsShownInterval = 15;
+const defaultCommentView: CommentViewType = "tree";
 
 type PostData = RouteDataResponse<{
   postRes: GetPostResponse;
@@ -161,19 +170,9 @@ function getCommentSortTypeFromQuery(
   source: string | undefined,
   fallback: CommentSortType,
 ): CommentSortType {
-  if (!source) {
-    return fallback;
-  }
-  switch (source) {
-    case "hot":
-    case "top":
-    case "new":
-    case "old":
-    case "controversial":
-      return source;
-    default:
-      return fallback;
-  }
+  return match(source)
+    .with("hot", "top", "new", "old", "controversial", d => d)
+    .otherwise(() => fallback);
 }
 
 function getQueryStringFromCommentSortType(
@@ -192,44 +191,27 @@ function getQueryStringFromCommentSortType(
   return sort;
 }
 
-const defaultCommentView: CommentViewType = "tree";
-
 function getCommentViewTypeFromQuery(source?: string): CommentViewType {
-  switch (source) {
-    case "Tree":
-      return "tree";
-    case "Flat":
-      return "flat";
-    default:
-      return defaultCommentView;
-  }
+  return match(source)
+    .with("tree", "flat", d => d)
+    .otherwise(() => defaultCommentView);
 }
 
 function getMaxDepthFromViewType(
   viewType: CommentViewType,
 ): number | undefined {
-  switch (viewType) {
-    case "tree":
-      return commentTreeMaxDepth;
-    case "flat":
-      return undefined;
-  }
+  return match(viewType)
+    .with("tree", () => commentTreeMaxDepth)
+    .with("flat", () => undefined)
+    .exhaustive();
 }
 
 function getQueryStringFromCommentView(
   view: CommentViewType,
 ): string | undefined {
-  if (view === defaultCommentView) {
-    return undefined;
-  }
-  switch (view) {
-    case "tree":
-      return "Tree";
-    case "flat":
-      return "Flat";
-    default:
-      return undefined;
-  }
+  return match(view)
+    .with("tree", "flat", d => d)
+    .otherwise(() => undefined);
 }
 
 interface PostProps {
@@ -571,38 +553,37 @@ export class Post extends Component<PostRouteProps, PostState> {
       : siteName;
   }
 
-  get imageTag(): string | undefined {
-    if (this.state.postRes.state === "success") {
-      const post = this.state.postRes.data.post_view.post;
-      const thumbnail = post.thumbnail_url;
-      const url = post.url;
-      return thumbnail || (url && isImage(url) ? url : undefined);
-    } else return undefined;
-  }
+  renderPostRes(): InfernoNode {
+    const { sort, view } = this.props;
+    const { myUserInfo, showAdultConsentModal } = this.isoData;
+    const {
+      postRes,
+      siteRes,
+      editPostRes,
+      votePostRes,
+      createCommentRes,
+      markPostAsReadRes,
+      lastCreatedCommentId,
+      showSidebarMobile,
+      notifications,
+    } = this.state;
+    const imageUploadDisabled =
+      siteRes.site_view.local_site.image_upload_disabled;
 
-  renderPostRes(): InfernoNode | void {
-    const myUserInfo = this.isoData.myUserInfo;
-
-    switch (this.state.postRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const res = this.state.postRes.data;
-        const siteRes = this.state.siteRes;
-        const imageUploadDisabled =
-          siteRes.site_view.local_site.image_upload_disabled;
+    return match(postRes)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "loading" }, () => <PostsLoadingSkeleton />)
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, item => {
+        const res = item.data;
         const context = this.context as RouterContext;
 
         htmlTags({
           head: this.props.head,
           title: this.documentTitle,
-          context: this.context as RouterContext,
+          context,
           canonicalPath: res.post_view.post.ap_id,
-          image: this.imageTag,
+          image: imageTag(res.post_view.post),
           description: res.post_view.post.body,
         });
 
@@ -618,7 +599,7 @@ export class Post extends Component<PostRouteProps, PostState> {
                 topBorder={false}
                 admins={siteRes.admins}
                 enableNsfw={enableNsfw(siteRes)}
-                showAdultConsentModal={this.isoData.showAdultConsentModal}
+                showAdultConsentModal={showAdultConsentModal}
                 allLanguages={siteRes.all_languages}
                 siteLanguages={siteRes.discussion_languages}
                 myUserInfo={myUserInfo}
@@ -630,7 +611,7 @@ export class Post extends Component<PostRouteProps, PostState> {
                 mutePersonName={false}
                 hideAvatar={false}
                 edit={{
-                  loading: this.state.editPostRes.state === "loading",
+                  loading: editPostRes.state === "loading",
                   communityTags: res.community_view.tags,
                   onEdit: async form => {
                     await handlePostEdit(this, form);
@@ -639,7 +620,7 @@ export class Post extends Component<PostRouteProps, PostState> {
                     await handlePostModEdit(this, form);
                   },
                 }}
-                voteLoading={this.state.votePostRes.state === "loading"}
+                voteLoading={votePostRes.state === "loading"}
                 onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
                 onBlockCommunity={form =>
                   handleBlockCommunity(this, form, myUserInfo)
@@ -670,9 +651,7 @@ export class Post extends Component<PostRouteProps, PostState> {
                   handleScrollIntoCommentsClick(this, e)
                 }
                 showMarkRead="dropdown"
-                markReadLoading={
-                  this.state.markPostAsReadRes.state === "loading"
-                }
+                markReadLoading={markPostAsReadRes.state === "loading"}
                 onMarkPostAsRead={form =>
                   handleMarkPostAsRead(this, form, myUserInfo)
                 }
@@ -688,8 +667,7 @@ export class Post extends Component<PostRouteProps, PostState> {
               ) && (
                 <CommentForm
                   key={
-                    context.router.history.location.key +
-                    this.state.lastCreatedCommentId
+                    context.router.history.location.key + lastCreatedCommentId
                     // reset on new location, otherwise <Prompt /> stops working
                   }
                   node={res.post_view.post.id}
@@ -702,90 +680,94 @@ export class Post extends Component<PostRouteProps, PostState> {
                     handleCreateToplevelComment(this, form)
                   }
                   onEditComment={() => {}}
-                  loading={itemLoading(this.state.createCommentRes) === 0}
+                  loading={itemLoading(createCommentRes) === 0}
                   imageUploadDisabled={imageUploadDisabled}
                 />
               )}
               <div className="d-block d-lg-none mb-2">
                 <ExpandChipCheckbox
                   option="sidebar"
-                  isChecked={this.state.showSidebarMobile}
+                  isChecked={showSidebarMobile}
                   onCheck={show => handleShowSidebarMobile(this, show)}
                 />
               </div>
               <div className="d-block d-lg-none">
                 <Offcanvas
                   id="post-sidebar-offcanvas"
-                  show={this.state.showSidebarMobile}
+                  show={showSidebarMobile}
                   onClose={() => handleShowSidebarMobile(this, false)}
                 >
-                  {this.state.showSidebarMobile && this.sidebar()}
+                  {showSidebarMobile && this.sidebar()}
                 </Offcanvas>
               </div>
               <Separator />
               <div className="row row-cols-auto align-items-center g-2 g-sm-3 mb-2 mb-sm-3">
                 <div className="col">
                   <CommentSortDropdown
-                    currentOption={this.props.sort}
+                    currentOption={sort}
                     onSelect={val => handleCommentSortChange(this, val)}
                     showLabel
                   />
                 </div>
                 <div className="col me-auto">
                   <CommentViewTypeDropdown
-                    currentOption={this.props.view}
+                    currentOption={view}
                     onSelect={val => handleCommentViewTypeChange(this, val)}
                   />
                 </div>
                 <div className="col">
                   <div className="btn-group w-auto mb-2" role="group">
                     <PostNotificationsDropdown
-                      currentOption={this.state.notifications}
+                      currentOption={notifications}
                       onSelect={val => handleNotificationChange(this, val)}
                     />
                   </div>
                 </div>
               </div>
-              {this.props.view === "tree" && this.commentsTree()}
-              {this.props.view === "flat" && this.commentsFlat()}
+              {view === "tree" && this.commentsTree()}
+              {view === "flat" && this.commentsFlat()}
             </div>
             <aside className="d-none d-lg-block col-lg-3">
               {this.sidebar()}
             </aside>
           </div>
         );
-      }
-    }
+      })
+      .exhaustive();
   }
 
   render() {
     return <div className="post container-lg">{this.renderPostRes()}</div>;
   }
 
-  commentsFlat(): InfernoNode | void {
-    if (this.state.commentsRes.state === "loading") {
-      return (
-        <div className="text-center">
-          <Spinner large />
-        </div>
-      );
-    }
-
+  commentsFlat(): InfernoNode {
     // These are already sorted by new
-    const commentsRes = this.state.commentsRes;
-    const postRes = this.state.postRes;
-    const siteRes = this.state.siteRes;
-    const myUserInfo = this.isoData.myUserInfo;
+    const { sort, view } = this.props;
+    const {
+      postRes,
+      siteRes,
+      commentsRes,
+      maxCommentsShown,
+      createCommentRes,
+      editCommentRes,
+      fetchChildrenRes,
+      voteCommentRes,
+    } = this.state;
+    const { myUserInfo } = this.isoData;
 
-    if (commentsRes.state === "success" && postRes.state === "success") {
-      return (
-        <div>
+    return match([commentsRes, postRes])
+      .with([{ state: "loading" }, {}], [{}, { state: "loading" }], () => (
+        <CommentsLoadingSkeleton />
+      ))
+      .with(
+        [{ state: "success" }, { state: "success" }],
+        ([commentsRes, postRes]) => (
           <CommentNodes
             nodes={sortedFlatNodes(
               commentsRes.data.items,
               postRes.data.post_view.post.creator_id,
               postRes.data.community_view.community,
-              this.props.sort,
+              sort,
             )}
             showCommunity={false}
             showMarkRead={"hide"}
@@ -796,16 +778,16 @@ export class Post extends Component<PostRouteProps, PostState> {
             markReadLoading={undefined}
             postCreatorId={postRes.data.post_view.post.creator_id}
             community={postRes.data.community_view.community}
-            viewType={this.props.view}
-            maxCommentsShown={this.state.maxCommentsShown}
+            viewType={view}
+            maxCommentsShown={maxCommentsShown}
             isTopLevel
             postLockedOrRemovedOrDeleted={postLockedDeletedOrRemoved(
               postRes.data.post_view,
             )}
-            createLoading={itemLoading(this.state.createCommentRes)}
-            editLoading={itemLoading(this.state.editCommentRes)}
-            fetchChildrenLoading={itemLoading(this.state.fetchChildrenRes)}
-            voteLoading={itemLoading(this.state.voteCommentRes)}
+            createLoading={itemLoading(createCommentRes)}
+            editLoading={itemLoading(editCommentRes)}
+            fetchChildrenLoading={itemLoading(fetchChildrenRes)}
+            voteLoading={itemLoading(voteCommentRes)}
             admins={siteRes.admins}
             readCommentsAt={
               postRes.data.post_view.post_actions?.read_comments_at
@@ -843,147 +825,164 @@ export class Post extends Component<PostRouteProps, PostState> {
             onWarnComment={form => handleWarnComment(form)}
             onMarkRead={async () => {}}
           />
-        </div>
-      );
-    }
+        ),
+      )
+      .otherwise(() => {});
   }
 
-  sidebar(): InfernoNode | void {
-    const res = this.state.postRes;
-    const myUserInfo = this.isoData.myUserInfo;
+  sidebar(): InfernoNode {
+    const {
+      postRes,
+      siteRes,
+      removeCommunityRes,
+      purgeCommunityRes,
+      followCommunityRes,
+    } = this.state;
+    const { myUserInfo } = this.isoData;
 
-    if (res.state === "success") {
-      return (
+    return match(postRes)
+      .with({ state: "loading" }, () => <Spinner large />)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, res => (
         <CommunitySidebar
           communityView={res.data.community_view}
           moderators={res.data.moderators}
-          admins={this.state.siteRes.admins}
-          enableNsfw={enableNsfw(this.state.siteRes)}
+          admins={siteRes.admins}
+          enableNsfw={enableNsfw(siteRes)}
           showIcon
-          allLanguages={this.state.siteRes.all_languages}
-          siteLanguages={this.state.siteRes.discussion_languages}
-          myUserInfo={this.isoData.myUserInfo}
+          allLanguages={siteRes.all_languages}
+          siteLanguages={siteRes.discussion_languages}
+          myUserInfo={myUserInfo}
           onFollow={form => handleFollow(this, form, myUserInfo)}
           onBlock={form => handleBlockCommunity(this, form, myUserInfo)}
           onEditNotifs={form => handleEditCommunityNotifs(form)}
           onRemove={form => handleModRemoveCommunity(this, form)}
           onPurge={form => handlePurgeCommunity(this, form)}
-          removeLoading={this.state.removeCommunityRes.state === "loading"}
-          purgeLoading={this.state.purgeCommunityRes.state === "loading"}
-          followLoading={this.state.followCommunityRes.state === "loading"}
+          removeLoading={removeCommunityRes.state === "loading"}
+          purgeLoading={purgeCommunityRes.state === "loading"}
+          followLoading={followCommunityRes.state === "loading"}
         />
-      );
-    }
+      ))
+      .exhaustive();
   }
 
   commentsTree() {
-    if (this.state.commentsRes.state === "loading") {
-      return (
-        <div className="text-center">
-          <Spinner large />
-        </div>
-      );
-    }
-    const postRes = this.state.postRes;
-    const commentsRes = this.state.commentsRes;
-    const siteRes = this.state.siteRes;
-    const myUserInfo = this.isoData.myUserInfo;
+    const { view } = this.props;
+    const {
+      postRes,
+      commentsRes,
+      siteRes,
+      maxCommentsShown,
+      createCommentRes,
+      editCommentRes,
+      voteCommentRes,
+      fetchChildrenRes,
+    } = this.state;
+    const { myUserInfo } = this.isoData;
     const commentIdFromProps = getCommentIdFromProps(this.props);
 
-    return (
-      postRes.state === "success" &&
-      commentsRes.state === "success" && (
-        <div>
-          {!!getCommentIdFromProps(this.props) && (
-            <>
-              <Link
-                className="ps-0 d-block btn btn-link text-muted text-start"
-                to={handleViewAllComments(this)}
-                target={linkTarget(myUserInfo)}
-              >
-                {I18NextService.i18n.t("view_all_comments")} ➔
-              </Link>
-              {showContextButton(
+    return match([commentsRes, postRes])
+      .with([{ state: "loading" }, {}], [{}, { state: "loading" }], () => (
+        <CommentsLoadingSkeleton />
+      ))
+      .with(
+        [{ state: "success" }, { state: "success" }],
+        ([commentsRes, postRes]) => (
+          <div>
+            {!!getCommentIdFromProps(this.props) && (
+              <>
+                <Link
+                  className="ps-0 d-block btn btn-link text-muted text-start"
+                  to={handleViewAllComments(this)}
+                  target={linkTarget(myUserInfo)}
+                >
+                  {I18NextService.i18n.t("view_all_comments")} ➔
+                </Link>
+                {showContextButton(
+                  commentsRes.data.items,
+                  postRes.data.post_view.post.creator_id,
+                  postRes.data.community_view.community,
+                  commentIdFromProps,
+                ) && (
+                  <Link
+                    className="ps-0 d-block btn btn-link text-muted text-start"
+                    to={handleViewContext(this)}
+                    target={linkTarget(myUserInfo)}
+                  >
+                    {I18NextService.i18n.t("show_context")} ➔
+                  </Link>
+                )}
+              </>
+            )}
+            <CommentNodes
+              nodes={commentTree(
                 commentsRes.data.items,
                 postRes.data.post_view.post.creator_id,
                 postRes.data.community_view.community,
                 commentIdFromProps,
-              ) && (
-                <Link
-                  className="ps-0 d-block btn btn-link text-muted text-start"
-                  to={handleViewContext(this)}
-                  target={linkTarget(myUserInfo)}
-                >
-                  {I18NextService.i18n.t("show_context")} ➔
-                </Link>
               )}
-            </>
-          )}
-          <CommentNodes
-            nodes={commentTree(
-              commentsRes.data.items,
-              postRes.data.post_view.post.creator_id,
-              postRes.data.community_view.community,
-              commentIdFromProps,
-            )}
-            showCommunity={false}
-            showMarkRead={"hide"}
-            muteCommunityName={false}
-            mutePersonName={false}
-            hideAvatar={false}
-            showBadgeForPostCreator
-            markReadLoading={undefined}
-            postCreatorId={postRes.data.post_view.post.creator_id}
-            community={postRes.data.community_view.community}
-            viewType={this.props.view}
-            maxCommentsShown={this.state.maxCommentsShown}
-            postLockedOrRemovedOrDeleted={postLockedDeletedOrRemoved(
-              postRes.data.post_view,
-            )}
-            createLoading={itemLoading(this.state.createCommentRes)}
-            editLoading={itemLoading(this.state.editCommentRes)}
-            fetchChildrenLoading={itemLoading(this.state.fetchChildrenRes)}
-            voteLoading={itemLoading(this.state.voteCommentRes)}
-            admins={siteRes.admins}
-            readCommentsAt={
-              postRes.data.post_view.post_actions?.read_comments_at
-            }
-            showContext={false}
-            hideImages={false}
-            allLanguages={siteRes.all_languages}
-            siteLanguages={siteRes.discussion_languages}
-            myUserInfo={myUserInfo}
-            localSite={siteRes.site_view.local_site}
-            onSaveComment={form => handleSaveComment(this, form)}
-            onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
-            onBlockCommunity={form =>
-              handleBlockCommunity(this, form, myUserInfo)
-            }
-            onDeleteComment={form => handleDeleteComment(this, form)}
-            onRemoveComment={form => handleRemoveComment(this, form)}
-            onCommentVote={form => handleCommentVote(this, form)}
-            onCommentReport={form => handleCommentReport(form)}
-            onDistinguishComment={form => handleDistinguishComment(this, form)}
-            onAddModToCommunity={form => handleAddModToCommunity(this, form)}
-            onAddAdmin={form => handleAddAdmin(this, form)}
-            onTransferCommunity={form => handleTransferCommunity(this, form)}
-            onFetchChildren={form => handleFetchChildren(this, form)}
-            onPurgeComment={form => handlePurgeComment(this, form)}
-            onPurgePerson={form => handlePurgePerson(this, form)}
-            onBanPersonFromCommunity={form =>
-              handleBanFromCommunity(this, form)
-            }
-            onBanPerson={form => handleBanPerson(this, form)}
-            onCreateComment={form => handleCreateComment(this, form)}
-            onEditComment={form => handleEditComment(this, form)}
-            onPersonNote={form => handlePersonNote(this, form)}
-            onLockComment={form => handleLockComment(this, form)}
-            onWarnComment={form => handleWarnComment(form)}
-            onMarkRead={async () => {}}
-          />
-        </div>
+              showCommunity={false}
+              showMarkRead={"hide"}
+              muteCommunityName={false}
+              mutePersonName={false}
+              hideAvatar={false}
+              showBadgeForPostCreator
+              markReadLoading={undefined}
+              postCreatorId={postRes.data.post_view.post.creator_id}
+              community={postRes.data.community_view.community}
+              viewType={view}
+              maxCommentsShown={maxCommentsShown}
+              postLockedOrRemovedOrDeleted={postLockedDeletedOrRemoved(
+                postRes.data.post_view,
+              )}
+              createLoading={itemLoading(createCommentRes)}
+              editLoading={itemLoading(editCommentRes)}
+              fetchChildrenLoading={itemLoading(fetchChildrenRes)}
+              voteLoading={itemLoading(voteCommentRes)}
+              admins={siteRes.admins}
+              readCommentsAt={
+                postRes.data.post_view.post_actions?.read_comments_at
+              }
+              showContext={false}
+              hideImages={false}
+              allLanguages={siteRes.all_languages}
+              siteLanguages={siteRes.discussion_languages}
+              myUserInfo={myUserInfo}
+              localSite={siteRes.site_view.local_site}
+              onSaveComment={form => handleSaveComment(this, form)}
+              onBlockPerson={form => handleBlockPerson(form, myUserInfo)}
+              onBlockCommunity={form =>
+                handleBlockCommunity(this, form, myUserInfo)
+              }
+              onDeleteComment={form => handleDeleteComment(this, form)}
+              onRemoveComment={form => handleRemoveComment(this, form)}
+              onCommentVote={form => handleCommentVote(this, form)}
+              onCommentReport={form => handleCommentReport(form)}
+              onDistinguishComment={form =>
+                handleDistinguishComment(this, form)
+              }
+              onAddModToCommunity={form => handleAddModToCommunity(this, form)}
+              onAddAdmin={form => handleAddAdmin(this, form)}
+              onTransferCommunity={form => handleTransferCommunity(this, form)}
+              onFetchChildren={form => handleFetchChildren(this, form)}
+              onPurgeComment={form => handlePurgeComment(this, form)}
+              onPurgePerson={form => handlePurgePerson(this, form)}
+              onBanPersonFromCommunity={form =>
+                handleBanFromCommunity(this, form)
+              }
+              onBanPerson={form => handleBanPerson(this, form)}
+              onCreateComment={form => handleCreateComment(this, form)}
+              onEditComment={form => handleEditComment(this, form)}
+              onPersonNote={form => handlePersonNote(this, form)}
+              onLockComment={form => handleLockComment(this, form)}
+              onWarnComment={form => handleWarnComment(form)}
+              onMarkRead={async () => {}}
+            />
+          </div>
+        ),
       )
-    );
+      .otherwise(() => {});
   }
 
   updateBanFromCommunity(
@@ -992,73 +991,80 @@ export class Post extends Component<PostRouteProps, PostState> {
   ) {
     // Maybe not necessary
     if (banRes.state === "success") {
-      this.setState(s => {
-        if (
-          s.postRes.state === "success" &&
-          s.postRes.data.post_view.creator.id ===
-            banRes.data.person_view.person.id
-        ) {
-          const pv = s.postRes.data.post_view;
-          pv.creator_banned_from_community = banned;
-        }
-        if (s.commentsRes.state === "success") {
-          s.commentsRes.data.items
-            .filter(c => c.creator.id === banRes.data.person_view.person.id)
-            .forEach(c => {
-              c.creator_banned_from_community = banned;
-            });
-        }
-        return s;
-      });
+      this.setState(
+        create(draft => {
+          if (
+            draft.postRes.state === "success" &&
+            draft.postRes.data.post_view.creator.id ===
+              banRes.data.person_view.person.id
+          ) {
+            draft.postRes.data.post_view.creator_banned_from_community = banned;
+          }
+          if (draft.commentsRes.state === "success") {
+            draft.commentsRes.data.items
+              .filter(c => c.creator.id === banRes.data.person_view.person.id)
+              .forEach(c => {
+                c.creator_banned_from_community = banned;
+              });
+          }
+        }),
+      );
     }
   }
 
   updateBan(banRes: RequestState<PersonResponse>, banned: boolean) {
     // Maybe not necessary
     if (banRes.state === "success") {
-      this.setState(s => {
-        if (
-          s.postRes.state === "success" &&
-          s.postRes.data.post_view.creator.id ===
-            banRes.data.person_view.person.id
-        ) {
-          s.postRes.data.post_view.creator_banned = banned;
-        }
-        if (s.commentsRes.state === "success") {
-          s.commentsRes.data.items
-            .filter(c => c.creator.id === banRes.data.person_view.person.id)
-            .forEach(c => (c.creator_banned = banned));
-        }
-        return s;
-      });
+      this.setState(
+        create(draft => {
+          if (
+            draft.postRes.state === "success" &&
+            draft.postRes.data.post_view.creator.id ===
+              banRes.data.person_view.person.id
+          ) {
+            draft.postRes.data.post_view.creator_banned = banned;
+          }
+          if (draft.commentsRes.state === "success") {
+            draft.commentsRes.data.items
+              .filter(c => c.creator.id === banRes.data.person_view.person.id)
+              .forEach(c => (c.creator_banned = banned));
+          }
+        }),
+      );
     }
   }
 
   updateCommunity(communityRes: RequestState<CommunityResponse>) {
-    this.setState(s => {
-      if (s.postRes.state === "success" && communityRes.state === "success") {
-        s.postRes.data.community_view = communityRes.data.community_view;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (
+          draft.postRes.state === "success" &&
+          communityRes.state === "success"
+        ) {
+          draft.postRes.data.community_view = communityRes.data.community_view;
+        }
+      }),
+    );
   }
 
   updateCommunityFull(res: RequestState<GetCommunityResponse>) {
-    this.setState(s => {
-      if (s.postRes.state === "success" && res.state === "success") {
-        s.postRes.data.community_view = res.data.community_view;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.postRes.state === "success" && res.state === "success") {
+          draft.postRes.data.community_view = res.data.community_view;
+        }
+      }),
+    );
   }
 
   updatePost(post: RequestState<PostResponse>) {
-    this.setState(s => {
-      if (s.postRes.state === "success" && post.state === "success") {
-        s.postRes.data.post_view = post.data.post_view;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.postRes.state === "success" && post.state === "success") {
+          draft.postRes.data.post_view = post.data.post_view;
+        }
+      }),
+    );
   }
 
   purgeItem(purgeRes: RequestState<SuccessResponse>) {
@@ -1070,63 +1076,60 @@ export class Post extends Component<PostRouteProps, PostState> {
   }
 
   createAndUpdateComments(res: RequestState<CommentResponse>) {
-    this.setState(s => {
-      if (s.commentsRes.state === "success" && res.state === "success") {
-        removeLocalStorageMarkdown();
-        // The comment must be inserted not at the very beginning of the list,
-        // because the buildCommentsTree needs a correct path ordering.
-        // It should be inserted right after its parent is found
-        const comments = s.commentsRes.data.items;
-        const newComment = res.data.comment_view;
-        const newCommentParentId = getCommentParentId(newComment.comment);
+    this.setState(
+      create(draft => {
+        if (draft.commentsRes.state === "success" && res.state === "success") {
+          removeLocalStorageMarkdown();
+          // The comment must be inserted not at the very beginning of the list,
+          // because the buildCommentsTree needs a correct path ordering.
+          // It should be inserted right after its parent is found
+          const comments = draft.commentsRes.data.items;
+          const newComment = res.data.comment_view;
+          const newCommentParentId = getCommentParentId(newComment.comment);
 
-        const foundCommentParentIndex = comments.findIndex(
-          c => c.comment.id === newCommentParentId,
-        );
+          const foundCommentParentIndex = comments.findIndex(
+            c => c.comment.id === newCommentParentId,
+          );
 
-        comments.splice(foundCommentParentIndex + 1, 0, newComment);
-      }
-      // Sync the refreshed post (count, edits) from the mutation response.
-      if (s.postRes.state === "success" && res.state === "success") {
-        s.postRes.data.post_view.post = res.data.comment_view.post;
-      }
-      return s;
-    });
+          comments.splice(foundCommentParentIndex + 1, 0, newComment);
+        }
+        // Sync the refreshed post (count, edits) from the mutation response.
+        if (draft.postRes.state === "success" && res.state === "success") {
+          draft.postRes.data.post_view.post = res.data.comment_view.post;
+        }
+      }),
+    );
     if (res.state === "failed") {
       toast(I18NextService.i18n.t(res.err.name as NoOptionI18nKeys), "danger");
     }
   }
 
   findAndUpdateCommentEdit(res: RequestState<CommentResponse>) {
-    this.setState(s => {
-      if (s.commentsRes.state === "success" && res.state === "success") {
-        removeLocalStorageMarkdown();
-        s.commentsRes.data.items = editCommentSlim(
-          res.data.comment_view,
-          s.commentsRes.data.items,
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.commentsRes.state === "success" && res.state === "success") {
+          removeLocalStorageMarkdown();
+          editCommentSlim(res.data.comment_view, draft.commentsRes.data.items);
+        }
+      }),
+    );
     if (res.state === "failed") {
       toast(I18NextService.i18n.t(res.err.name as NoOptionI18nKeys), "danger");
     }
   }
 
   findAndUpdateComment(res: RequestState<CommentResponse>) {
-    this.setState(s => {
-      if (s.commentsRes.state === "success" && res.state === "success") {
-        s.commentsRes.data.items = editCommentSlim(
-          res.data.comment_view,
-          s.commentsRes.data.items,
-        );
-      }
-      // Sync the refreshed post (count, edits) from the mutation response.
-      if (s.postRes.state === "success" && res.state === "success") {
-        s.postRes.data.post_view.post = res.data.comment_view.post;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.commentsRes.state === "success" && res.state === "success") {
+          editCommentSlim(res.data.comment_view, draft.commentsRes.data.items);
+        }
+        // Sync the refreshed post (count, edits) from the mutation response.
+        if (draft.postRes.state === "success" && res.state === "success") {
+          draft.postRes.data.post_view.post = res.data.comment_view.post;
+        }
+      }),
+    );
     if (res.state === "failed") {
       toast(I18NextService.i18n.t(res.err.name as NoOptionI18nKeys), "danger");
     }
@@ -1134,12 +1137,13 @@ export class Post extends Component<PostRouteProps, PostState> {
 
   updateModerators(res: RequestState<AddModToCommunityResponse>) {
     // Update the moderators
-    this.setState(s => {
-      if (s.postRes.state === "success" && res.state === "success") {
-        s.postRes.data.moderators = res.data.moderators;
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (draft.postRes.state === "success" && res.state === "success") {
+          draft.postRes.data.moderators = res.data.moderators;
+        }
+      }),
+    );
   }
 }
 
@@ -1268,15 +1272,17 @@ async function handleBlockCommunity(
   const blockCommunityRes = await HttpService.client.blockCommunity(form);
   if (blockCommunityRes.state === "success") {
     updateCommunityBlock(blockCommunityRes.data, form.block, myUserInfo);
-    i.setState(s => {
-      if (s.postRes.state === "success" && myUserInfo) {
-        const pv = s.postRes.data.post_view;
-        if (!pv.community_actions) {
-          pv.community_actions = {};
+    i.setState(
+      create(draft => {
+        if (draft.postRes.state === "success" && myUserInfo) {
+          const pv = draft.postRes.data.post_view;
+          if (!pv.community_actions) {
+            pv.community_actions = {};
+          }
+          pv.community_actions.blocked_at = nowBoolean(form.block);
         }
-        pv.community_actions.blocked_at = nowBoolean(form.block);
-      }
-    });
+      }),
+    );
   }
 }
 
@@ -1351,22 +1357,25 @@ async function handlePersonNote(i: Post, form: NotePerson) {
   const res = await HttpService.client.notePerson(form);
 
   if (res.state === "success") {
-    i.setState(s => {
-      if (s.commentsRes.state === "success") {
-        s.commentsRes.data.items = editPersonNotes(
-          form.note,
-          form.person_id,
-          s.commentsRes.data.items,
+    i.setState(
+      create(draft => {
+        if (draft.commentsRes.state === "success") {
+          editPersonNotes(
+            form.note,
+            form.person_id,
+            draft.commentsRes.data.items,
+          );
+        }
+        if (draft.postRes.state === "success") {
+          editPersonNotes(form.note, form.person_id, [
+            draft.postRes.data.post_view,
+          ]);
+        }
+        toast(
+          I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"),
         );
-      }
-      if (s.postRes.state === "success") {
-        s.postRes.data.post_view = editPersonNotes(form.note, form.person_id, [
-          s.postRes.data.post_view,
-        ])[0];
-      }
-      toast(I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"));
-      return s;
-    });
+      }),
+    );
   }
 }
 
@@ -1417,17 +1426,18 @@ async function handleRemoveComment(i: Post, form: RemoveComment) {
 async function handleLockComment(i: Post, form: LockComment) {
   const res = await HttpService.client.lockComment(form);
 
-  i.setState(s => {
-    if (res.state === "success" && s.commentsRes.state === "success") {
-      s.commentsRes.data.items = editCommentsSlimLocked(
-        res.data.comment_view.comment.path,
-        form.locked,
-        s.commentsRes.data.items,
-      );
-      toast(I18NextService.i18n.t(form.locked ? "locked" : "unlocked"));
-    }
-    return s;
-  });
+  i.setState(
+    create(draft => {
+      if (res.state === "success" && draft.commentsRes.state === "success") {
+        editCommentsSlimLocked(
+          res.data.comment_view.comment.path,
+          form.locked,
+          draft.commentsRes.data.items,
+        );
+        toast(I18NextService.i18n.t(form.locked ? "locked" : "unlocked"));
+      }
+    }),
+  );
 }
 
 async function handleSaveComment(i: Post, form: SaveComment) {
@@ -1530,7 +1540,11 @@ async function handleAddAdmin(i: Post, form: AddAdmin) {
   const addAdminRes = await HttpService.client.addAdmin(form);
 
   if (addAdminRes.state === "success") {
-    i.setState(s => ((s.siteRes.admins = addAdminRes.data.admins), s));
+    i.setState(
+      create(draft => {
+        draft.siteRes.admins = addAdminRes.data.admins;
+      }),
+    );
     toast(
       I18NextService.i18n.t(form.added ? "appointed_admin" : "removed_admin"),
     );
@@ -1576,16 +1590,17 @@ async function handleMarkPostAsRead(
   const res = await HttpService.client.markPostAsRead(form);
   i.setState({ markPostAsReadRes: res });
   if (res.state === "success") {
-    i.setState(s => {
-      if (s.postRes.state === "success" && myUserInfo) {
-        const pv = s.postRes.data.post_view;
-        if (!pv.post_actions) {
-          pv.post_actions = {};
+    i.setState(
+      create(draft => {
+        if (draft.postRes.state === "success" && myUserInfo) {
+          const pv = draft.postRes.data.post_view;
+          if (!pv.post_actions) {
+            pv.post_actions = {};
+          }
+          pv.post_actions.read_at = nowBoolean(form.read);
         }
-        pv.post_actions.read_at = nowBoolean(form.read);
-      }
-      return { postRes: s.postRes };
-    });
+      }),
+    );
   }
 }
 
@@ -1628,17 +1643,17 @@ async function handleHidePost(
   const hideRes = await HttpService.client.hidePost(form);
 
   if (hideRes.state === "success") {
-    i.setState(s => {
-      if (s.postRes.state === "success" && myUserInfo) {
-        const pv = s.postRes.data.post_view;
-        if (!pv.post_actions) {
-          pv.post_actions = {};
+    i.setState(
+      create(draft => {
+        if (draft.postRes.state === "success" && myUserInfo) {
+          const pv = draft.postRes.data.post_view;
+          if (!pv.post_actions) {
+            pv.post_actions = {};
+          }
+          pv.post_actions.hidden_at = nowBoolean(form.hide);
         }
-        pv.post_actions.hidden_at = nowBoolean(form.hide);
-      }
-
-      return s;
-    });
+      }),
+    );
 
     toast(I18NextService.i18n.t(form.hide ? "post_hidden" : "post_unhidden"));
   }
@@ -1730,4 +1745,10 @@ function showContextButton(
   ).at(0)?.view.comment_view.comment;
   const depth = getDepthFromComment(firstComment);
   return depth ? depth > 0 : false;
+}
+
+function imageTag(post: PostI): string | undefined {
+  const thumbnail = post.thumbnail_url;
+  const url = post.url;
+  return thumbnail || (url && isImage(url) ? url : undefined);
 }

@@ -19,7 +19,6 @@ import {
   PagedResponse,
   PaginationCursor,
   PendingFollowerView,
-  PendingFollow as PendingFollowView,
   PersonId,
   SuccessResponse,
 } from "lemmy-js-client";
@@ -47,6 +46,8 @@ import {
   RegistrationStateDropdown,
 } from "@components/common/registration-state-dropdown";
 import { Separator } from "@components/common/separators";
+import { match } from "ts-pattern";
+import { ListView } from "@components/common/list-view";
 
 type PendingFollowsData = RouteDataResponse<{
   listPendingFollowsResponse: PagedResponse<PendingFollowerView>;
@@ -69,14 +70,9 @@ interface PendingFollowsProps {
 }
 
 function stateFromQuery(view?: string): RegistrationState {
-  switch (view) {
-    case "unread":
-    case "all":
-    case "denied":
-      return view;
-    default:
-      return "unread";
-  }
+  return match(view)
+    .with("unread", "all", "denied", view => view)
+    .otherwise(() => "unread");
 }
 
 export function getPendingFollowsQueryParams(
@@ -154,8 +150,7 @@ export class PendingFollows extends Component<
   }
 
   render() {
-    const state = this.state.appsRes.state;
-    const pending = state === "success" && this.state.appsRes.data.items;
+    const { appsRes } = this.state;
 
     htmlTags({
       head: this.props.head,
@@ -171,22 +166,12 @@ export class PendingFollows extends Component<
               {I18NextService.i18n.t("community_pending_follows")}
             </h1>
             {this.selects()}
-            {pending ? (
-              <>
-                {this.applicationList(pending)}
-                <PaginatorCursor
-                  current={this.props.cursor}
-                  resource={this.state.appsRes}
-                  onPageChange={cursor => handlePageChange(this, cursor)}
-                />
-              </>
-            ) : (
-              state === "loading" && (
-                <div className="text-center">
-                  <Spinner large />
-                </div>
-              )
-            )}
+            {this.applicationList()}
+            <PaginatorCursor
+              current={this.props.cursor}
+              resource={appsRes}
+              onPageChange={cursor => handlePageChange(this, cursor)}
+            />
           </div>
         </div>
       </div>
@@ -204,31 +189,36 @@ export class PendingFollows extends Component<
     );
   }
 
-  applicationList(pending: PendingFollowView[]) {
-    const pendingFollows =
-      this.props.viewState === "denied"
-        ? pending.filter(p => p.follow_state === "denied")
-        : pending;
+  applicationList() {
+    const filterPredicate = (p: PendingFollowerView) =>
+      p.follow_state === "denied";
 
     return (
-      <div>
-        {pendingFollows.map(pendingFollow => (
-          <>
-            <Separator />
-            <PendingFollow
-              pending_follow={pendingFollow}
-              myUserInfo={this.isoData.myUserInfo}
-              loading={
-                itemLoading(this.state.approveRes)?.communityId ===
-                  pendingFollow.community.id &&
-                itemLoading(this.state.approveRes)?.personId ===
-                  pendingFollow.person.id
-              }
-              onApproveFollower={form => handleApproveFollower(this, form)}
-            />
-          </>
-        ))}
-      </div>
+      <ListView
+        state={this.state.appsRes}
+        loadingNode={<Spinner large />}
+        filterPredicate={filterPredicate}
+        renderItems={items => (
+          <div>
+            {items.map(pendingFollow => (
+              <>
+                <Separator />
+                <PendingFollow
+                  pending_follow={pendingFollow}
+                  myUserInfo={this.isoData.myUserInfo}
+                  loading={
+                    itemLoading(this.state.approveRes)?.communityId ===
+                      pendingFollow.community.id &&
+                    itemLoading(this.state.approveRes)?.personId ===
+                      pendingFollow.person.id
+                  }
+                  onApproveFollower={form => handleApproveFollower(this, form)}
+                />
+              </>
+            ))}
+          </div>
+        )}
+      />
     );
   }
 

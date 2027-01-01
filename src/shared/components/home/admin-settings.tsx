@@ -71,6 +71,8 @@ import {
 import { InstancesKindDropdown } from "@components/common/instances-kind-dropdown";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { Separator } from "@components/common/separators";
+import { ErrorComponent, ListView } from "@components/common/list-view";
+import { match } from "ts-pattern";
 
 type AdminSettingsData = RouteDataResponse<{
   usersRes: PagedResponse<LocalUserView>;
@@ -567,20 +569,15 @@ export class AdminSettings extends Component<
     );
   }
 
-  userList(): InfernoNode | void {
-    switch (this.state.usersRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const local_users = this.state.usersRes.data.items;
-        const nameCols = "col-6 col-md-3";
-        const dataCols = "col-6 col-md-2";
+  userList(): InfernoNode {
+    const nameCols = "col-6 col-md-3";
+    const dataCols = "col-6 col-md-2";
 
-        return (
+    return (
+      <ListView
+        state={this.state.usersRes}
+        loadingNode={<Spinner large />}
+        renderItems={items => (
           <div id="users-table">
             <div className="d-none d-md-block">
               <div className="row">
@@ -602,7 +599,7 @@ export class AdminSettings extends Component<
               </div>
               <TableHr />
             </div>
-            {local_users.map(local_user => (
+            {items.map(local_user => (
               <>
                 <div className="row" key={local_user.person.id}>
                   <ResponsiveTableRowHeader title={"username"} />
@@ -645,26 +642,21 @@ export class AdminSettings extends Component<
               onPageChange={cursor => handleUsersPageChange(this, cursor)}
             />
           </div>
-        );
-      }
-    }
+        )}
+      />
+    );
   }
 
-  uploads(): InfernoNode | void {
-    switch (this.state.uploadsRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const uploadsRes = this.state.uploadsRes.data;
-        return (
+  uploads(): InfernoNode {
+    return (
+      <ListView
+        state={this.state.uploadsRes}
+        loadingNode={<Spinner large />}
+        renderItems={items => (
           <div>
             <MediaUploads
               showUploader
-              uploads={uploadsRes}
+              uploads={items}
               myUserInfo={this.isoData.myUserInfo}
             />
             <PaginatorCursor
@@ -673,26 +665,20 @@ export class AdminSettings extends Component<
               onPageChange={cursor => handleUploadsPageChange(this, cursor)}
             />
           </div>
-        );
-      }
-    }
+        )}
+      />
+    );
   }
 
-  taglinesTab(): InfernoNode | void {
-    switch (this.state.taglinesRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const taglines = this.state.taglinesRes.data.items;
-
-        return (
+  taglinesTab(): InfernoNode {
+    return (
+      <ListView
+        state={this.state.taglinesRes}
+        loadingNode={<Spinner large />}
+        renderItems={items => (
           <>
             <h1 className="h4 mb-4">{I18NextService.i18n.t("taglines")}</h1>
-            {taglines.map(t => (
+            {items.map(t => (
               <TaglineForm
                 key={`tagline-form-${t.id}`}
                 tagline={t}
@@ -702,7 +688,7 @@ export class AdminSettings extends Component<
               />
             ))}
             {this.emptyTaglineForm()}
-            {taglines.length > 0 && (
+            {items.length > 0 && (
               <PaginatorCursor
                 current={this.state.taglinesCursor}
                 resource={this.state.taglinesRes}
@@ -710,41 +696,32 @@ export class AdminSettings extends Component<
               />
             )}
           </>
-        );
-      }
-    }
+        )}
+      />
+    );
   }
 
-  emojisTab(): InfernoNode | void {
-    switch (this.state.emojisRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const emojis = this.state.emojisRes.data.custom_emojis;
-
-        return (
-          <>
-            <h1 className="h4 mb-4">
-              {I18NextService.i18n.t("custom_emojis")}
-            </h1>
-            {emojis.map(e => (
-              <EmojiForm
-                key={`emoji-form-${e.custom_emoji.id}`}
-                emoji={e}
-                onEdit={form => handleEditEmoji(this, form)}
-                onDelete={form => handleDeleteEmoji(this, form)}
-              />
-            ))}
-            {this.emptyEmojiForm()}
-            {/* TODO Pagination is completely missing for emojis */}
-          </>
-        );
-      }
-    }
+  emojisTab(): InfernoNode {
+    return match(this.state.emojisRes)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "loading" }, () => <Spinner large />)
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, res => (
+        <>
+          <h1 className="h4 mb-4">{I18NextService.i18n.t("custom_emojis")}</h1>
+          {res.data.custom_emojis.map(e => (
+            <EmojiForm
+              key={`emoji-form-${e.custom_emoji.id}`}
+              emoji={e}
+              onEdit={form => handleEditEmoji(this, form)}
+              onDelete={form => handleDeleteEmoji(this, form)}
+            />
+          ))}
+          {this.emptyEmojiForm()}
+          {/* TODO Pagination is completely missing for emojis */}
+        </>
+      ))
+      .exhaustive();
   }
 
   emptyTaglineForm() {
@@ -760,18 +737,12 @@ export class AdminSettings extends Component<
     return <EmojiForm onCreate={form => handleCreateEmoji(this, form)} />;
   }
 
-  instanceBlocksTab(): InfernoNode | void {
-    switch (this.state.instancesRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const instances = this.state.instancesRes.data.items;
-
-        return (
+  instanceBlocksTab(): InfernoNode {
+    return (
+      <ListView
+        state={this.state.instancesRes}
+        loadingNode={<Spinner large />}
+        renderItems={items => (
           <div>
             <h1 className="h4">{I18NextService.i18n.t("instances")}</h1>
             <div className="row row-cols-auto align-items-center g-3 mb-2">
@@ -804,7 +775,7 @@ export class AdminSettings extends Component<
               </form>
             </div>
             <InstanceList
-              instances={instances}
+              instances={items}
               hideNoneFound
               showRemove={["blocked", "allowed"].includes(
                 this.state.instancesKind,
@@ -837,9 +808,9 @@ export class AdminSettings extends Component<
               onCreate={form => handleInstanceAllowCreate(this, form)}
             />
           </div>
-        );
-      }
-    }
+        )}
+      />
+    );
   }
 }
 
@@ -939,9 +910,9 @@ async function handleEditSite(i: AdminSettings, form: EditSite) {
 }
 
 function handleToggleShowLeaveAdminConfirmation(i: AdminSettings) {
-  i.setState(prev => ({
-    showConfirmLeaveAdmin: !prev.showConfirmLeaveAdmin,
-  }));
+  i.setState({
+    showConfirmLeaveAdmin: !i.state.showConfirmLeaveAdmin,
+  });
 }
 
 async function handleLeaveAdminTeam(

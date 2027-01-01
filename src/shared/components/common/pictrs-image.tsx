@@ -9,6 +9,7 @@ import { getStaticDir } from "@utils/env";
 import { masonryUpdatePostListings } from "@utils/browser";
 import { ImageDetails } from "lemmy-js-client";
 import { createRef } from "inferno";
+import { match } from "ts-pattern";
 
 const iconThumbnailSize = 96;
 const thumbnailSize = 256;
@@ -148,14 +149,9 @@ export class PictrsImage extends Component<Props, State> {
   }
 
   alt(): string {
-    switch (this.props.type) {
-      case "icon":
-      case "banner":
-      case "icon_and_banner":
-        return "";
-      default:
-        return this.props.alt || "";
-    }
+    return match(this.props.type)
+      .with("icon", "banner", "icon_and_banner", () => "")
+      .otherwise(() => this.props.alt || "");
   }
 
   widthAndHeight(): [number | string, number | string] {
@@ -189,27 +185,19 @@ export function buildPictrsSrc(src: string, type: PictrsImageType): string {
     return src;
   }
 
-  switch (type) {
-    case "thumbnail":
-      url.searchParams.set("max_size", thumbnailSize.toString());
-      break;
-    case "icon":
-    case "icon_without_banner":
-      url.searchParams.set("max_size", iconThumbnailSize.toString());
-      break;
-    case "banner":
-    case "icon_and_banner":
-    case "card_top":
-      url.searchParams.set("max_size", bannerSize.toString());
-      break;
-    case "large_thumbnail":
-      // Use bannerSize here for slight downscaling, but larger than thumbnail
-      url.searchParams.set("max_size", bannerSize.toString());
-      break;
-    default:
-      url.searchParams.set("max_size", defaultImgSize.toString());
-      break;
-  }
+  match(type)
+    .with("thumbnail", () =>
+      url.searchParams.set("max_size", thumbnailSize.toString()),
+    )
+    .with("icon", "icon_without_banner", () =>
+      url.searchParams.set("max_size", iconThumbnailSize.toString()),
+    )
+    .with("banner", "icon_and_banner", "card_top", "large_thumbnail", () =>
+      url.searchParams.set("max_size", bannerSize.toString()),
+    )
+    .otherwise(() =>
+      url.searchParams.set("max_size", defaultImgSize.toString()),
+    );
 
   return url.href;
 }

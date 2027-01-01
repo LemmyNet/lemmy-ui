@@ -28,6 +28,7 @@ import { LanguageSelect } from "./language-select";
 import ProgressBar from "./progress-bar";
 import { validURL } from "@utils/helpers";
 import { createRef, RefObject } from "inferno";
+import { match } from "ts-pattern";
 
 const listIndentReg = /^(?<indent>[ ]*[-*+][ ]*)(?<rest>[^-*+][^$]*)?$/;
 const numberListIndentReg =
@@ -413,21 +414,11 @@ export class MarkdownTextArea extends Component<
     type: FormatButtonType,
     handleClick: (i: MarkdownTextArea) => void,
   ) {
-    let iconType: IconType;
-
-    switch (type) {
-      case "spoiler": {
-        iconType = "alert-triangle";
-        break;
-      }
-      case "quote": {
-        iconType = "format_quote";
-        break;
-      }
-      default: {
-        iconType = type;
-      }
-    }
+    const iconType = match(type)
+      .returnType<IconType>()
+      .with("spoiler", () => "alert-triangle")
+      .with("quote", () => "format_quote")
+      .otherwise(type => type);
 
     return (
       <button
@@ -677,54 +668,28 @@ function handleContentChange(
 // Keybinds inspired by github comment area
 function handleKeyBinds(i: MarkdownTextArea, event: KeyboardEvent) {
   if (platform.isMac() ? event.metaKey : event.ctrlKey) {
-    switch (event.key) {
-      case "k": {
-        handleInsertLink(i);
-        event.preventDefault();
-        break;
-      }
-      case "Enter": {
-        if (!i.isDisabled) {
-          handleSubmit(i, event);
-        }
-        event.preventDefault();
-        break;
-      }
-      case "b": {
-        handleInsertBold(i);
-        event.preventDefault();
-        break;
-      }
-      case "i": {
-        handleInsertItalic(i);
-        event.preventDefault();
-        break;
-      }
-      case "e": {
-        handleInsertCode(i);
-        event.preventDefault();
-        break;
-      }
-      case "8": {
-        handleInsertList(i);
-        event.preventDefault();
-        break;
-      }
-      case "s": {
-        handleInsertSpoiler(i);
-        event.preventDefault();
-        break;
-      }
-      case "p": {
-        if (i.state.content) handlePreviewToggle(i);
-        event.preventDefault();
-        break;
-      }
-      case ".": {
-        handleInsertQuote(i);
-        event.preventDefault();
-        break;
-      }
+    const handled = match(event.key)
+      .with("k", () => (handleInsertLink(i), true))
+      .with("b", () => (handleInsertBold(i), true))
+      .with("i", () => (handleInsertItalic(i), true))
+      .with("e", () => (handleInsertCode(i), true))
+      .with("8", () => (handleInsertList(i), true))
+      .with("s", () => (handleInsertSpoiler(i), true))
+      .with("Enter", () =>
+        match(i.isDisabled)
+          .with(false, () => (handleSubmit(i, event), true))
+          .otherwise(() => false),
+      )
+      .with("p", () =>
+        match(!!i.state.content)
+          .with(true, () => (handlePreviewToggle(i), true))
+          .otherwise(() => false),
+      )
+      .with(".", () => (handleInsertQuote(i), true))
+      .otherwise(() => false);
+
+    if (handled) {
+      event.preventDefault();
     }
   }
 }

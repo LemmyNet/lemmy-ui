@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import {
   CommentView,
   CommunityView,
@@ -48,7 +49,7 @@ import {
   VoteType,
 } from "@utils/types";
 import { CommentSortType, PostSortType } from "lemmy-js-client";
-import { editListImmutable, getQueryString, hostname } from "@utils/helpers";
+import { getQueryString, hostname } from "@utils/helpers";
 import {
   Choice,
   CommunityTribute,
@@ -230,70 +231,96 @@ export function communityToChoice(cv: CommunityView): Choice {
 export function editCombined<
   T extends { type_: string },
   I extends { id: number },
->(data: T, list: T[], identFn: (item: T) => I): T[] {
+>(data: T, list: T[], identFn: (item: T) => I) {
   const id = identFn(data).id;
-  return list.map(i =>
-    id === identFn(i).id && data.type_ === i.type_ ? data : i,
+  const foundIndex = list.findIndex(
+    i => id === identFn(i).id && data.type_ === i.type_,
   );
+  if (foundIndex !== -1) {
+    list[foundIndex] = data;
+  }
 }
 
-export function editComment(
-  data: CommentView,
-  comments: CommentView[],
-): CommentView[] {
-  return editListImmutable("comment", data, comments);
+export function editComment(data: CommentView, comments: CommentView[]) {
+  const foundIndex = comments.findIndex(c => data.comment.id === c.comment.id);
+  if (foundIndex !== -1) {
+    comments[foundIndex] = data;
+  }
 }
 
 export function editCommentSlim(
   data: CommentSlimView,
   comments: CommentSlimView[],
-): CommentSlimView[] {
-  return editListImmutable("comment", data, comments);
+) {
+  const foundIndex = comments.findIndex(c => data.comment.id === c.comment.id);
+  if (foundIndex !== -1) {
+    comments[foundIndex] = data;
+  }
 }
 
 export function editCommunity(
   data: CommunityView,
   communities: CommunityView[],
-): CommunityView[] {
-  return editListImmutable("community", data, communities);
+) {
+  const foundIndex = communities.findIndex(
+    c => data.community.id === c.community.id,
+  );
+  if (foundIndex !== -1) {
+    communities[foundIndex] = data;
+  }
 }
 
 export function editMultiCommunity(
   data: MultiCommunityView,
   multiCommunities: MultiCommunityView[],
-): MultiCommunityView[] {
-  return editListImmutable("multi", data, multiCommunities);
+) {
+  const foundIndex = multiCommunities.findIndex(
+    c => data.multi.id === c.multi.id,
+  );
+  if (foundIndex !== -1) {
+    multiCommunities[foundIndex] = data;
+  }
 }
 
-export function editPost(data: PostView, posts: PostView[]): PostView[] {
-  return editListImmutable("post", data, posts);
+export function editPost(data: PostView, posts: PostView[]) {
+  const foundIndex = posts.findIndex(c => data.post.id === c.post.id);
+  if (foundIndex !== -1) {
+    posts[foundIndex] = data;
+  }
 }
 
 export function editRegistrationApplication(
   data: RegistrationApplicationView,
   apps: RegistrationApplicationView[],
-): RegistrationApplicationView[] {
-  return editListImmutable("registration_application", data, apps);
+) {
+  const foundIndex = apps.findIndex(
+    c => data.registration_application.id === c.registration_application.id,
+  );
+  if (foundIndex !== -1) {
+    apps[foundIndex] = data;
+  }
 }
 
 export function editPersonNotes<
   T extends { creator: Person; person_actions?: PersonActions },
->(note: string, personId: PersonId, views: T[]): T[] {
-  return views.map(pv =>
-    pv.creator.id === personId
-      ? { ...pv, person_actions: { ...pv.person_actions, note } }
-      : pv,
-  );
+>(note: string, personId: PersonId, views: T[]) {
+  views
+    .filter(pv => pv.creator.id === personId)
+    .forEach(pv => {
+      if (pv.person_actions) {
+        pv.person_actions.note = note;
+      }
+    });
 }
 
 export function editPersonViewPersonNote(
   note: string,
   personId: PersonId,
   view: PersonView,
-): PersonView {
-  return view.person.id === personId
-    ? { ...view, person_actions: { ...view.person_actions, note } }
-    : view;
+) {
+  if (view.person.id === personId && view.person_actions) {
+    view.person_actions.note = note;
+  }
 }
 
 /**
@@ -303,12 +330,10 @@ export function editCommentsSlimLocked(
   path: string,
   locked: boolean,
   list: CommentSlimView[],
-): CommentSlimView[] {
-  return list.map(c =>
-    c.comment.path.startsWith(path)
-      ? { ...c, comment: { ...c.comment, locked } }
-      : c,
-  );
+) {
+  list
+    .filter(c => c.comment.path.startsWith(path))
+    .forEach(c => (c.comment.locked = locked));
 }
 
 export function enableNsfw(siteRes?: GetSiteResponse): boolean {
@@ -397,12 +422,10 @@ type PersonContentCombined = Post | Comment;
 export function getUncombinedPersonContent(
   content: PostCommentCombinedView,
 ): PersonContentCombined {
-  switch (content.type_) {
-    case "post":
-      return content.post;
-    case "comment":
-      return content.comment;
-  }
+  return match(content)
+    .with({ type_: "post" }, i => i.post)
+    .with({ type_: "comment" }, i => i.comment)
+    .exhaustive();
 }
 
 type ReportCombined =
@@ -411,16 +434,12 @@ type ReportCombined =
 export function getUncombinedReport(
   report: ReportCombinedView,
 ): ReportCombined {
-  switch (report.type_) {
-    case "post":
-      return report.post_report;
-    case "comment":
-      return report.comment_report;
-    case "private_message":
-      return report.private_message_report;
-    case "community":
-      return report.community_report;
-  }
+  return match(report)
+    .with({ type_: "post" }, i => i.post_report)
+    .with({ type_: "comment" }, i => i.comment_report)
+    .with({ type_: "private_message" }, i => i.private_message_report)
+    .with({ type_: "community" }, i => i.community_report)
+    .exhaustive();
 }
 
 export function insertCommentIntoTree<T extends CommentSlimView>(
@@ -514,47 +533,33 @@ export function personToChoice(pvs: PersonView): Choice {
   };
 }
 
-function assertType<T>(_: T) {}
-
 export function mixedToCommentSortType(
   sort: CommentSortType | PostSortType,
 ): CommentSortType {
-  switch (sort) {
-    case "hot":
-    case "top":
-    case "new":
-    case "old":
-    case "controversial":
-      return sort;
-    case "active":
-    case "most_comments":
-    case "new_comments":
-    case "scaled":
-      return "hot";
-    default:
-      assertType<never>(sort);
-      return "hot";
-  }
+  return match(sort)
+    .returnType<CommentSortType>()
+    .with("hot", "top", "new", "old", "controversial", sort => sort)
+    .with("active", "most_comments", "new_comments", "scaled", () => "hot")
+    .exhaustive();
 }
 
 export function mixedToPostSortType(
   sort: PostSortType | CommentSortType,
 ): PostSortType {
-  switch (sort) {
-    case "active":
-    case "hot":
-    case "new":
-    case "old":
-    case "top":
-    case "most_comments":
-    case "new_comments":
-    case "controversial":
-    case "scaled":
-      return sort;
-    default:
-      assertType<never>(sort);
-      return "active";
-  }
+  return match(sort)
+    .with(
+      "active",
+      "hot",
+      "new",
+      "old",
+      "top",
+      "most_comments",
+      "new_comments",
+      "controversial",
+      "scaled",
+      sort => sort,
+    )
+    .exhaustive();
 }
 
 export function searchCommentTree<T extends CommentSlimView>(

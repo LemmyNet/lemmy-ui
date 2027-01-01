@@ -12,6 +12,7 @@ import { VERSION } from "../../version";
 import { Icon, Spinner } from "./icon";
 import { toast } from "@utils/app";
 import { modalMixin } from "../mixins/modal-mixin";
+import { match } from "ts-pattern";
 
 interface SubscribeButtonProps {
   followState: CommunityFollowerState | undefined;
@@ -95,23 +96,17 @@ function followStateKey(
   followState?: CommunityFollowerState,
   visibility?: CommunityVisibility,
 ): NoOptionI18nKeys {
-  switch (followState) {
-    case undefined: {
-      if (visibility === "private" || visibility === "local_only_private") {
-        return "request_to_join";
-      } else {
-        return "subscribe";
-      }
-    }
-    case "accepted": {
-      return "joined";
-    }
-    case "pending":
-    case "approval_required":
-    default: {
-      return "subscribe_pending";
-    }
-  }
+  return match(followState)
+    .returnType<NoOptionI18nKeys>()
+    .with(undefined, () =>
+      visibility === "private" || visibility === "local_only_private"
+        ? "request_to_join"
+        : "subscribe",
+    )
+    .with("accepted", () => "joined")
+    .with("pending", "approval_required", () => "subscribe_pending")
+    .with("denied", () => "denied")
+    .exhaustive();
 }
 
 function handleInput(i: RemoteFetchModal, event: FormEvent<HTMLInputElement>) {
@@ -152,16 +147,12 @@ function submitRemoteFollow(
 }
 
 function getButtonClass(followState?: CommunityFollowerState): string {
-  let variant: string;
-  if (!followState) {
-    variant = "btn-secondary border-light-subtle";
-  } else if (followState === "accepted") {
-    variant = "btn-light border-light-subtle";
-  } else {
-    variant = "btn-warning border-light-subtle";
-  }
+  const variant = match(followState)
+    .with(undefined, () => "btn-secondary")
+    .with("accepted", () => "btn-light")
+    .otherwise(() => "btn-warning");
 
-  return classNames("btn btn-sm text-nowrap", variant);
+  return classNames("btn btn-sm text-nowrap border-light-subtle", variant);
 }
 
 @modalMixin

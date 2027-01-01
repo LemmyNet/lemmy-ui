@@ -109,6 +109,7 @@ import { ThemeDropdown } from "@components/common/theme-dropdown";
 import { FilterChipCheckbox } from "@components/common/filter-chip-checkbox";
 import { FilterChipSelect } from "@components/common/filter-chip-select";
 import { LowBandwidthModeDropdown } from "@components/common/low-bandwidth-mode-dropdown";
+import { create } from "mutative";
 
 type SettingsData = RouteDataResponse<{
   instancesRes: PagedResponse<FederatedInstanceView>;
@@ -1979,11 +1980,19 @@ async function handleUnblockInstancePersons(
 }
 
 function handleShowNsfwChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.show_nsfw = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_nsfw = val;
+    }),
+  );
 }
 
 function handleBlurNsfwChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.blur_nsfw = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.blur_nsfw = val;
+    }),
+  );
 }
 
 function handleShowAvatarsChange(
@@ -1995,7 +2004,11 @@ function handleShowAvatarsChange(
   if (mui) {
     mui.local_user_view.local_user.show_avatars = val;
   }
-  i.setState(s => ((s.saveUserSettingsForm.show_avatars = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_avatars = val;
+    }),
+  );
 }
 
 function handleShowMediaChange(
@@ -2007,7 +2020,11 @@ function handleShowMediaChange(
   if (mui) {
     mui.local_user_view.local_user.show_media = val;
   }
-  i.setState(s => ((s.saveUserSettingsForm.show_media = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_media = val;
+    }),
+  );
 }
 
 function handleEnableAnimatedImagesChange(
@@ -2019,7 +2036,11 @@ function handleEnableAnimatedImagesChange(
   if (mui) {
     mui.local_user_view.local_user.animated_images_enabled = val;
   }
-  i.setState(s => ((s.saveUserSettingsForm.animated_images_enabled = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.animated_images_enabled = val;
+    }),
+  );
 }
 
 function handleHidePostsWithMediaChange(
@@ -2031,32 +2052,58 @@ function handleHidePostsWithMediaChange(
   if (mui) {
     mui.local_user_view.local_user.hide_posts_with_media = val;
   }
-  i.setState(s => ((s.saveUserSettingsForm.hide_posts_with_media = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.hide_posts_with_media = val;
+    }),
+  );
 }
 
 function handleBotAccountChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.bot_account = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.bot_account = val;
+    }),
+  );
 }
 
 function handleShowBotAccountsChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.show_bot_accounts = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_bot_accounts = val;
+    }),
+  );
 }
 
 function handleShowReadPostsChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.show_read_posts = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_read_posts = val;
+    }),
+  );
 }
 
 function handleOpenLinksInNewTabChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.open_links_in_new_tab = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.open_links_in_new_tab = val;
+    }),
+  );
 }
 
 function handleEnablePrivateMessages(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.private_messages_enabled = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.private_messages_enabled = val;
+    }),
+  );
 }
 
 function handleAutoMarkFetchedPostsAsReadChange(i: Settings, val: boolean) {
   i.setState(
-    s => ((s.saveUserSettingsForm.auto_mark_fetched_posts_as_read = val), s),
+    create(draft => {
+      draft.saveUserSettingsForm.auto_mark_fetched_posts_as_read = val;
+    }),
   );
 }
 
@@ -2069,7 +2116,11 @@ function handleShowScoresChange(
   if (mui) {
     mui.local_user_view.local_user.show_score = val;
   }
-  i.setState(s => ((s.saveUserSettingsForm.show_score = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_score = val;
+    }),
+  );
 }
 
 function handleShowUpvotesChange(
@@ -2081,11 +2132,19 @@ function handleShowUpvotesChange(
   if (mui) {
     mui.local_user_view.local_user.show_upvotes = val;
   }
-  i.setState(s => ((s.saveUserSettingsForm.show_upvotes = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_upvotes = val;
+    }),
+  );
 }
 
 function handleShowDownvotesChange(i: Settings, val: VoteShow) {
-  i.setState(s => ((s.saveUserSettingsForm.show_downvotes = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_downvotes = val;
+    }),
+  );
 }
 
 function handleShowUpvotePercentageChange(
@@ -2097,72 +2156,119 @@ function handleShowUpvotePercentageChange(
   if (mui) {
     mui.local_user_view.local_user.show_upvote_percentage = val;
   }
-  i.setState(s => ((s.saveUserSettingsForm.show_upvote_percentage = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_upvote_percentage = val;
+    }),
+  );
 }
 
 function handleShowPersonVotesChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.show_person_votes = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.show_person_votes = val;
+    }),
+  );
 }
 
 function handleCollapseBotCommentsChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.saveUserSettingsForm.collapse_bot_comments = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.collapse_bot_comments = val;
+    }),
+  );
 }
 
 function handleSendNotificationsToEmailChange(i: Settings, val: boolean) {
   i.setState(
-    s => ((s.saveUserSettingsForm.send_notifications_to_email = val), s),
+    create(draft => {
+      draft.saveUserSettingsForm.send_notifications_to_email = val;
+    }),
   );
 }
 
 function handleThemeChange(i: Settings, theme: string) {
-  i.setState(s => ((s.saveUserSettingsForm.theme = theme), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.theme = theme;
+    }),
+  );
   setThemeOverride(theme);
 }
 
 async function handleInterfaceLangChange(i: Settings, newLang: string) {
   await I18NextService.reconfigure(navigator.languages, newLang);
 
-  i.setState(s => ((s.saveUserSettingsForm.interface_language = newLang), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.interface_language = newLang;
+    }),
+  );
 }
 
 function handleDiscussionLanguageChange(i: Settings, val: number[]) {
-  i.setState(s => ((s.saveUserSettingsForm.discussion_languages = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.discussion_languages = val;
+    }),
+  );
 }
 
 function handlePostListingModeChange(i: Settings, val: PostListingMode) {
-  i.setState(s => ((s.saveUserSettingsForm.post_listing_mode = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.post_listing_mode = val;
+    }),
+  );
 }
 
 function handleLowBandwidthModeChange(i: Settings, val: LowBandwidthMode) {
-  i.setState(s => ((s.saveUserSettingsForm.low_bandwidth_mode = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.low_bandwidth_mode = val;
+    }),
+  );
 }
 
 function handlePostSortTypeChange(i: Settings, val: PostSortType) {
-  i.setState(s => ((s.saveUserSettingsForm.default_post_sort_type = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.default_post_sort_type = val;
+    }),
+  );
 }
 
 function handleCommentSortTypeChange(i: Settings, val: CommentSortType) {
   i.setState(
-    s => ((s.saveUserSettingsForm.default_comment_sort_type = val), s),
+    create(draft => {
+      draft.saveUserSettingsForm.default_comment_sort_type = val;
+    }),
   );
 }
 
 function handlePostTimeRangeChange(i: Settings, val: Interval) {
   i.setState(
-    s => (
-      (s.saveUserSettingsForm.default_post_time_range_seconds =
-        intervalToSeconds(val)),
-      s
-    ),
+    create(draft => {
+      draft.saveUserSettingsForm.default_post_time_range_seconds =
+        intervalToSeconds(val);
+    }),
   );
 }
 
 function handleBlockingKeywordsUpdate(i: Settings, val: string[]) {
-  i.setState(s => ((s.saveUserSettingsForm.blocking_keywords = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.blocking_keywords = val;
+    }),
+  );
 }
 
 function handleListingTypeChange(i: Settings, val: ListingType) {
-  i.setState(s => ((s.saveUserSettingsForm.default_listing_type = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.default_listing_type = val;
+    }),
+  );
 }
 
 function handleItemsPerPageChange(
@@ -2170,11 +2276,19 @@ function handleItemsPerPageChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   const items = event.target.value ? Number(event.target.value) : undefined;
-  i.setState(s => ((s.saveUserSettingsForm.default_items_per_page = items), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.default_items_per_page = items;
+    }),
+  );
 }
 
 function handleBioChange(i: Settings, val: string) {
-  i.setState(s => ((s.saveUserSettingsForm.bio = val), s));
+  i.setState(
+    create(draft => {
+      draft.saveUserSettingsForm.bio = val;
+    }),
+  );
 }
 
 function handleAvatarChange(
@@ -2204,7 +2318,9 @@ function handleDisplayNameChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => ((s.saveUserSettingsForm.display_name = event.target.value), s),
+    create(draft => {
+      draft.saveUserSettingsForm.display_name = event.target.value;
+    }),
   );
 }
 
@@ -2213,7 +2329,9 @@ function handleMatrixUserIdChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   i.setState(
-    s => ((s.saveUserSettingsForm.matrix_user_id = event.target.value), s),
+    create(draft => {
+      draft.saveUserSettingsForm.matrix_user_id = event.target.value;
+    }),
   );
 }
 
@@ -2223,7 +2341,11 @@ function handleNewPasswordChange(
 ) {
   const newPass: string | undefined =
     event.target.value === "" ? undefined : event.target.value;
-  i.setState(s => ((s.changePasswordForm.new_password = newPass), s));
+  i.setState(
+    create(draft => {
+      draft.changePasswordForm.new_password = newPass;
+    }),
+  );
 }
 
 function handleNewPasswordVerifyChange(
@@ -2233,7 +2355,9 @@ function handleNewPasswordVerifyChange(
   const newPassVerify: string | undefined =
     event.target.value === "" ? undefined : event.target.value;
   i.setState(
-    s => ((s.changePasswordForm.new_password_verify = newPassVerify), s),
+    create(draft => {
+      draft.changePasswordForm.new_password_verify = newPassVerify;
+    }),
   );
 }
 
@@ -2243,7 +2367,11 @@ function handleOldPasswordChange(
 ) {
   const oldPass: string | undefined =
     event.target.value === "" ? undefined : event.target.value;
-  i.setState(s => ((s.changePasswordForm.old_password = oldPass), s));
+  i.setState(
+    create(draft => {
+      draft.changePasswordForm.old_password = oldPass;
+    }),
+  );
 }
 
 function handleChangePasswordTotpChange(
@@ -2251,14 +2379,22 @@ function handleChangePasswordTotpChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   const token = event.target.value === "" ? undefined : event.target.value;
-  i.setState(s => ((s.changePasswordForm.totp_2fa_token = token), s));
+  i.setState(
+    create(draft => {
+      draft.changePasswordForm.totp_2fa_token = token;
+    }),
+  );
 }
 
 function handleChangeEmailEmailChange(
   i: Settings,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.changeEmailForm.email = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.changeEmailForm.email = event.target.value;
+    }),
+  );
 }
 
 function handleChangeEmailOldPasswordChange(
@@ -2266,7 +2402,11 @@ function handleChangeEmailOldPasswordChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   const oldPass = event.target.value === "" ? undefined : event.target.value;
-  i.setState(s => ((s.changeEmailForm.old_password = oldPass), s));
+  i.setState(
+    create(draft => {
+      draft.changeEmailForm.old_password = oldPass;
+    }),
+  );
 }
 
 function handleChangeEmailTotpChange(
@@ -2274,7 +2414,11 @@ function handleChangeEmailTotpChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   const token = event.target.value === "" ? undefined : event.target.value;
-  i.setState(s => ((s.changeEmailForm.totp_2fa_token = token), s));
+  i.setState(
+    create(draft => {
+      draft.changeEmailForm.totp_2fa_token = token;
+    }),
+  );
 }
 
 function handleEditTotpPasswordChange(
@@ -2282,7 +2426,11 @@ function handleEditTotpPasswordChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   const oldPass = event.target.value === "" ? undefined : event.target.value;
-  i.setState(s => ((s.editTotpForm.old_password = oldPass), s));
+  i.setState(
+    create(draft => {
+      draft.editTotpForm.old_password = oldPass;
+    }),
+  );
 }
 
 async function handleSaveSettingsSubmit(
@@ -2381,10 +2529,7 @@ async function handleChangeEmailSubmit(
       updateMyUserInfo(userRes.data);
     }
 
-    i.setState(prev => ({
-      ...prev,
-      changeEmailForm: {},
-    }));
+    i.setState({ changeEmailForm: {} });
 
     toast(
       I18NextService.i18n.t(
@@ -2484,34 +2629,34 @@ async function handleImportSettings(i: Settings) {
       updateMyUserInfo(userRes.data);
       refreshTheme();
 
-      i.setState(prev => ({
-        ...prev,
-        saveUserSettingsForm: {
-          ...prev.saveUserSettingsForm,
-          show_avatars,
-          show_bot_accounts,
-          show_nsfw,
-          teme: theme ?? "browser",
-          display_name,
-          bio,
-          matrix_user_id,
-          blur_nsfw,
-          bot_account,
-          default_listing_type,
-          default_items_per_page,
-          default_post_sort_type,
-          default_comment_sort_type,
-          discussion_languages: userRes.data.discussion_languages,
-          interface_language,
-          open_links_in_new_tab,
-          send_notifications_to_email,
-          show_read_posts,
-          private_messages_enabled,
-          auto_mark_fetched_posts_as_read,
-        },
-        avatar,
-        banner,
-      }));
+      i.setState(
+        create(draft => {
+          draft.saveUserSettingsForm = {
+            show_avatars,
+            show_bot_accounts,
+            show_nsfw,
+            theme: theme ?? "browser",
+            display_name,
+            bio,
+            matrix_user_id,
+            blur_nsfw,
+            bot_account,
+            default_listing_type,
+            default_items_per_page,
+            default_post_sort_type,
+            default_comment_sort_type,
+            discussion_languages: userRes.data.discussion_languages,
+            interface_language,
+            open_links_in_new_tab,
+            send_notifications_to_email,
+            show_read_posts,
+            private_messages_enabled,
+            auto_mark_fetched_posts_as_read,
+          };
+          draft.avatar = avatar;
+          draft.banner = banner;
+        }),
+      );
     }
   } else if (res.state === "failed") {
     toast(
@@ -2530,14 +2675,22 @@ function handleDeleteAccountShowConfirmToggle(i: Settings) {
 }
 
 function handleDeleteAccountContentChange(i: Settings, val: boolean) {
-  i.setState(s => ((s.deleteAccountForm.delete_content = val), s));
+  i.setState(
+    create(draft => {
+      draft.deleteAccountForm.delete_content = val;
+    }),
+  );
 }
 
 function handleDeleteAccountPasswordChange(
   i: Settings,
   event: FormEvent<HTMLInputElement>,
 ) {
-  i.setState(s => ((s.deleteAccountForm.password = event.target.value), s));
+  i.setState(
+    create(draft => {
+      draft.deleteAccountForm.password = event.target.value;
+    }),
+  );
 }
 
 function handleDeleteAccountTotpChange(
@@ -2545,7 +2698,11 @@ function handleDeleteAccountTotpChange(
   event: FormEvent<HTMLInputElement>,
 ) {
   const token = event.target.value === "" ? undefined : event.target.value;
-  i.setState(s => ((s.deleteAccountForm.totp_2fa_token = token), s));
+  i.setState(
+    create(draft => {
+      draft.deleteAccountForm.totp_2fa_token = token;
+    }),
+  );
 }
 
 async function handleDeleteAccount(

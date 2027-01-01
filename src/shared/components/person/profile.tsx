@@ -121,6 +121,9 @@ import {
 } from "@components/common/filter-chip-dropdown";
 import { removeLocalStorageMarkdown } from "@components/common/markdown-textarea";
 import { Badge } from "@components/ui/badge";
+import { match } from "ts-pattern";
+import { create } from "mutative";
+import { ErrorComponent } from "@components/common/list-view";
 
 type ProfileData = RouteDataResponse<{
   personRes: GetPersonDetailsResponse;
@@ -192,28 +195,15 @@ export function getProfileQueryParams(source?: string): ProfileProps {
 function getContentTypeFromQuery(
   contentType?: string,
 ): PersonDetailsContentType {
-  switch (contentType) {
-    case "uploads":
-    case "all":
-    case "posts":
-    case "comments":
-      return contentType;
-    default:
-      return "all";
-  }
+  return match(contentType)
+    .with("uploads", "all", "posts", "comments", type_ => type_)
+    .otherwise(() => "all");
 }
 
 function getViewTypeFromQuery(viewType?: string): ViewType {
-  switch (viewType) {
-    case "all":
-    case "saved":
-    case "read":
-    case "hidden":
-    case "liked":
-      return viewType;
-    default:
-      return "all";
-  }
+  return match(viewType)
+    .with("all", "saved", "read", "hidden", "liked", type_ => type_)
+    .otherwise(() => "all");
 }
 
 type CommunitiesListingProps = {
@@ -362,13 +352,15 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
 
     // Only fetch the data if coming from another route
     if (FirstLoadService.isFirstLoad) {
-      const personRes = this.isoData.routeData.personRes;
-      const personContentRes = this.isoData.routeData.personContentRes;
-      const personSavedRes = this.isoData.routeData.personSavedRes;
-      const personLikedRes = this.isoData.routeData.personLikedRes;
-      const personReadRes = this.isoData.routeData.personReadRes;
-      const personHiddenRes = this.isoData.routeData.personHiddenRes;
-      const uploadsRes = this.isoData.routeData.uploadsRes;
+      const {
+        personRes,
+        personContentRes,
+        personSavedRes,
+        personLikedRes,
+        personReadRes,
+        personHiddenRes,
+        uploadsRes,
+      } = this.isoData.routeData;
 
       this.state = {
         ...this.state,
@@ -435,12 +427,12 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
 
     const type_ = view === "uploads" ? undefined : view;
 
-    this.setState(s => ({
-      personRes: needPerson ? LOADING_REQUEST : s.personRes,
+    this.setState({
+      personRes: needPerson ? LOADING_REQUEST : this.state.personRes,
       personContentRes: LOADING_REQUEST,
       personSavedRes: LOADING_REQUEST,
       uploadsRes: LOADING_REQUEST,
-    }));
+    });
 
     await Promise.all([
       needPerson &&
@@ -492,16 +484,19 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
         personHiddenRes,
       ] = args;
       if (token === this.fetchUserDataToken) {
-        this.setState(s => ({
-          personRes: personRes || s.personRes,
+        this.setState({
+          personRes: personRes || this.state.personRes,
           personContentRes: personContentRes || EMPTY_REQUEST,
           personSavedRes: personSavedRes || EMPTY_REQUEST,
           uploadsRes: uploadsRes || EMPTY_REQUEST,
-          personBlocked: isPersonBlocked(s.personRes, this.isoData.myUserInfo),
+          personBlocked: isPersonBlocked(
+            this.state.personRes,
+            this.isoData.myUserInfo,
+          ),
           personLikedRes: personLikedRes || EMPTY_REQUEST,
           personReadRes: personReadRes || EMPTY_REQUEST,
           personHiddenRes: personHiddenRes || EMPTY_REQUEST,
-        }));
+        });
       }
     });
   }
@@ -600,39 +595,28 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
       : siteName;
   }
 
-  renderUploadsRes(): InfernoNode | void {
-    switch (this.state.uploadsRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
-        const uploadsRes = this.state.uploadsRes.data;
-        return (
-          <div>
-            <MediaUploads
-              uploads={uploadsRes}
-              myUserInfo={this.isoData.myUserInfo}
-            />
-          </div>
-        );
-      }
-    }
+  renderUploadsRes(): InfernoNode {
+    return match(this.state.uploadsRes)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "loading" }, () => <Spinner large />)
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, res => (
+        <MediaUploads
+          uploads={res.data.items}
+          myUserInfo={this.isoData.myUserInfo}
+        />
+      ))
+      .exhaustive();
   }
 
   renderPersonRes(): InfernoNode | void {
-    switch (this.state.personRes.state) {
-      case "loading":
-        return (
-          <h5>
-            <Spinner large />
-          </h5>
-        );
-      case "success": {
+    return match(this.state.personRes)
+      .with({ state: "empty" }, () => {})
+      .with({ state: "loading" }, () => <Spinner large />)
+      .with({ state: "failed" }, req => <ErrorComponent error={req.err} />)
+      .with({ state: "success" }, res => {
         const siteRes = this.state.siteRes;
-        const personRes = this.state.personRes.data;
+        const personRes = res.data;
         const { contentType: view, viewType: filter } = this.props;
         const myUserInfo = this.isoData.myUserInfo;
 
@@ -784,8 +768,8 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
             </div>
           </div>
         );
-      }
-    }
+      })
+      .exhaustive();
   }
 
   render() {
@@ -797,22 +781,17 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
   }
 
   get currentRes() {
-    if (this.props.contentType === "uploads") {
-      return this.state.uploadsRes;
-    } else {
-      switch (this.props.viewType) {
-        case "saved":
-          return this.state.personSavedRes;
-        case "liked":
-          return this.state.personLikedRes;
-        case "read":
-          return this.state.personReadRes;
-        case "hidden":
-          return this.state.personHiddenRes;
-        case "all":
-          return this.state.personContentRes;
-      }
-    }
+    return match(this.props.contentType)
+      .with("uploads", () => this.state.uploadsRes)
+      .otherwise(() =>
+        match(this.props.viewType)
+          .with("saved", () => this.state.personSavedRes)
+          .with("liked", () => this.state.personLikedRes)
+          .with("read", () => this.state.personReadRes)
+          .with("hidden", () => this.state.personHiddenRes)
+          .with("all", () => this.state.personContentRes)
+          .exhaustive(),
+      );
   }
 
   get selects() {
@@ -1201,129 +1180,114 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
   }
 
   maybeUpdatePerson(c: PersonView) {
-    if (
-      this.state.personRes.state !== "success" ||
-      this.state.personRes.data.person_view.person.id !== c.person.id
-    ) {
-      return;
-    }
-    this.setState(s => {
-      if (s.personRes.state !== "success") return { personRes: s.personRes };
-      return {
-        personRes: {
-          ...s.personRes,
-          data: {
-            ...s.personRes.data,
-            person_view: { ...c },
-          },
-        },
-      };
-    });
+    this.setState(
+      create(draft => {
+        if (
+          draft.personRes.state === "success" &&
+          draft.personRes.data.person_view.person.id === c.person.id
+        ) {
+          draft.personRes.data.person_view = c;
+        }
+      }),
+    );
   }
 
   updateCurrentList(
     mapFn: (c: PostCommentCombinedView) => PostCommentCombinedView,
   ) {
-    if (this.props.viewType === "saved") {
-      this.setState(s => {
-        if (s.personSavedRes.state === "success") {
-          s.personSavedRes.data.items = s.personSavedRes.data.items.map(mapFn);
-        }
-        return { personSavedRes: s.personSavedRes };
-      });
-    } else if (this.props.viewType === "liked") {
-      this.setState(s => {
-        if (s.personLikedRes.state === "success") {
-          s.personLikedRes.data.items = s.personLikedRes.data.items.map(mapFn);
-        }
-        return { personLikedRes: s.personLikedRes };
-      });
-    } else if (this.props.viewType === "read") {
-      this.setState(s => {
-        if (s.personReadRes.state === "success") {
-          s.personReadRes.data.items = s.personReadRes.data.items
-            .map(postViewToPersonContentCombinedView)
-            .map(mapFn)
-            .filter(c => c.type_ === "post");
-        }
-        return { personReadRes: s.personReadRes };
-      });
-    } else if (this.props.viewType === "hidden") {
-      this.setState(s => {
-        if (s.personHiddenRes.state === "success") {
-          s.personHiddenRes.data.items = s.personHiddenRes.data.items
-            .map(postViewToPersonContentCombinedView)
-            .map(mapFn)
-            .filter(c => c.type_ === "post");
-        }
-        return { personHiddenRes: s.personHiddenRes };
-      });
-    } else {
-      this.setState(s => {
-        if (s.personContentRes.state === "success") {
-          s.personContentRes.data.items =
-            s.personContentRes.data.items.map(mapFn);
-        }
-        return { personContentRes: s.personContentRes };
-      });
-    }
+    this.setState(
+      create(draft => {
+        match(this.props.viewType)
+          .with("saved", () => {
+            if (draft.personSavedRes.state === "success") {
+              draft.personSavedRes.data.items =
+                draft.personSavedRes.data.items.map(mapFn);
+            }
+          })
+          .with("liked", () => {
+            if (draft.personLikedRes.state === "success") {
+              draft.personLikedRes.data.items =
+                draft.personLikedRes.data.items.map(mapFn);
+            }
+          })
+          .with("read", () => {
+            if (draft.personReadRes.state === "success") {
+              draft.personReadRes.data.items = draft.personReadRes.data.items
+                .map(postViewToPersonContentCombinedView)
+                .map(mapFn)
+                .filter(c => c.type_ === "post");
+            }
+          })
+          .with("hidden", () => {
+            if (draft.personHiddenRes.state === "success") {
+              draft.personHiddenRes.data.items =
+                draft.personHiddenRes.data.items
+                  .map(postViewToPersonContentCombinedView)
+                  .map(mapFn)
+                  .filter(c => c.type_ === "post");
+            }
+          })
+          .with("all", () => {
+            if (draft.personContentRes.state === "success") {
+              draft.personContentRes.data.items =
+                draft.personContentRes.data.items.map(mapFn);
+            }
+          })
+          .exhaustive();
+      }),
+    );
   }
 
   editCombinedCurrent(data: PostCommentCombinedView) {
-    if (this.props.viewType === "saved") {
-      this.setState(s => {
-        if (s.personSavedRes.state === "success") {
-          s.personSavedRes.data.items = editCombined(
-            data,
-            s.personSavedRes.data.items,
-            getUncombinedPersonContent,
-          );
-        }
-        return { personSavedRes: s.personSavedRes };
-      });
-    } else if (this.props.viewType === "liked") {
-      this.setState(s => {
-        if (s.personLikedRes.state === "success") {
-          s.personLikedRes.data.items = editCombined(
-            data,
-            s.personLikedRes.data.items,
-            getUncombinedPersonContent,
-          );
-        }
-        return { personLikedRes: s.personLikedRes };
-      });
-    } else if (this.props.viewType === "read") {
-      this.setState(s => {
-        if (s.personReadRes.state === "success" && data.type_ === "post") {
-          s.personReadRes.data.items = editPost(
-            data,
-            s.personReadRes.data.items,
-          );
-        }
-        return { personReadRes: s.personReadRes };
-      });
-    } else if (this.props.viewType === "hidden") {
-      this.setState(s => {
-        if (s.personHiddenRes.state === "success" && data.type_ === "post") {
-          s.personHiddenRes.data.items = editPost(
-            data,
-            s.personHiddenRes.data.items,
-          );
-        }
-        return { personHiddenRes: s.personHiddenRes };
-      });
-    } else {
-      this.setState(s => {
-        if (s.personContentRes.state === "success") {
-          s.personContentRes.data.items = editCombined(
-            data,
-            s.personContentRes.data.items,
-            getUncombinedPersonContent,
-          );
-        }
-        return { personContentRes: s.personContentRes };
-      });
-    }
+    this.setState(
+      create(draft => {
+        match(this.props.viewType)
+          .with("saved", () => {
+            if (draft.personSavedRes.state === "success") {
+              editCombined(
+                data,
+                draft.personSavedRes.data.items,
+                getUncombinedPersonContent,
+              );
+            }
+          })
+          .with("liked", () => {
+            if (draft.personLikedRes.state === "success") {
+              editCombined(
+                data,
+                draft.personLikedRes.data.items,
+                getUncombinedPersonContent,
+              );
+            }
+          })
+          .with("read", () => {
+            if (
+              draft.personReadRes.state === "success" &&
+              data.type_ === "post"
+            ) {
+              editPost(data, draft.personReadRes.data.items);
+            }
+          })
+          .with("hidden", () => {
+            if (
+              draft.personHiddenRes.state === "success" &&
+              data.type_ === "post"
+            ) {
+              editPost(data, draft.personHiddenRes.data.items);
+            }
+          })
+          .with("all", () => {
+            if (draft.personContentRes.state === "success") {
+              editCombined(
+                data,
+                draft.personContentRes.data.items,
+                getUncombinedPersonContent,
+              );
+            }
+          })
+          .exhaustive();
+      }),
+    );
   }
 
   updateBanFromCommunity(
@@ -1379,15 +1343,19 @@ export class Profile extends Component<ProfileRouteProps, ProfileState> {
   }
 
   createAndUpdateComments(res: RequestState<CommentResponse>) {
-    this.setState(s => {
-      if (s.personContentRes.state === "success" && res.state === "success") {
-        removeLocalStorageMarkdown();
-        s.personContentRes.data.items.unshift(
-          commentViewToPersonContentCombinedView(res.data.comment_view),
-        );
-      }
-      return s;
-    });
+    this.setState(
+      create(draft => {
+        if (
+          draft.personContentRes.state === "success" &&
+          res.state === "success"
+        ) {
+          removeLocalStorageMarkdown();
+          draft.personContentRes.data.items.unshift(
+            commentViewToPersonContentCombinedView(res.data.comment_view),
+          );
+        }
+      }),
+    );
   }
 
   findAndUpdatePost(res: RequestState<PostResponse>) {
@@ -1699,7 +1667,11 @@ async function handleAddAdmin(i: Profile, form: AddAdmin) {
   const addAdminRes = await HttpService.client.addAdmin(form);
 
   if (addAdminRes.state === "success") {
-    i.setState(s => ((s.siteRes.admins = addAdminRes.data.admins), s));
+    i.setState(
+      create(draft => {
+        draft.siteRes.admins = addAdminRes.data.admins;
+      }),
+    );
   }
 }
 
@@ -1711,55 +1683,56 @@ async function handleTransferCommunity(form: TransferCommunity) {
 async function handlePersonNote(i: Profile, form: NotePerson) {
   const res = await HttpService.client.notePerson(form);
 
-  i.setState(s => {
-    if (s.personRes.state === "success" && res.state === "success") {
-      s.personRes.data.person_view = editPersonViewPersonNote(
-        form.note,
-        form.person_id,
-        s.personRes.data.person_view,
-      );
+  i.setState(
+    create(draft => {
+      if (draft.personRes.state === "success" && res.state === "success") {
+        editPersonViewPersonNote(
+          form.note,
+          form.person_id,
+          draft.personRes.data.person_view,
+        );
+      }
 
       // Update the content lists
-      if (s.personContentRes.state === "success") {
-        s.personContentRes.data.items = editPersonNotes(
+      if (draft.personContentRes.state === "success") {
+        editPersonNotes(
           form.note,
           form.person_id,
-          s.personContentRes.data.items,
+          draft.personContentRes.data.items,
         );
       }
-      if (s.personLikedRes.state === "success") {
-        s.personLikedRes.data.items = editPersonNotes(
+      if (draft.personLikedRes.state === "success") {
+        editPersonNotes(
           form.note,
           form.person_id,
-          s.personLikedRes.data.items,
+          draft.personLikedRes.data.items,
         );
       }
-      if (s.personReadRes.state === "success") {
-        s.personReadRes.data.items = editPersonNotes(
+      if (draft.personReadRes.state === "success") {
+        editPersonNotes(
           form.note,
           form.person_id,
-          s.personReadRes.data.items,
+          draft.personReadRes.data.items,
         );
       }
-      if (s.personHiddenRes.state === "success") {
-        s.personHiddenRes.data.items = editPersonNotes(
+      if (draft.personHiddenRes.state === "success") {
+        editPersonNotes(
           form.note,
           form.person_id,
-          s.personHiddenRes.data.items,
+          draft.personHiddenRes.data.items,
         );
       }
-      if (s.personSavedRes.state === "success") {
-        s.personSavedRes.data.items = editPersonNotes(
+      if (draft.personSavedRes.state === "success") {
+        editPersonNotes(
           form.note,
           form.person_id,
-          s.personSavedRes.data.items,
+          draft.personSavedRes.data.items,
         );
       }
-    }
 
-    toast(I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"));
-    return s;
-  });
+      toast(I18NextService.i18n.t(form.note ? "note_created" : "note_deleted"));
+    }),
+  );
 }
 
 async function handleMarkPostAsRead(
