@@ -266,20 +266,20 @@ importers:
         specifier: ^10.0.0
         version: 10.0.1
       inferno-create-element:
-        specifier: ^10.0.0
-        version: 10.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
       inferno-hydrate:
-        specifier: ^10.0.0
-        version: 10.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
       inferno-i18next-dess:
         specifier: 0.0.3
         version: 0.0.3
       inferno-router:
-        specifier: ^10.0.0
-        version: 10.0.0(history@5.3.0)
+        specifier: ^10.0.1
+        version: 10.0.1(history@5.3.0)
       inferno-server:
-        specifier: ^10.0.0
-        version: 10.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
       jwt-decode:
         specifier: ^4.0.0
         version: 4.0.0
@@ -3527,22 +3527,22 @@ packages:
   inferno-clone-vnode@10.0.0:
     resolution: {integrity: sha512-StpcjO8ikYZrcOuHLaZqx2p62kTPwVDLCY/jPyLYAgl8EbNBzy4VI/Xl7Vocuhtl2ZBVMxBFAdB4IR2jeRDr8A==}
 
-  inferno-create-element@10.0.0:
-    resolution: {integrity: sha512-Ov2D7+lRjsbnKmtasVg57AGx1N1SXhpUk3pxC2AAAoDq9wXlHV+NzzUKFNDUJHKzuYqYcod2IfOjgRY5wDs9XA==}
+  inferno-create-element@10.0.1:
+    resolution: {integrity: sha512-rTs/cf/KLfRCSHS33bmv+4Xi6ZNa1zaGxuHvSOuco/vLJsr7SgMFxbI5kpa3cbSLvl2TCYuGiBtfx21kUHuJ4g==}
 
-  inferno-hydrate@10.0.0:
-    resolution: {integrity: sha512-MHq5xb41Ue8lO/Td89lo8CXBD5bASU9CvzrZj6XVEhU16UuV8argBrxK/5J6xfwoheWjkq0FIYbQ1RNCuSNtjg==}
+  inferno-hydrate@10.0.1:
+    resolution: {integrity: sha512-JeHDhN8fIua5DjtZrFnc/CndfHatSICgaWGdQDCGYJh+rY17UfF8eAswFDd3tZJD97MMaMHABEUzf6jLcOLFDw==}
 
   inferno-i18next-dess@0.0.3:
     resolution: {integrity: sha512-uz5FoliXReyCatbkDITrWVb35b0xBV7JzWRJv7xAfSV1L2NKy3FMHvBDeqQYNu2hkqKa5hatASClPsjbuYGUcw==}
 
-  inferno-router@10.0.0:
-    resolution: {integrity: sha512-12RCZqLipwvi76t0vY0O1RRS9Ho38e8tXakS9l1k9G0KWwvGavuXjVOda/4KcIrR+qGy5L533eOCAnI7ngJzDg==}
+  inferno-router@10.0.1:
+    resolution: {integrity: sha512-s9uhe4+iib2flfq5QV6G3fyJXwzy8ZkmOZz/1YJDZMAs4xbSmgMGVZBClGRh5T7QoQtBl8J+j3Va5uSXWesjyw==}
     peerDependencies:
       history: ^5.3.0
 
-  inferno-server@10.0.0:
-    resolution: {integrity: sha512-ikMDTQbuQrY7eYPlS5YaIjU0I69fss05db/dmynunydnxPxARsfWCpksoWTAWMXFsb30aPLs2jZY3kYndNk6Cg==}
+  inferno-server@10.0.1:
+    resolution: {integrity: sha512-gqeExyOaJVqTSr1NbyXQXEuXbFBpwIG4dvAW2MUW6k2QVqryXNDsdM7aUUX8SSAycQ1FhO2h0yBRwUfJA8PrEQ==}
     engines: {node: '>=8'}
 
   inferno-shared@10.0.0:
@@ -8761,33 +8761,33 @@ snapshots:
     dependencies:
       inferno: 10.0.0
 
-  inferno-create-element@10.0.0:
+  inferno-create-element@10.0.1:
     dependencies:
-      inferno: 10.0.0
+      inferno: 10.0.1
 
-  inferno-hydrate@10.0.0:
+  inferno-hydrate@10.0.1:
     dependencies:
-      inferno: 10.0.0
+      inferno: 10.0.1
 
   inferno-i18next-dess@0.0.3:
     dependencies:
       html-parse-stringify2: 2.0.2
       inferno: 10.0.1
       inferno-clone-vnode: 10.0.0
-      inferno-create-element: 10.0.0
+      inferno-create-element: 10.0.1
       inferno-shared: 10.0.0
       inferno-vnode-flags: 10.0.0
 
-  inferno-router@10.0.0(history@5.3.0):
+  inferno-router@10.0.1(history@5.3.0):
     dependencies:
       history: 5.3.0
-      inferno: 10.0.0
+      inferno: 10.0.1
       path-to-regexp: 1.9.0
 
-  inferno-server@10.0.0:
+  inferno-server@10.0.1:
     dependencies:
-      inferno: 10.0.0
-      inferno-vnode-flags: 10.0.0
+      inferno: 10.0.1
+      inferno-vnode-flags: 10.0.1
 
   inferno-shared@10.0.0: {}
 
