@@ -23,7 +23,7 @@ import {
 import { Link } from "inferno-router";
 import { amAdmin } from "@utils/roles";
 import { COMPACT_BUTTON_CLASS } from "@constants";
-import { RssDropdownItem } from "@components/common/rss-links";
+import { RssDropdownSite } from "@components/common/rss-links";
 
 interface SiteSidebarProps {
   site: Site;
@@ -34,7 +34,6 @@ interface SiteSidebarProps {
   siteLanguages?: number[];
   activePlugins?: PluginMetadata[];
   hideButtons?: boolean;
-  rss: string | undefined;
 }
 
 interface SiteSidebarState {
@@ -130,7 +129,7 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   }
 
   get secondaryActions() {
-    const { myUserInfo, rss } = this.props;
+    const { myUserInfo } = this.props;
 
     return (
       <div className="dropdown">
@@ -148,7 +147,7 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
-          {rss && <RssDropdownItem rss={rss} />}
+          <RssDropdownSite />
           {amAdmin(myUserInfo) && (
             <li>
               <Link className="dropdown-item small" to="/admin">

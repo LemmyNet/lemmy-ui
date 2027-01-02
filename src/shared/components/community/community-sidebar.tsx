@@ -33,7 +33,7 @@ import { CreatePostButton } from "@components/common/content-actions/create-item
 import ModActionFormModal from "@components/common/modal/mod-action-form-modal";
 import { Link } from "inferno-router";
 import { COMPACT_BUTTON_CLASS } from "@constants";
-import { RssDropdownItem } from "@components/common/rss-links";
+import { RssDropdownCommunity } from "@components/common/rss-links";
 interface SidebarProps {
   communityView: CommunityView;
   moderators: CommunityModeratorView[];
@@ -48,7 +48,6 @@ interface SidebarProps {
   removeLoading: boolean;
   purgeLoading: boolean;
   followLoading: boolean;
-  rss?: string;
   onRemove: (form: RemoveCommunity) => void;
   onPurge: (form: PurgeCommunity) => void;
   onFollow: (form: FollowCommunity) => void;
@@ -319,7 +318,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
   }
 
   moreActionsDropdown() {
-    const { communityView, myUserInfo, rss } = this.props;
+    const { communityView, myUserInfo } = this.props;
     const { community } = communityView;
 
     return (
@@ -341,7 +340,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
-          {rss && <RssDropdownItem rss={rss} />}
+          <RssDropdownCommunity community={community} />
           {this.amModOrAdminAndLocal() && (
             <li>
               <Link

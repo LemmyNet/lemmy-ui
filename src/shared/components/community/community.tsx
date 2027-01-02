@@ -1,7 +1,6 @@
 import {
   canViewCommunity,
   commentsToFlatNodes,
-  communityRSSUrl,
   defaultPostListingMode,
   defaultPostSortType,
   editComment,
@@ -639,10 +638,6 @@ export class Community extends Component<CommunityRouteProps, State> {
       res.discussion_languages.length === 0
         ? siteRes.all_languages.map(({ id }) => id)
         : res.discussion_languages;
-    const rss = communityRSSUrl(
-      res.community_view.community,
-      mixedToPostSortType(this.props.sort),
-    );
 
     return (
       <>
@@ -650,7 +645,6 @@ export class Community extends Component<CommunityRouteProps, State> {
           communityView={res.community_view}
           moderators={res.moderators}
           admins={siteRes.admins}
-          rss={rss}
           enableNsfw={enableNsfw(siteRes)}
           allLanguages={siteRes.all_languages}
           siteLanguages={siteRes.discussion_languages}
@@ -669,7 +663,6 @@ export class Community extends Component<CommunityRouteProps, State> {
           <SiteSidebar
             site={res.site}
             myUserInfo={this.isoData.myUserInfo}
-            rss={undefined}
             hideButtons
           />
         )}

@@ -119,10 +119,7 @@ import { ListCommentsFilterBar } from "@components/common/list-comments-filter-b
 import { Offcanvas } from "@components/common/offcanvas/offcanvas";
 import { SubscriptionList } from "../common/subscription-list";
 import { PostOrCommentTypeDropdown } from "../common/post-or-comment-type-dropdown";
-import {
-  getPostsRssUrl,
-  ListPostsFilterBar,
-} from "@components/common/list-posts-filter-bar";
+import { ListPostsFilterBar } from "@components/common/list-posts-filter-bar";
 
 interface HomeState {
   postsRes: RequestState<PagedResponse<PostView>>;
@@ -439,11 +436,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
         admins,
       },
     } = this.state;
-    const rss = getPostsRssUrl({
-      listingType: this.props.listingType,
-      sort: mixedToPostSortType(this.props.sort),
-      feedToken: this.isoData.myUserInfo?.my_feed_token,
-    });
 
     return (
       <div id="sidebarContainer">
@@ -452,7 +444,6 @@ export class Home extends Component<HomeRouteProps, HomeState> {
           admins={admins}
           localSite={local_site}
           myUserInfo={this.isoData.myUserInfo}
-          rss={rss}
           allLanguages={this.state.siteRes.all_languages}
           siteLanguages={this.state.siteRes.discussion_languages}
           activePlugins={this.state.siteRes.active_plugins}

@@ -1,15 +1,7 @@
 import { I18NextService } from "@services/I18NextService";
-import {
-  allRSSUrl,
-  communityRSSUrl,
-  localRSSUrl,
-  showLocal,
-  subscribedRSSUrl,
-} from "@utils/app";
-import { getQueryString } from "@utils/helpers";
+import { showLocal } from "@utils/app";
 import { Choice } from "@utils/types";
 import {
-  Community,
   CommunityId,
   CommunityView,
   GetSiteResponse,
@@ -24,7 +16,7 @@ import { Icon, Spinner } from "./icon";
 import { ListingTypeDropdown } from "./listing-type-dropdown";
 import { ListPostsFilterModal } from "./modal/list-posts-filter-modal";
 import { PostListingModeDropdown } from "./post-listing-mode-dropdown";
-import { RssAlternateLink } from "./rss-links";
+import { RssAlternatePost } from "./rss-links";
 import { PostSortDropdown } from "./sort-dropdown";
 import { Interval } from "./time-interval-filter";
 
@@ -106,14 +98,6 @@ export function ListPostsFilterBar({
 }: ListPostsFilterBarProps) {
   const hideTimeSelect = sort === "new" || sort === "old";
   const tags = communityView?.tags;
-  const rss = !search
-    ? getPostsRssUrl({
-        listingType,
-        sort,
-        community: communityView?.community,
-        feedToken: myUserInfo?.my_feed_token,
-      })
-    : undefined;
 
   return (
     <>
@@ -173,7 +157,14 @@ export function ListPostsFilterBar({
           defaultHidePostsWithMedia={defaultHidePostsWithMedia}
         />
       </div>
-      {!search && rss && <RssAlternateLink rss={rss} />}
+      {!search && (
+        <RssAlternatePost
+          listingType={listingType}
+          sort={sort}
+          community={communityView?.community}
+          feedToken={myUserInfo?.my_feed_token}
+        />
+      )}
       {/* The search-related things */}
       {search && (
         <>
@@ -238,38 +229,4 @@ export function ListPostsFilterBar({
       )}
     </>
   );
-}
-
-type GetPostsRssUrlProps = {
-  listingType: ListingType;
-  sort: PostSortType;
-  community?: Community;
-  feedToken?: string;
-};
-
-export function getPostsRssUrl({
-  listingType,
-  sort,
-  community,
-  feedToken,
-}: GetPostsRssUrlProps): string | undefined {
-  if (community) {
-    return communityRSSUrl(community, sort);
-  } else {
-    const queryString = getQueryString({ sort });
-    switch (listingType) {
-      case "all": {
-        return allRSSUrl(queryString);
-      }
-      case "local": {
-        return localRSSUrl(queryString);
-      }
-      case "subscribed": {
-        return feedToken ? subscribedRSSUrl(feedToken, queryString) : undefined;
-      }
-      default: {
-        return undefined;
-      }
-    }
-  }
 }
