@@ -33,6 +33,7 @@ import { CreatePostButton } from "@components/common/content-actions/create-item
 import ModActionFormModal from "@components/common/modal/mod-action-form-modal";
 import { Link } from "inferno-router";
 import { COMPACT_BUTTON_CLASS } from "@constants";
+import { RssDropdownCommunity } from "@components/common/rss-links";
 interface SidebarProps {
   communityView: CommunityView;
   moderators: CommunityModeratorView[];
@@ -339,6 +340,7 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
               {I18NextService.i18n.t("modlog")}
             </Link>
           </li>
+          <RssDropdownCommunity community={community} />
           {this.amModOrAdminAndLocal() && (
             <li>
               <Link
@@ -376,15 +378,17 @@ export class CommunitySidebar extends Component<SidebarProps, SidebarState> {
             </>
           )}
           {this.props.myUserInfo && this.blockCommunityMenuItem()}
-          <li>
-            <button
-              type="button"
-              className="dropdown-item small"
-              onClick={() => handleShowReportModal(this)}
-            >
-              {I18NextService.i18n.t("report_community")}
-            </button>
-          </li>
+          {!!this.props.myUserInfo && (
+            <li>
+              <button
+                type="button"
+                className="dropdown-item small"
+                onClick={() => handleShowReportModal(this)}
+              >
+                {I18NextService.i18n.t("report_community")}
+              </button>
+            </li>
+          )}
         </ul>
       </div>
     );

@@ -63,7 +63,7 @@ export function PostListingList({
             />
           </div>
         )}
-        <div className="col min-w-0">
+        <div className="col min-w-0 overflow-wrap-anywhere">
           <PostName post={postView.post} showBody="hidden" />
           <PostCreatedLine
             postView={postView}

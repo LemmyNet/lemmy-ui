@@ -23,6 +23,7 @@ import {
 import { Link } from "inferno-router";
 import { amAdmin } from "@utils/roles";
 import { COMPACT_BUTTON_CLASS } from "@constants";
+import { RssDropdownSite } from "@components/common/rss-links";
 
 interface SiteSidebarProps {
   site: Site;
@@ -130,38 +131,33 @@ export class SiteSidebar extends Component<SiteSidebarProps, SiteSidebarState> {
   get secondaryActions() {
     const { myUserInfo } = this.props;
 
-    if (!amAdmin(myUserInfo)) {
-      return (
-        <Link className={COMPACT_BUTTON_CLASS} to="/modlog">
-          {I18NextService.i18n.t("modlog")}
-        </Link>
-      );
-    } else {
-      return (
-        <div className="dropdown">
-          <button
-            className={classNames(COMPACT_BUTTON_CLASS, "dropdown-toggle")}
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            {I18NextService.i18n.t("more")}
-          </button>
-          <ul className="dropdown-menu dropdown-menu-end w-100 shadow-sm">
-            <li>
-              <Link className="dropdown-item small" to="/modlog">
-                {I18NextService.i18n.t("modlog")}
-              </Link>
-            </li>
+    return (
+      <div className="dropdown">
+        <button
+          className={classNames(COMPACT_BUTTON_CLASS, "dropdown-toggle")}
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          {I18NextService.i18n.t("more")}
+        </button>
+        <ul className="dropdown-menu dropdown-menu-end w-100 shadow-sm">
+          <li>
+            <Link className="dropdown-item small" to="/modlog">
+              {I18NextService.i18n.t("modlog")}
+            </Link>
+          </li>
+          <RssDropdownSite />
+          {amAdmin(myUserInfo) && (
             <li>
               <Link className="dropdown-item small" to="/admin">
                 {I18NextService.i18n.t("settings")}
               </Link>
             </li>
-          </ul>
-        </div>
-      );
-    }
+          )}
+        </ul>
+      </div>
+    );
   }
 
   admins(admins: PersonView[]) {

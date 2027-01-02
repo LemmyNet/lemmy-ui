@@ -2,9 +2,9 @@ import { PostListingMode } from "lemmy-js-client";
 import { FilterChipDropdown, FilterOption } from "./filter-chip-dropdown";
 
 const options: FilterOption<PostListingMode>[] = [
-  { value: "list", i18n: "list" },
-  { value: "card", i18n: "card" },
-  { value: "small_card", i18n: "small_card" },
+  { value: "list", i18n: "list", icon: "list" },
+  { value: "card", i18n: "card", icon: "layout" },
+  { value: "small_card", i18n: "small_card", icon: "align-justify" },
 ];
 
 type PostListingModeDropdownProps = {
@@ -22,6 +22,8 @@ export function PostListingModeDropdown({
   return (
     <FilterChipDropdown
       label={showLabel ? "view" : undefined}
+      header="view"
+      hideButtonText
       allOptions={options}
       currentOption={options.find(t => t.value === currentOption)}
       onSelect={onSelect}

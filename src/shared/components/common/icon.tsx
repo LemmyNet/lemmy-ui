@@ -93,7 +93,10 @@ export type IconType =
   | "shuffle"
   | "chevrons-down"
   | "chevrons-up"
-  | "frown";
+  | "frown"
+  | "sliders"
+  | "align-justify"
+  | "layout";
 
 type IconProps = {
   icon: IconType;
